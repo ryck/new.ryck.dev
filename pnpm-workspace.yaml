@@ -7,6 +7,7 @@ allowBuilds:
   msw: false
 
 minimumReleaseAgeExclude:
-  - lucide-react@1.71.0
+  - lucide-react@1.71.0 || 1.72.0
   - "@tanstack/hotkeys@0.27.1"
   - "@tanstack/react-hotkeys@0.23.1"
+  - vite@8.3.8

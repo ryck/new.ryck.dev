@@ -46,7 +46,7 @@ export const Route = createRootRoute({
       { property: "og:description", content: site.description },
       { property: "og:url", content: site.url },
       { name: "twitter:card", content: "summary_large_image" },
-      ...ogImageMeta(),
+      ...ogImageMeta({ description: "Senior Software Engineer" }),
       { name: "twitter:creator", content: site.twitter },
     ],
     links: [

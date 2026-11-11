@@ -140,8 +140,9 @@ function Card({
           color: colors.muted,
         }}
       >
-        <span style={{ color: colors.accent }}>&gt;</span>
-        <span>{meta ?? "Senior Software Engineer / Manager"}</span>
+        {/* Left empty without meta, so the title keeps its place */}
+        {meta && <span style={{ color: colors.accent }}>&gt;</span>}
+        {meta && <span>{meta}</span>}
       </div>
     </div>
   )

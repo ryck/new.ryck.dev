@@ -16,7 +16,7 @@ import {
   ItemSeparator,
   ItemTitle,
 } from "@/components/ui/item"
-import { featuredProjects } from "@/content/site"
+import { featuredProjects } from "@/content/projects"
 import { getPosts } from "@/lib/posts"
 
 export const Route = createFileRoute("/")({ component: Home })

@@ -6,6 +6,11 @@ const DAY = 24 * 60 * 60 * 1000
 const LUNAR_CYCLE_DAYS = 29.5
 const MOON_DRIFT_CM_PER_YEAR = 3.8
 const EARTH_CIRCUMFERENCE_KM = 40_075
+// Earth's orbit is about 940 million km a year
+const SUN_ORBIT_KM_PER_DAY = 940_000_000 / 365.25
+// The Sun circles the Milky Way at about 230 km/s
+const GALAXY_ORBIT_KM_PER_SECOND = 230
+const HEARTBEATS_PER_MINUTE = 70
 
 /** Age and "space" numbers for a given moment, using ryck.dev's formulas. */
 export function lifeStats(now: Date) {
@@ -20,7 +25,8 @@ export function lifeStats(now: Date) {
     (now.getUTCMonth() - BIRTH.getUTCMonth())
   if (now.getUTCDate() < BIRTH.getUTCDate()) months -= 1
 
-  const days = Math.floor((now.getTime() - BIRTH.getTime()) / DAY)
+  const alive = now.getTime() - BIRTH.getTime()
+  const days = Math.floor(alive / DAY)
 
   const nextBirthday =
     now < birthdayThisYear
@@ -44,6 +50,9 @@ export function lifeStats(now: Date) {
     moonOrbits: Math.round(days / LUNAR_CYCLE_DAYS),
     moonDistanceCm: Math.round(years * MOON_DRIFT_CM_PER_YEAR),
     distanceKm: days * EARTH_CIRCUMFERENCE_KM,
+    sunOrbitKm: (alive / DAY) * SUN_ORBIT_KM_PER_DAY,
+    galaxyOrbitKm: (alive / 1000) * GALAXY_ORBIT_KM_PER_SECOND,
+    heartbeats: (alive / 60_000) * HEARTBEATS_PER_MINUTE,
   }
 }
 
@@ -64,6 +73,31 @@ export type Contributions = {
   year: number
   total: number
   days: Array<{ date: string; count: number; level: number }>
+  /** Runs of days with at least one contribution, this year only. */
+  streaks: { current: number; longest: number }
+  busiestDay: { date: string; count: number } | null
+}
+
+/**
+ * The current and longest streaks, GitHub-style: a day with no contributions
+ * yet today doesn't break the current streak.
+ */
+function countStreaks(days: Array<{ count: number }>) {
+  let longest = 0
+  let run = 0
+  for (const day of days) {
+    run = day.count > 0 ? run + 1 : 0
+    longest = Math.max(longest, run)
+  }
+  const today = days.at(-1)
+  const current = today && today.count === 0 ? countRun(days.slice(0, -1)) : run
+  return { current, longest }
+}
+
+/** Days with contributions at the end of the list. */
+function countRun(days: Array<{ count: number }>) {
+  const lastEmpty = days.findLastIndex((day) => day.count === 0)
+  return days.length - 1 - lastEmpty
 }
 
 const TOP_LANGUAGES = 5
@@ -152,16 +186,26 @@ async function getContributions(now: Date): Promise<Contributions | null> {
   }
   const calendar = data?.user.contributionsCollection.contributionCalendar
   if (!calendar) return null
-  return {
-    year,
-    total: calendar.totalContributions,
-    days: calendar.weeks.flatMap((week) =>
+  const today = now.toISOString().slice(0, 10)
+  const days = calendar.weeks
+    .flatMap((week) =>
       week.contributionDays.map((day) => ({
         date: day.date,
         count: day.contributionCount,
         level: CONTRIBUTION_LEVELS[day.contributionLevel],
       }))
-    ),
+    )
+    .filter((day) => day.date <= today)
+  const busiest = days.reduce<(typeof days)[number] | null>(
+    (max, day) => (day.count > (max?.count ?? 0) ? day : max),
+    null
+  )
+  return {
+    year,
+    total: calendar.totalContributions,
+    days,
+    streaks: countStreaks(days),
+    busiestDay: busiest && { date: busiest.date, count: busiest.count },
   }
 }
 
@@ -206,6 +250,39 @@ export const getGitHubStats = createServerFn({ method: "GET" }).handler(
           })),
         contributions,
       }
+    } catch {
+      return null
+    }
+  }
+)
+
+/** Packages published on npm. */
+export const NPM_PACKAGES = ["rtk-query-devtools"]
+
+export type NpmStats = { week: number; month: number; year: number }
+
+async function npmDownloads(period: string) {
+  const counts = await Promise.all(
+    NPM_PACKAGES.map(async (name) => {
+      const response = await fetch(
+        `https://api.npmjs.org/downloads/point/${period}/${name}`
+      )
+      if (!response.ok) throw new Error(`npm ${name}: ${response.status}`)
+      const { downloads } = (await response.json()) as { downloads: number }
+      return downloads
+    })
+  )
+  return counts.reduce((sum, count) => sum + count, 0)
+}
+
+/** Downloads across all packages, or null if npm can't be reached. */
+export const getNpmStats = createServerFn({ method: "GET" }).handler(
+  async (): Promise<NpmStats | null> => {
+    try {
+      const [week, month, year] = await Promise.all(
+        ["last-week", "last-month", "last-year"].map(npmDownloads)
+      )
+      return { week, month, year }
     } catch {
       return null
     }

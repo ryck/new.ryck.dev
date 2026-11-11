@@ -9,7 +9,7 @@
 
 @theme inline {
   /* Width of the header, footer and page content (max-w-page) */
-  --container-page: 50rem;
+  --container-page: var(--breakpoint-xl);
   --font-heading: var(--font-sans);
   --font-sans: "Inter Variable", sans-serif;
   --font-mono: "JetBrains Mono Variable", monospace;
@@ -315,6 +315,11 @@
 
   /* Without JS or with reduced motion, everything is shown as-is */
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    /* Kept quick so the cards are in place before their numbers count up */
+    .terminal {
+      --type-speed: 20ms;
+    }
+
     .terminal-cursor {
       opacity: 0;
     }
@@ -328,16 +333,16 @@
     }
 
     .terminal[data-state="visible"] .terminal-command {
-      animation: terminal-type calc(var(--chars) * 40ms) steps(var(--chars))
-        both;
+      animation: terminal-type calc(var(--chars) * var(--type-speed))
+        steps(var(--chars)) both;
     }
 
     /* The cursor follows the typing, blinks a few times, then hides (under 5s,
        so no pause control is needed); hovering the section blinks it again */
     .terminal[data-state="visible"] .terminal-cursor {
       animation:
-        terminal-cursor-follow calc(var(--chars) * 40ms) steps(var(--chars))
-          both,
+        terminal-cursor-follow calc(var(--chars) * var(--type-speed))
+          steps(var(--chars)) both,
         terminal-blink 1s step-end 4;
     }
 
@@ -347,16 +352,18 @@
 
     /* Rows fade up one after another once the heading has typed out */
     .terminal [data-reveal] {
-      --stagger: 70ms;
+      --stagger: 40ms;
       transition:
-        opacity 400ms ease-out,
-        translate 400ms ease-out;
+        opacity 250ms ease-out,
+        translate 250ms ease-out;
       /* Capped so long lists (a year of posts) don't keep fading in for seconds */
       transition-delay: calc(
-        var(--chars) * 40ms + min(var(--i, 0) * var(--stagger), 600ms)
+        var(--chars) * var(--type-speed) +
+          min(var(--i, 0) * var(--stagger), 300ms)
       );
       transition-delay: calc(
-        var(--chars) * 40ms + min((sibling-index() - 1) * var(--stagger), 600ms)
+        var(--chars) * var(--type-speed) +
+          min((sibling-index() - 1) * var(--stagger), 300ms)
       );
     }
 

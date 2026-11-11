@@ -131,10 +131,16 @@ export const SPOTIFY_RANGES = [
 ] as const
 export type SpotifyRange = (typeof SPOTIFY_RANGES)[number]
 
-export type SpotifyStats = Record<
-  SpotifyRange,
-  { artists: Array<SpotifyTopArtist>; tracks: Array<SpotifyTopTrack> }
->
+export type SpotifyRecentTrack = SpotifyTopTrack & { playedAt: string }
+
+export type SpotifyStats = {
+  top: Record<
+    SpotifyRange,
+    { artists: Array<SpotifyTopArtist>; tracks: Array<SpotifyTopTrack> }
+  >
+  /** Null when the token lacks the user-read-recently-played scope. */
+  recent: Array<SpotifyRecentTrack> | null
+}
 
 type SpotifyImage = { url: string; width: number }
 
@@ -186,19 +192,56 @@ async function getTop(token: string, range: SpotifyRange) {
   }
 }
 
+const RECENT_LIMIT = 5
+
+async function getRecent(token: string) {
+  const { items } = await spotify<{
+    items: Array<{
+      played_at: string
+      track: {
+        name: string
+        artists: Array<{ name: string }>
+        album: { images: Array<SpotifyImage> }
+        external_urls: { spotify: string }
+      }
+    }>
+  }>(token, "/me/player/recently-played?limit=20")
+  // A track on repeat shows once
+  return items
+    .filter(
+      (item, index) =>
+        item.track.external_urls.spotify !==
+        items[index - 1]?.track.external_urls.spotify
+    )
+    .slice(0, RECENT_LIMIT)
+    .map(({ track, played_at }) => ({
+      title: track.name,
+      artists: track.artists.map(({ name }) => name).join(", "),
+      url: track.external_urls.spotify,
+      albumArt: smallImage(track.album.images),
+      playedAt: played_at,
+    }))
+}
+
 /**
- * Top artists and tracks for each listening period, or null when Spotify isn't
- * connected or the token lacks the user-top-read scope.
+ * Top artists and tracks for each listening period, plus the last few tracks
+ * played, or null when Spotify isn't connected or the token lacks the
+ * user-top-read scope.
  */
 export const getSpotifyStats = createServerFn({ method: "GET" }).handler(
   async (): Promise<SpotifyStats | null> => {
     try {
       const token = await getAccessToken()
       if (!token) return null
-      const [short, medium, long] = await Promise.all(
-        SPOTIFY_RANGES.map((range) => getTop(token, range))
-      )
-      return { short_term: short, medium_term: medium, long_term: long }
+      const [[short, medium, long], recent] = await Promise.all([
+        Promise.all(SPOTIFY_RANGES.map((range) => getTop(token, range))),
+        // Older tokens lack this scope; the top lists still show without it
+        getRecent(token).catch(() => null),
+      ])
+      return {
+        top: { short_term: short, medium_term: medium, long_term: long },
+        recent,
+      }
     } catch (error) {
       console.error("Spotify stats unavailable:", error)
       return null

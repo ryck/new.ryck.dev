@@ -5,26 +5,37 @@ import {
   CalendarDaysIcon,
   CalendarIcon,
   CodeIcon,
+  ChartColumnIcon,
   ClockIcon,
+  DownloadIcon,
   EarthIcon,
   FileTextIcon,
   ExternalLinkIcon,
+  FlameIcon,
   GitCommitHorizontalIcon,
   GitForkIcon,
   GitGraphIcon,
+  HeartPulseIcon,
+  HistoryIcon,
   LetterTextIcon,
   ListMusicIcon,
   MicVocalIcon,
   MoonIcon,
+  OrbitIcon,
   RulerIcon,
   StarIcon,
+  SunIcon,
   TagIcon,
+  TrendingUpIcon,
   TrophyIcon,
   UsersIcon,
+  ZapIcon,
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { useState } from "react"
 import type { ReactNode } from "react"
+import type { Format } from "@number-flow/react"
+import { AnimatedNumber } from "@/components/animated-number"
 import { TerminalSection, revealStyle } from "@/components/terminal"
 import {
   Card,
@@ -46,7 +57,12 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { ContributionGraph } from "@/components/smoothui/contribution-graph"
 import { Meter, MeterLabel, MeterValue } from "@/components/ui/meter"
 import { site } from "@/content/site"
-import { getGitHubStats, lifeStats } from "@/lib/stats"
+import {
+  NPM_PACKAGES,
+  getGitHubStats,
+  getNpmStats,
+  lifeStats,
+} from "@/lib/stats"
 import type {
   Contributions as ContributionsData,
   GitHubStats,
@@ -59,15 +75,18 @@ import type { SpotifyRange, SpotifyStats } from "@/lib/spotify"
 export const Route = createFileRoute("/stats")({
   // Computed in the loader so server and client show the same numbers
   loader: async () => {
-    const [github, spotify] = await Promise.all([
+    const [github, spotify, npm] = await Promise.all([
       getGitHubStats(),
       getSpotifyStats(),
+      getNpmStats(),
     ])
+    const now = new Date()
     return {
-      life: lifeStats(new Date()),
-      blog: getBlogStats(),
+      life: lifeStats(now),
+      blog: getBlogStats(now),
       github,
       spotify,
+      npm,
     }
   },
   head: () => ({
@@ -75,14 +94,14 @@ export const Route = createFileRoute("/stats")({
       ...ogImageMeta({
         title: "Stats",
         description:
-          "A few numbers about me: age, blog, GitHub, Spotify and my trip through space.",
+          "A few numbers about me: age, blog, GitHub, npm, Spotify and my trip through space.",
         meta: "ryck.dev/stats",
       }),
       { title: `Stats | ${site.name}` },
       {
         name: "description",
         content:
-          "A few numbers about me: age, blog, GitHub, Spotify and my trip through space.",
+          "A few numbers about me: age, blog, GitHub, npm, Spotify and my trip through space.",
       },
     ],
   }),
@@ -93,22 +112,37 @@ export const Route = createFileRoute("/stats")({
 })
 
 const number = new Intl.NumberFormat("en-GB")
-const compact = new Intl.NumberFormat("en-GB", {
-  notation: "compact",
-  maximumFractionDigits: 1,
+const compact: Format = { notation: "compact", maximumFractionDigits: 1 }
+const dayMonth = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+})
+// Fixed zone so the server and the browser print the same time
+const playedAt = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Europe/London",
 })
 
 function Stat({
   label,
   icon: Icon,
   value,
+  format,
+  prefix,
   unit,
   note,
   index,
 }: {
   label: string
   icon: LucideIcon
+  /** Numbers count up as the card comes into view */
   value: ReactNode
+  format?: Format
+  prefix?: string
   unit?: string
   note?: string
   index: number
@@ -121,7 +155,11 @@ function Stat({
           {label}
         </CardDescription>
         <CardTitle className="text-3xl font-semibold tracking-tight tabular-nums">
-          {value}
+          {typeof value === "number" ? (
+            <AnimatedNumber value={value} format={format} prefix={prefix} />
+          ) : (
+            value
+          )}
           {unit && (
             <span className="ms-1 text-sm font-normal text-muted-foreground">
               {unit}
@@ -170,6 +208,91 @@ function Languages({
   )
 }
 
+function PostsPerYear({
+  years,
+}: {
+  years: Array<{ year: number; posts: number }>
+}) {
+  const [active, setActive] = useState<(typeof years)[number] | null>(null)
+  const max = Math.max(...years.map((entry) => entry.posts))
+  const first = years[0]?.year
+  const last = years.at(-1)?.year
+  // First and last years, plus each decade, keep the axis readable
+  const labelled = (year: number) =>
+    year === first ||
+    year === last ||
+    (year % 10 === 0 && year - (first ?? 0) > 2 && (last ?? 0) - year > 2)
+
+  return (
+    <Card data-reveal>
+      <CardHeader>
+        <CardDescription className="flex items-center gap-1.5">
+          <ChartColumnIcon aria-hidden="true" className="size-3.5" />
+          {active
+            ? `${active.posts} ${active.posts === 1 ? "post" : "posts"} in ${active.year}`
+            : "Posts per year"}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div
+          aria-hidden="true"
+          className="flex h-32 items-end gap-0.5 border-b"
+          onPointerLeave={() => setActive(null)}
+        >
+          {years.map((entry) => (
+            <div
+              key={entry.year}
+              className="group relative flex h-full flex-1 items-end"
+              onPointerEnter={() => setActive(entry)}
+            >
+              {entry.posts === max && (
+                <span className="absolute inset-x-0 -top-1 -translate-y-full text-center text-xs text-muted-foreground tabular-nums">
+                  {entry.posts}
+                </span>
+              )}
+              <div
+                className="w-full rounded-t-[4px] bg-primary transition-opacity group-hover:opacity-70"
+                style={{ height: `${(entry.posts / max) * 100}%` }}
+              />
+            </div>
+          ))}
+        </div>
+        <div
+          aria-hidden="true"
+          className="mt-1.5 flex gap-0.5 text-xs text-muted-foreground tabular-nums"
+        >
+          {years.map(({ year }) => (
+            <span key={year} className="relative flex-1">
+              {labelled(year) && (
+                <span className="absolute start-1/2 -translate-x-1/2">
+                  {year}
+                </span>
+              )}
+            </span>
+          ))}
+        </div>
+        <table className="sr-only">
+          <caption>Posts per year</caption>
+          <thead>
+            <tr>
+              <th scope="col">Year</th>
+              <th scope="col">Posts</th>
+            </tr>
+          </thead>
+          <tbody>
+            {years.map((entry) => (
+              <tr key={entry.year}>
+                <th scope="row">{entry.year}</th>
+                <td>{entry.posts}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </CardContent>
+    </Card>
+  )
+}
+
 function Contributions({
   contributions,
 }: {
@@ -191,6 +314,42 @@ function Contributions({
         />
       </CardContent>
     </Card>
+  )
+}
+
+const days = (count: number) => (count === 1 ? "day" : "days")
+
+function Streaks({ contributions }: { contributions: ContributionsData }) {
+  const { streaks, busiestDay, year } = contributions
+
+  return (
+    <div className="grid gap-3 sm:grid-cols-3">
+      <Stat
+        index={0}
+        label="Current streak"
+        icon={FlameIcon}
+        value={streaks.current}
+        unit={days(streaks.current)}
+      />
+      <Stat
+        index={1}
+        label="Longest streak"
+        icon={TrendingUpIcon}
+        value={streaks.longest}
+        unit={days(streaks.longest)}
+        note={`In ${year}`}
+      />
+      {busiestDay && (
+        <Stat
+          index={2}
+          label="Busiest day"
+          icon={ZapIcon}
+          value={busiestDay.count}
+          unit="contributions"
+          note={dayMonth.format(new Date(busiestDay.date))}
+        />
+      )}
+    </div>
   )
 }
 
@@ -236,7 +395,7 @@ const rangeLabels: Record<SpotifyRange, string> = {
 
 function Spotify({ stats }: { stats: SpotifyStats }) {
   const [range, setRange] = useState<SpotifyRange>("short_term")
-  const { artists, tracks } = stats[range]
+  const { artists, tracks } = stats.top[range]
 
   return (
     <TerminalSection
@@ -263,7 +422,7 @@ function Spotify({ stats }: { stats: SpotifyStats }) {
         </ToggleGroup>
       }
     >
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-3">
         <TopList
           title="Top artists"
           icon={MicVocalIcon}
@@ -285,6 +444,25 @@ function Spotify({ stats }: { stats: SpotifyStats }) {
             image: track.albumArt,
           }))}
         />
+        {stats.recent && stats.recent.length > 0 && (
+          <TopList
+            title="Recently played"
+            icon={HistoryIcon}
+            ranked={false}
+            items={stats.recent.map((track) => ({
+              key: `${track.url}-${track.playedAt}`,
+              title: track.title,
+              description: track.artists,
+              url: track.url,
+              image: track.albumArt,
+              meta: (
+                <time dateTime={track.playedAt}>
+                  {playedAt.format(new Date(track.playedAt))}
+                </time>
+              ),
+            }))}
+          />
+        )}
       </div>
     </TerminalSection>
   )
@@ -294,6 +472,7 @@ function TopList({
   title,
   icon: Icon,
   items,
+  ranked = true,
 }: {
   title: string
   icon: LucideIcon
@@ -303,7 +482,9 @@ function TopList({
     description?: string
     url: string
     image: string | null
+    meta?: ReactNode
   }>
+  ranked?: boolean
 }) {
   return (
     <Card data-reveal>
@@ -324,9 +505,11 @@ function TopList({
                 <a href={item.url} target="_blank" rel="noopener noreferrer" />
               }
             >
-              <span className="w-3 text-muted-foreground tabular-nums">
-                {index + 1}
-              </span>
+              {ranked && (
+                <span className="w-3 text-muted-foreground tabular-nums">
+                  {index + 1}
+                </span>
+              )}
               <ItemMedia variant="image" className="size-8">
                 {item.image && <img src={item.image} alt="" />}
               </ItemMedia>
@@ -338,6 +521,11 @@ function TopList({
                   </ItemDescription>
                 )}
               </ItemContent>
+              {item.meta && (
+                <ItemActions className="text-xs text-muted-foreground tabular-nums">
+                  {item.meta}
+                </ItemActions>
+              )}
             </Item>
           ))}
         </ItemGroup>
@@ -347,7 +535,7 @@ function TopList({
 }
 
 function Stats() {
-  const { life, blog, github, spotify } = Route.useLoaderData()
+  const { life, blog, github, spotify, npm } = Route.useLoaderData()
 
   return (
     <main className="mx-auto flex max-w-page flex-col px-6 pb-24">
@@ -371,13 +559,13 @@ function Stats() {
             index={1}
             label="Months"
             icon={CalendarIcon}
-            value={number.format(life.months)}
+            value={life.months}
           />
           <Stat
             index={2}
             label="Days"
             icon={CalendarDaysIcon}
-            value={number.format(life.days)}
+            value={life.days}
           />
         </div>
       </TerminalSection>
@@ -387,36 +575,42 @@ function Stats() {
         command="wc -w ~/blog/*.mdx"
         className="pt-12"
       >
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Stat
-            index={0}
-            label="Posts"
-            icon={FileTextIcon}
-            value={number.format(blog.posts)}
-            note={blog.since ? `Since ${blog.since}` : undefined}
-          />
-          <Stat
-            index={1}
-            label="Words"
-            icon={LetterTextIcon}
-            value={compact.format(blog.words)}
-          />
-          <Stat
-            index={2}
-            label="Reading time"
-            icon={ClockIcon}
-            value={Math.round(blog.readingMinutes / 60)}
-            unit="h"
-          />
-          {blog.topCategory && (
+        <div className="flex flex-col gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Stat
-              index={3}
-              label="Top category"
-              icon={TagIcon}
-              value={<span className="truncate">{blog.topCategory.name}</span>}
-              note={`${blog.topCategory.count} posts`}
+              index={0}
+              label="Posts"
+              icon={FileTextIcon}
+              value={blog.posts}
+              note={blog.since ? `Since ${blog.since}` : undefined}
             />
-          )}
+            <Stat
+              index={1}
+              label="Words"
+              icon={LetterTextIcon}
+              value={blog.words}
+              format={compact}
+            />
+            <Stat
+              index={2}
+              label="Reading time"
+              icon={ClockIcon}
+              value={Math.round(blog.readingMinutes / 60)}
+              unit="h"
+            />
+            {blog.topCategory && (
+              <Stat
+                index={3}
+                label="Top category"
+                icon={TagIcon}
+                value={
+                  <span className="truncate">{blog.topCategory.name}</span>
+                }
+                note={`${blog.topCategory.count} posts`}
+              />
+            )}
+          </div>
+          {blog.perYear.length > 0 && <PostsPerYear years={blog.perYear} />}
         </div>
       </TerminalSection>
 
@@ -449,7 +643,7 @@ function Stats() {
                 index={1}
                 label="Stars"
                 icon={StarIcon}
-                value={number.format(github.stars)}
+                value={github.stars}
               />
               <Stat
                 index={2}
@@ -467,13 +661,14 @@ function Stats() {
                 index={4}
                 label="Commits"
                 icon={GitCommitHorizontalIcon}
-                value={
-                  github.commits === null ? "–" : number.format(github.commits)
-                }
+                value={github.commits ?? "–"}
               />
             </div>
             {github.contributions && (
-              <Contributions contributions={github.contributions} />
+              <>
+                <Contributions contributions={github.contributions} />
+                <Streaks contributions={github.contributions} />
+              </>
             )}
             <div className="grid gap-3 sm:grid-cols-2">
               {github.languages.length > 0 && (
@@ -491,6 +686,49 @@ function Stats() {
         )}
       </TerminalSection>
 
+      {npm && (
+        <TerminalSection
+          label="npm"
+          command={`npm-stat ${NPM_PACKAGES.join(" ")}`}
+          className="pt-12"
+          action={
+            <a
+              href="https://www.npmjs.com/~ryck"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              ~ryck
+              <ExternalLinkIcon className="size-3.5" />
+            </a>
+          }
+        >
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Stat
+              index={0}
+              label="Last week"
+              icon={DownloadIcon}
+              value={npm.week}
+              unit="downloads"
+            />
+            <Stat
+              index={1}
+              label="Last month"
+              icon={DownloadIcon}
+              value={npm.month}
+              unit="downloads"
+            />
+            <Stat
+              index={2}
+              label="Last year"
+              icon={DownloadIcon}
+              value={npm.year}
+              unit="downloads"
+            />
+          </div>
+        </TerminalSection>
+      )}
+
       {spotify && <Spotify stats={spotify} />}
 
       <TerminalSection label="Space" command="cat ~/space" className="pt-12">
@@ -499,14 +737,15 @@ function Stats() {
             index={0}
             label="Moon orbits"
             icon={MoonIcon}
-            value={number.format(life.moonOrbits)}
+            value={life.moonOrbits}
             note="Lunar cycles since I was born"
           />
           <Stat
             index={1}
             label="Moon distance"
             icon={RulerIcon}
-            value={`+${life.moonDistanceCm}`}
+            value={life.moonDistanceCm}
+            prefix="+"
             unit="cm"
             note="Further away since I was born"
           />
@@ -514,9 +753,36 @@ function Stats() {
             index={2}
             label="Distance travelled"
             icon={EarthIcon}
-            value={compact.format(life.distanceKm)}
+            value={life.distanceKm}
+            format={compact}
             unit="km"
             note="Spinning with the Earth"
+          />
+          <Stat
+            index={3}
+            label="Around the Sun"
+            icon={SunIcon}
+            value={life.sunOrbitKm}
+            format={compact}
+            unit="km"
+            note="Riding the Earth's orbit"
+          />
+          <Stat
+            index={4}
+            label="Around the galaxy"
+            icon={OrbitIcon}
+            value={life.galaxyOrbitKm}
+            format={compact}
+            unit="km"
+            note="With the Sun, round the Milky Way"
+          />
+          <Stat
+            index={5}
+            label="Heartbeats"
+            icon={HeartPulseIcon}
+            value={life.heartbeats}
+            format={compact}
+            note="At about 70 a minute"
           />
         </div>
       </TerminalSection>

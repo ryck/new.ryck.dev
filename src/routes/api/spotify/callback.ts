@@ -43,8 +43,9 @@ export const Route = createFileRoute("/api/spotify/callback")({
             client_id: clientId,
             response_type: "code",
             redirect_uri: redirectUri,
-            // Now playing on the homepage, top artists and tracks on /stats
-            scope: "user-read-currently-playing user-top-read",
+            // Now playing on the homepage; top and recent tracks on /stats
+            scope:
+              "user-read-currently-playing user-top-read user-read-recently-played",
           }).toString()
           return Response.redirect(authorize.toString(), 302)
         }

@@ -5,7 +5,6 @@ import {
   CalendarDaysIcon,
   CalendarIcon,
   CodeIcon,
-  ChartColumnIcon,
   ClockIcon,
   DownloadIcon,
   EarthIcon,
@@ -14,7 +13,6 @@ import {
   FlameIcon,
   GitCommitHorizontalIcon,
   GitForkIcon,
-  GitGraphIcon,
   HeartPulseIcon,
   HistoryIcon,
   LetterTextIcon,
@@ -53,8 +51,13 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item"
+import { Badge } from "@/components/ui/badge"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { ContributionGraph } from "@/components/smoothui/contribution-graph"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { Meter, MeterLabel, MeterValue } from "@/components/ui/meter"
 import { site } from "@/content/site"
 import {
@@ -83,7 +86,7 @@ export const Route = createFileRoute("/stats")({
     const now = new Date()
     return {
       life: lifeStats(now),
-      blog: getBlogStats(now),
+      blog: getBlogStats(),
       github,
       spotify,
       npm,
@@ -111,7 +114,6 @@ export const Route = createFileRoute("/stats")({
   component: Stats,
 })
 
-const number = new Intl.NumberFormat("en-GB")
 const compact: Format = { notation: "compact", maximumFractionDigits: 1 }
 const dayMonth = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -203,115 +205,6 @@ function Languages({
             <MeterValue>{(percent) => `${repos} · ${percent}`}</MeterValue>
           </Meter>
         ))}
-      </CardContent>
-    </Card>
-  )
-}
-
-function PostsPerYear({
-  years,
-}: {
-  years: Array<{ year: number; posts: number }>
-}) {
-  const [active, setActive] = useState<(typeof years)[number] | null>(null)
-  const max = Math.max(...years.map((entry) => entry.posts))
-  const first = years[0]?.year
-  const last = years.at(-1)?.year
-  // First and last years, plus each decade, keep the axis readable
-  const labelled = (year: number) =>
-    year === first ||
-    year === last ||
-    (year % 10 === 0 && year - (first ?? 0) > 2 && (last ?? 0) - year > 2)
-
-  return (
-    <Card data-reveal>
-      <CardHeader>
-        <CardDescription className="flex items-center gap-1.5">
-          <ChartColumnIcon aria-hidden="true" className="size-3.5" />
-          {active
-            ? `${active.posts} ${active.posts === 1 ? "post" : "posts"} in ${active.year}`
-            : "Posts per year"}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div
-          aria-hidden="true"
-          className="flex h-32 items-end gap-0.5 border-b"
-          onPointerLeave={() => setActive(null)}
-        >
-          {years.map((entry) => (
-            <div
-              key={entry.year}
-              className="group relative flex h-full flex-1 items-end"
-              onPointerEnter={() => setActive(entry)}
-            >
-              {entry.posts === max && (
-                <span className="absolute inset-x-0 -top-1 -translate-y-full text-center text-xs text-muted-foreground tabular-nums">
-                  {entry.posts}
-                </span>
-              )}
-              <div
-                className="w-full rounded-t-[4px] bg-primary transition-opacity group-hover:opacity-70"
-                style={{ height: `${(entry.posts / max) * 100}%` }}
-              />
-            </div>
-          ))}
-        </div>
-        <div
-          aria-hidden="true"
-          className="mt-1.5 flex gap-0.5 text-xs text-muted-foreground tabular-nums"
-        >
-          {years.map(({ year }) => (
-            <span key={year} className="relative flex-1">
-              {labelled(year) && (
-                <span className="absolute start-1/2 -translate-x-1/2">
-                  {year}
-                </span>
-              )}
-            </span>
-          ))}
-        </div>
-        <table className="sr-only">
-          <caption>Posts per year</caption>
-          <thead>
-            <tr>
-              <th scope="col">Year</th>
-              <th scope="col">Posts</th>
-            </tr>
-          </thead>
-          <tbody>
-            {years.map((entry) => (
-              <tr key={entry.year}>
-                <th scope="row">{entry.year}</th>
-                <td>{entry.posts}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </CardContent>
-    </Card>
-  )
-}
-
-function Contributions({
-  contributions,
-}: {
-  contributions: ContributionsData
-}) {
-  return (
-    <Card data-reveal>
-      <CardHeader>
-        <CardDescription className="flex items-center gap-1.5">
-          <GitGraphIcon aria-hidden="true" className="size-3.5" />
-          {number.format(contributions.total)} contributions in{" "}
-          {contributions.year}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ContributionGraph
-          data={contributions.days}
-          year={contributions.year}
-        />
       </CardContent>
     </Card>
   )
@@ -448,18 +341,13 @@ function Spotify({ stats }: { stats: SpotifyStats }) {
           <TopList
             title="Recently played"
             icon={HistoryIcon}
-            ranked={false}
             items={stats.recent.map((track) => ({
               key: `${track.url}-${track.playedAt}`,
               title: track.title,
               description: track.artists,
               url: track.url,
               image: track.albumArt,
-              meta: (
-                <time dateTime={track.playedAt}>
-                  {playedAt.format(new Date(track.playedAt))}
-                </time>
-              ),
+              playedAt: track.playedAt,
             }))}
           />
         )}
@@ -468,11 +356,40 @@ function Spotify({ stats }: { stats: SpotifyStats }) {
   )
 }
 
+function RankBadge({
+  rank,
+  playedAt: at,
+}: {
+  rank: number
+  playedAt?: string
+}) {
+  // Lines up with the title, like ItemMedia, when the row has a second line
+  const className =
+    "tabular-nums group-has-data-[slot=item-description]/item:translate-y-0.5 group-has-data-[slot=item-description]/item:self-start"
+  if (!at) {
+    return <Badge className={className}>{rank}</Badge>
+  }
+  const time = playedAt.format(new Date(at))
+  return (
+    <>
+      <Tooltip>
+        <TooltipTrigger render={<Badge className={className} />}>
+          {rank}
+        </TooltipTrigger>
+        <TooltipContent>
+          <time dateTime={at}>{time}</time>
+        </TooltipContent>
+      </Tooltip>
+      {/* The tooltip only shows on hover, so the time is read out here too */}
+      <span className="sr-only">Played {time}</span>
+    </>
+  )
+}
+
 function TopList({
   title,
   icon: Icon,
   items,
-  ranked = true,
 }: {
   title: string
   icon: LucideIcon
@@ -482,9 +399,9 @@ function TopList({
     description?: string
     url: string
     image: string | null
-    meta?: ReactNode
+    /** When it was played, shown in a tooltip on the row's number */
+    playedAt?: string
   }>
-  ranked?: boolean
 }) {
   return (
     <Card data-reveal>
@@ -505,11 +422,7 @@ function TopList({
                 <a href={item.url} target="_blank" rel="noopener noreferrer" />
               }
             >
-              {ranked && (
-                <span className="w-3 text-muted-foreground tabular-nums">
-                  {index + 1}
-                </span>
-              )}
+              <RankBadge rank={index + 1} playedAt={item.playedAt} />
               <ItemMedia variant="image" className="size-8">
                 {item.image && <img src={item.image} alt="" />}
               </ItemMedia>
@@ -521,11 +434,6 @@ function TopList({
                   </ItemDescription>
                 )}
               </ItemContent>
-              {item.meta && (
-                <ItemActions className="text-xs text-muted-foreground tabular-nums">
-                  {item.meta}
-                </ItemActions>
-              )}
             </Item>
           ))}
         </ItemGroup>
@@ -575,42 +483,37 @@ function Stats() {
         command="wc -w ~/blog/*.mdx"
         className="pt-12"
       >
-        <div className="flex flex-col gap-3">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <Stat
+            index={0}
+            label="Posts"
+            icon={FileTextIcon}
+            value={blog.posts}
+            note={blog.since ? `Since ${blog.since}` : undefined}
+          />
+          <Stat
+            index={1}
+            label="Words"
+            icon={LetterTextIcon}
+            value={blog.words}
+            format={compact}
+          />
+          <Stat
+            index={2}
+            label="Reading time"
+            icon={ClockIcon}
+            value={Math.round(blog.readingMinutes / 60)}
+            unit="h"
+          />
+          {blog.topCategory && (
             <Stat
-              index={0}
-              label="Posts"
-              icon={FileTextIcon}
-              value={blog.posts}
-              note={blog.since ? `Since ${blog.since}` : undefined}
+              index={3}
+              label="Top category"
+              icon={TagIcon}
+              value={<span className="truncate">{blog.topCategory.name}</span>}
+              note={`${blog.topCategory.count} posts`}
             />
-            <Stat
-              index={1}
-              label="Words"
-              icon={LetterTextIcon}
-              value={blog.words}
-              format={compact}
-            />
-            <Stat
-              index={2}
-              label="Reading time"
-              icon={ClockIcon}
-              value={Math.round(blog.readingMinutes / 60)}
-              unit="h"
-            />
-            {blog.topCategory && (
-              <Stat
-                index={3}
-                label="Top category"
-                icon={TagIcon}
-                value={
-                  <span className="truncate">{blog.topCategory.name}</span>
-                }
-                note={`${blog.topCategory.count} posts`}
-              />
-            )}
-          </div>
-          {blog.perYear.length > 0 && <PostsPerYear years={blog.perYear} />}
+          )}
         </div>
       </TerminalSection>
 
@@ -665,10 +568,7 @@ function Stats() {
               />
             </div>
             {github.contributions && (
-              <>
-                <Contributions contributions={github.contributions} />
-                <Streaks contributions={github.contributions} />
-              </>
+              <Streaks contributions={github.contributions} />
             )}
             <div className="grid gap-3 sm:grid-cols-2">
               {github.languages.length > 0 && (

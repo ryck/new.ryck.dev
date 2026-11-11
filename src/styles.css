@@ -9,7 +9,7 @@
 
 @theme inline {
   /* Width of the header, footer and page content (max-w-page) */
-  --container-page: var(--breakpoint-xl);
+  --container-page: var(--breakpoint-lg);
   --font-heading: var(--font-sans);
   --font-sans: "Inter Variable", sans-serif;
   --font-mono: "JetBrains Mono Variable", monospace;

@@ -120,27 +120,15 @@ export function getYearCounts() {
   return [...counts].map(([year, count]) => ({ year, count }))
 }
 
-/** Totals for the stats page, with posts per year up to the given one. */
-export function getBlogStats(now: Date) {
+/** Totals for the stats page. */
+export function getBlogStats() {
   const oldest = posts.at(-1)
   const [topCategory] = getCategories()
-  const counts = new Map(
-    getYearCounts().map(({ year, count }) => [Number(year), count])
-  )
-  const since = oldest ? Number(postYear(oldest)) : undefined
-  // Every year since the first post, quiet ones included
-  const perYear = since
-    ? Array.from({ length: now.getUTCFullYear() - since + 1 }, (_, index) => ({
-        year: since + index,
-        posts: counts.get(since + index) ?? 0,
-      }))
-    : []
   return {
     posts: posts.length,
     words: posts.reduce((sum, post) => sum + post.wordCount, 0),
     readingMinutes: posts.reduce((sum, post) => sum + post.readingTime, 0),
-    since,
+    since: oldest ? Number(postYear(oldest)) : undefined,
     topCategory,
-    perYear,
   }
 }

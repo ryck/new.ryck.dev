@@ -65,14 +65,12 @@ export type GitHubStats = {
   /** Main language of each of his own repos, most used first. */
   languages: Array<{ name: string; repos: number }>
   topRepos: Array<{ name: string; stars: number; url: string }>
-  /** This year's contribution calendar; null without a GITHUB_TOKEN. */
+  /** This year's contribution streaks; null without a GITHUB_TOKEN. */
   contributions: Contributions | null
 }
 
 export type Contributions = {
   year: number
-  total: number
-  days: Array<{ date: string; count: number; level: number }>
   /** Runs of days with at least one contribution, this year only. */
   streaks: { current: number; longest: number }
   busiestDay: { date: string; count: number } | null
@@ -131,27 +129,13 @@ async function github<T>(path: string): Promise<T> {
   return response.json() as Promise<T>
 }
 
-// GitHub's quartile names, as the 0–4 levels the contribution graph colours by
-const CONTRIBUTION_LEVELS = {
-  NONE: 0,
-  FIRST_QUARTILE: 1,
-  SECOND_QUARTILE: 2,
-  THIRD_QUARTILE: 3,
-  FOURTH_QUARTILE: 4,
-} as const
-
 type ContributionCalendar = {
-  totalContributions: number
   weeks: Array<{
-    contributionDays: Array<{
-      date: string
-      contributionCount: number
-      contributionLevel: keyof typeof CONTRIBUTION_LEVELS
-    }>
+    contributionDays: Array<{ date: string; contributionCount: number }>
   }>
 }
 
-/** Contributions so far this year. Only GitHub's GraphQL API has them, and it needs a token. */
+/** Streaks and the busiest day so far this year. Only GitHub's GraphQL API has them, and it needs a token. */
 async function getContributions(now: Date): Promise<Contributions | null> {
   const token = process.env.GITHUB_TOKEN
   if (!token) return null
@@ -164,8 +148,7 @@ async function getContributions(now: Date): Promise<Contributions | null> {
         user(login: "ryck") {
           contributionsCollection(from: $from, to: $to) {
             contributionCalendar {
-              totalContributions
-              weeks { contributionDays { date contributionCount contributionLevel } }
+              weeks { contributionDays { date contributionCount } }
             }
           }
         }
@@ -192,7 +175,6 @@ async function getContributions(now: Date): Promise<Contributions | null> {
       week.contributionDays.map((day) => ({
         date: day.date,
         count: day.contributionCount,
-        level: CONTRIBUTION_LEVELS[day.contributionLevel],
       }))
     )
     .filter((day) => day.date <= today)
@@ -202,8 +184,6 @@ async function getContributions(now: Date): Promise<Contributions | null> {
   )
   return {
     year,
-    total: calendar.totalContributions,
-    days,
     streaks: countStreaks(days),
     busiestDay: busiest && { date: busiest.date, count: busiest.count },
   }

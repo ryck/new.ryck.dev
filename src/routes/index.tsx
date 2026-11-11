@@ -31,7 +31,7 @@ const enter =
 
 function Home() {
   return (
-    <main className="mx-auto flex max-w-180 flex-col px-6 pb-24">
+    <main className="mx-auto flex max-w-page flex-col px-6 pb-24">
       <section className="flex flex-col items-start gap-5 pt-24 pb-16">
         <Badge variant="outline" className={enter}>
           <span aria-hidden="true" className="relative flex size-1.5">

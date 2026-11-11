@@ -124,7 +124,7 @@ function BlogIndex() {
     })
 
   return (
-    <main className="mx-auto flex max-w-180 flex-col px-6 pb-24">
+    <main className="mx-auto flex max-w-page flex-col px-6 pb-24">
       <section className="flex flex-col gap-3 pt-18 pb-8">
         <h1 className="text-4xl font-semibold tracking-tight">Blog</h1>
         <p className="text-base text-muted-foreground">

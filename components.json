@@ -23,6 +23,7 @@
   "menuAccent": "bold",
   "registries": {
     "@audiocn": "https://www.audiocn.dev/r/{name}.json",
-    "@diceui": "https://diceui.com/r/{style}/{name}.json"
+    "@diceui": "https://diceui.com/r/{style}/{name}.json",
+    "@smoothui": "https://smoothui.dev/r/{name}.json"
   }
 }

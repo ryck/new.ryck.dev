@@ -101,3 +101,97 @@ export const getNowPlaying = createServerFn({ method: "GET" }).handler(
     }
   }
 )
+
+export type SpotifyTopArtist = {
+  name: string
+  url: string
+  image: string | null
+}
+export type SpotifyTopTrack = {
+  title: string
+  artists: string
+  url: string
+  albumArt: string | null
+}
+
+/** Spotify's listening periods: roughly 4 weeks, 6 months and about a year. */
+export const SPOTIFY_RANGES = [
+  "short_term",
+  "medium_term",
+  "long_term",
+] as const
+export type SpotifyRange = (typeof SPOTIFY_RANGES)[number]
+
+export type SpotifyStats = Record<
+  SpotifyRange,
+  { artists: Array<SpotifyTopArtist>; tracks: Array<SpotifyTopTrack> }
+>
+
+type SpotifyImage = { url: string; width: number }
+
+// Spotify lists images largest first; take the smallest that's still sharp at 32px
+const smallImage = (images: Array<SpotifyImage> = []) =>
+  (images.filter((image) => image.width >= 64).at(-1) ?? images[0])?.url ?? null
+
+async function spotify<T>(token: string, path: string): Promise<T> {
+  const response = await fetch(`https://api.spotify.com/v1${path}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!response.ok) throw new Error(`Spotify ${path}: ${response.status}`)
+  return response.json() as Promise<T>
+}
+
+const TOP_LIMIT = 5
+
+async function getTop(token: string, range: SpotifyRange) {
+  const query = `time_range=${range}&limit=${TOP_LIMIT}`
+  const [artists, tracks] = await Promise.all([
+    spotify<{
+      items: Array<{
+        name: string
+        images: Array<SpotifyImage>
+        external_urls: { spotify: string }
+      }>
+    }>(token, `/me/top/artists?${query}`),
+    spotify<{
+      items: Array<{
+        name: string
+        artists: Array<{ name: string }>
+        album: { images: Array<SpotifyImage> }
+        external_urls: { spotify: string }
+      }>
+    }>(token, `/me/top/tracks?${query}`),
+  ])
+  return {
+    artists: artists.items.map((artist) => ({
+      name: artist.name,
+      url: artist.external_urls.spotify,
+      image: smallImage(artist.images),
+    })),
+    tracks: tracks.items.map((track) => ({
+      title: track.name,
+      artists: track.artists.map(({ name }) => name).join(", "),
+      url: track.external_urls.spotify,
+      albumArt: smallImage(track.album.images),
+    })),
+  }
+}
+
+/**
+ * Top artists and tracks for each listening period, or null when Spotify isn't
+ * connected or the token lacks the user-top-read scope.
+ */
+export const getSpotifyStats = createServerFn({ method: "GET" }).handler(
+  async (): Promise<SpotifyStats | null> => {
+    try {
+      const token = await getAccessToken()
+      if (!token) return null
+      const [short, medium, long] = await Promise.all(
+        SPOTIFY_RANGES.map((range) => getTop(token, range))
+      )
+      return { short_term: short, medium_term: medium, long_term: long }
+    } catch {
+      return null
+    }
+  }
+)

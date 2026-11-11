@@ -45,6 +45,15 @@ const languageAttribute: ShikiTransformer = {
 const config = defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: [
+    // resvg (used by /og) loads a native .node binary, which the dev optimiser
+    // can't bundle. Every environment skips it: the client's dependency scan also
+    // sees the import, as /og is a route file
+    {
+      name: "skip-optimizing-resvg",
+      configEnvironment: () => ({
+        optimizeDeps: { exclude: ["@resvg/resvg-js"] },
+      }),
+    },
     devtools(),
     tailwindcss(),
     // Blog posts compile to modules at build time; must run before React's plugin

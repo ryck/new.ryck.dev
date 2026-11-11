@@ -90,7 +90,7 @@ function Post() {
   return (
     <>
       <div aria-hidden="true" className="reading-progress" />
-      <main className="mx-auto flex max-w-180 flex-col px-6 pb-24">
+      <main className="mx-auto flex max-w-page flex-col px-6 pb-24">
         <article lang={post.lang}>
           <header className="flex flex-col gap-4 border-b pt-14 pb-8">
             <Breadcrumb>

@@ -52,7 +52,7 @@ const external = { target: "_blank", rel: "noopener noreferrer" } as const
 
 function Projects() {
   return (
-    <main className="mx-auto flex max-w-180 flex-col px-6 pb-24">
+    <main className="mx-auto flex max-w-page flex-col px-6 pb-24">
       <section className="flex flex-col gap-3 pt-18 pb-4">
         <h1 className="text-4xl font-semibold tracking-tight">Projects</h1>
         <p className="text-base text-muted-foreground">

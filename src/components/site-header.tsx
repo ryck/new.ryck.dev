@@ -15,7 +15,7 @@ const navItems = [
 export function SiteHeader() {
   return (
     <header className="border-b">
-      <div className="mx-auto flex max-w-180 flex-wrap items-center justify-between gap-3 px-6 py-4">
+      <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-3 px-6 py-4">
         <Link
           to="/"
           className="flex items-center gap-2.5 font-mono text-sm font-medium"

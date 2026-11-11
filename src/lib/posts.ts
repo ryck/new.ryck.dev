@@ -10,6 +10,7 @@ type Frontmatter = {
   summary?: string
   published?: boolean
   readingTime: number
+  wordCount: number
 }
 
 export type PostMeta = {
@@ -21,6 +22,7 @@ export type PostMeta = {
   tags: Array<string>
   summary?: string
   readingTime: number
+  wordCount: number
 }
 
 // Frontmatter only: the post bodies are tree-shaken out of anything that just lists posts
@@ -49,6 +51,7 @@ const posts: Array<PostMeta> = Object.entries(frontmatters)
     tags: (frontmatter.tags ?? []).map(String),
     summary: frontmatter.summary,
     readingTime: frontmatter.readingTime,
+    wordCount: frontmatter.wordCount,
     published: frontmatter.published,
   }))
   .filter(
@@ -103,4 +106,17 @@ export function getYearCounts() {
     counts.set(year, (counts.get(year) ?? 0) + 1)
   }
   return [...counts].map(([year, count]) => ({ year, count }))
+}
+
+/** Totals for the stats page. */
+export function getBlogStats() {
+  const oldest = posts.at(-1)
+  const [topCategory] = getCategories()
+  return {
+    posts: posts.length,
+    words: posts.reduce((sum, post) => sum + post.wordCount, 0),
+    readingMinutes: posts.reduce((sum, post) => sum + post.readingTime, 0),
+    since: oldest ? Number(postYear(oldest)) : undefined,
+    topCategory,
+  }
 }

@@ -73,7 +73,7 @@ function period({ start, end }: Role) {
 function Resume() {
   return (
     // Microformats (h-resume, h-card, h-event) keep the resume machine-readable, as on ryck.dev
-    <main className="h-resume mx-auto flex max-w-180 flex-col px-6 pb-24">
+    <main className="h-resume mx-auto flex max-w-page flex-col px-6 pb-24">
       <section className="h-card flex flex-col gap-5 border-b pt-18 pb-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-1">

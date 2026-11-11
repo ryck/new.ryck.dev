@@ -53,7 +53,36 @@ export type GitHubStats = {
   stars: number
   forks: number
   commits: number | null
+  /** Main language of each of his own repos, most used first. */
+  languages: Array<{ name: string; repos: number }>
   topRepos: Array<{ name: string; stars: number; url: string }>
+  /** This year's contribution calendar; null without a GITHUB_TOKEN. */
+  contributions: Contributions | null
+}
+
+export type Contributions = {
+  year: number
+  total: number
+  days: Array<{ date: string; count: number; level: number }>
+}
+
+const TOP_LANGUAGES = 5
+
+/** Repos per main language; anything past the top few is grouped as "Other". */
+function countLanguages(repos: Array<{ language: string | null }>) {
+  const counts = new Map<string, number>()
+  for (const { language } of repos) {
+    if (language) counts.set(language, (counts.get(language) ?? 0) + 1)
+  }
+  const sorted = [...counts]
+    .map(([name, count]) => ({ name, repos: count }))
+    .toSorted((a, b) => b.repos - a.repos || a.name.localeCompare(b.name))
+  if (sorted.length <= TOP_LANGUAGES) return sorted
+  const top = sorted.slice(0, TOP_LANGUAGES - 1)
+  const other = sorted
+    .slice(TOP_LANGUAGES - 1)
+    .reduce((sum, language) => sum + language.repos, 0)
+  return [...top, { name: "Other", repos: other }]
 }
 
 async function github<T>(path: string): Promise<T> {
@@ -68,11 +97,79 @@ async function github<T>(path: string): Promise<T> {
   return response.json() as Promise<T>
 }
 
+// GitHub's quartile names, as the 0–4 levels the contribution graph colours by
+const CONTRIBUTION_LEVELS = {
+  NONE: 0,
+  FIRST_QUARTILE: 1,
+  SECOND_QUARTILE: 2,
+  THIRD_QUARTILE: 3,
+  FOURTH_QUARTILE: 4,
+} as const
+
+type ContributionCalendar = {
+  totalContributions: number
+  weeks: Array<{
+    contributionDays: Array<{
+      date: string
+      contributionCount: number
+      contributionLevel: keyof typeof CONTRIBUTION_LEVELS
+    }>
+  }>
+}
+
+/** Contributions so far this year. Only GitHub's GraphQL API has them, and it needs a token. */
+async function getContributions(now: Date): Promise<Contributions | null> {
+  const token = process.env.GITHUB_TOKEN
+  if (!token) return null
+  const year = now.getUTCFullYear()
+  const response = await fetch("https://api.github.com/graphql", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({
+      query: `query ($from: DateTime!, $to: DateTime!) {
+        user(login: "ryck") {
+          contributionsCollection(from: $from, to: $to) {
+            contributionCalendar {
+              totalContributions
+              weeks { contributionDays { date contributionCount contributionLevel } }
+            }
+          }
+        }
+      }`,
+      variables: {
+        from: new Date(Date.UTC(year, 0, 1)).toISOString(),
+        to: now.toISOString(),
+      },
+    }),
+  })
+  if (!response.ok) return null
+  const { data } = (await response.json()) as {
+    data?: {
+      user: {
+        contributionsCollection: { contributionCalendar: ContributionCalendar }
+      }
+    }
+  }
+  const calendar = data?.user.contributionsCollection.contributionCalendar
+  if (!calendar) return null
+  return {
+    year,
+    total: calendar.totalContributions,
+    days: calendar.weeks.flatMap((week) =>
+      week.contributionDays.map((day) => ({
+        date: day.date,
+        count: day.contributionCount,
+        level: CONTRIBUTION_LEVELS[day.contributionLevel],
+      }))
+    ),
+  }
+}
+
 /** Public GitHub numbers for @ryck, or null if GitHub can't be reached. */
 export const getGitHubStats = createServerFn({ method: "GET" }).handler(
   async (): Promise<GitHubStats | null> => {
     try {
-      const [user, repos, commits] = await Promise.all([
+      const [user, repos, commits, contributions] = await Promise.all([
         github<{ public_repos: number; followers: number }>("/users/ryck"),
         github<
           Array<{
@@ -80,6 +177,7 @@ export const getGitHubStats = createServerFn({ method: "GET" }).handler(
             fork: boolean
             stargazers_count: number
             forks_count: number
+            language: string | null
             html_url: string
           }>
         >("/users/ryck/repos?per_page=100&type=owner"),
@@ -87,6 +185,7 @@ export const getGitHubStats = createServerFn({ method: "GET" }).handler(
         github<{ total_count: number }>(
           "/search/commits?q=author:ryck&per_page=1"
         ).catch(() => null),
+        getContributions(new Date()).catch(() => null),
       ])
 
       return {
@@ -95,6 +194,7 @@ export const getGitHubStats = createServerFn({ method: "GET" }).handler(
         stars: repos.reduce((sum, repo) => sum + repo.stargazers_count, 0),
         forks: repos.reduce((sum, repo) => sum + repo.forks_count, 0),
         commits: commits?.total_count ?? null,
+        languages: countLanguages(repos.filter((repo) => !repo.fork)),
         topRepos: repos
           .filter((repo) => !repo.fork && repo.stargazers_count > 0)
           .toSorted((a, b) => b.stargazers_count - a.stargazers_count)
@@ -104,6 +204,7 @@ export const getGitHubStats = createServerFn({ method: "GET" }).handler(
             stars: repo.stargazers_count,
             url: repo.html_url,
           })),
+        contributions,
       }
     } catch {
       return null

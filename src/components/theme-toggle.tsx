@@ -15,8 +15,8 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       className="grid *:col-start-1 *:row-start-1"
     >
-      <SunIcon className="scale-0 -rotate-90 transition-transform duration-300 dark:scale-100 dark:rotate-0" />
-      <MoonIcon className="scale-100 rotate-0 transition-transform duration-300 dark:scale-0 dark:rotate-90" />
+      <SunIcon className="scale-0 -rotate-90 motion-safe:transition-transform motion-safe:duration-300 dark:scale-100 dark:rotate-0" />
+      <MoonIcon className="scale-100 rotate-0 motion-safe:transition-transform motion-safe:duration-300 dark:scale-0 dark:rotate-90" />
     </Button>
   )
 }

@@ -35,7 +35,7 @@ function Home() {
       <section className="flex flex-col items-start gap-5 pt-24 pb-16">
         <Badge variant="outline" className={enter}>
           <span aria-hidden="true" className="relative flex size-1.5">
-            <span className="absolute size-full rounded-full bg-primary opacity-50 motion-safe:animate-ping motion-safe:[animation-duration:2.5s]" />
+            <span className="absolute size-full rounded-full bg-primary opacity-50 motion-safe:animate-ping motion-safe:[animation-duration:2.5s] motion-safe:[animation-iteration-count:3]" />
             <span className="relative size-1.5 rounded-full bg-primary" />
           </span>
           London, UK
@@ -98,7 +98,7 @@ function Home() {
                 <ItemContent>
                   <ItemTitle className="text-sm">
                     {project.name}
-                    <ArrowUpRightIcon className="size-3.5 text-muted-foreground transition-transform group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-primary" />
+                    <ArrowUpRightIcon className="size-3.5 text-muted-foreground group-hover/item:text-primary motion-safe:transition-transform motion-safe:group-hover/item:translate-x-0.5 motion-safe:group-hover/item:-translate-y-0.5" />
                   </ItemTitle>
                   <ItemDescription className="text-sm">
                     {project.description}
@@ -132,7 +132,7 @@ function Home() {
                 render={<Link to="/blog/$slug" params={{ slug: post.slug }} />}
               >
                 <ItemContent>
-                  <ItemTitle className="text-sm font-normal transition-transform group-hover/item:translate-x-1">
+                  <ItemTitle className="text-sm font-normal motion-safe:transition-transform motion-safe:group-hover/item:translate-x-1">
                     {post.title}
                   </ItemTitle>
                 </ItemContent>
@@ -166,7 +166,7 @@ function MoreLink({
       className="group/more flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
     >
       {children}
-      <ArrowRightIcon className="size-3.5 transition-transform group-hover/more:translate-x-0.5" />
+      <ArrowRightIcon className="size-3.5 motion-safe:transition-transform motion-safe:group-hover/more:translate-x-0.5" />
     </Link>
   )
 }

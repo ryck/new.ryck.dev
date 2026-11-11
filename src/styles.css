@@ -129,9 +129,16 @@
   }
 }
 
+/* clip-path and translate stay on the compositor, unlike animating width */
 @keyframes terminal-type {
   from {
-    width: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@keyframes terminal-cursor-follow {
+  from {
+    translate: calc(var(--chars) * -1ch);
   }
 }
 
@@ -145,12 +152,10 @@
 }
 
 @layer components {
-  /* Each character is 1ch wide in the mono font, so steps() reveals one per frame */
+  /* Each character is 1ch wide in the mono font, so steps() reveals one at a time */
   .terminal-command {
     display: inline-block;
-    overflow: hidden;
     white-space: pre;
-    width: calc(var(--chars) * 1ch);
   }
 
   .terminal-cursor {
@@ -168,41 +173,47 @@
     }
 
     .terminal[data-state="waiting"] .terminal-command {
-      width: 0;
+      clip-path: inset(0 100% 0 0);
+    }
+
+    .terminal[data-state="waiting"] .terminal-cursor {
+      translate: calc(var(--chars) * -1ch);
     }
 
     .terminal[data-state="visible"] .terminal-command {
-      animation: terminal-type calc(var(--chars) * 40ms) steps(var(--chars)) both;
+      animation: terminal-type calc(var(--chars) * 40ms) steps(var(--chars))
+        both;
     }
 
-    /* Blink while typing and a few times after, then fade away; keep blinking on hover */
+    /* The cursor follows the typing, blinks a few times, then hides (under 5s,
+       so no pause control is needed); hovering the section blinks it again */
     .terminal[data-state="visible"] .terminal-cursor {
-      animation: terminal-blink 1s step-end 4;
+      animation:
+        terminal-cursor-follow calc(var(--chars) * 40ms) steps(var(--chars))
+          both,
+        terminal-blink 1s step-end 4;
     }
 
     .terminal[data-state="visible"]:hover .terminal-cursor {
-      animation-iteration-count: infinite;
+      animation-iteration-count: 1, infinite;
     }
 
+    /* Rows fade up one after another once the heading has typed out */
     .terminal [data-reveal] {
+      --stagger: 70ms;
       transition:
         opacity 400ms ease-out,
         translate 400ms ease-out;
-      transition-delay: calc(var(--chars) * 40ms + var(--i, 0) * 70ms);
+      transition-delay: calc(var(--chars) * 40ms + var(--i, 0) * var(--stagger));
+      transition-delay: calc(
+        var(--chars) * 40ms + (sibling-index() - 1) * var(--stagger)
+      );
     }
 
     .terminal[data-state="waiting"] [data-reveal] {
       opacity: 0;
       translate: 0 0.375rem;
     }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
   }
 }
 

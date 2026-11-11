@@ -81,7 +81,7 @@ export function TerminalSection({
   )
 }
 
-/** Style for the nth `data-reveal` child, so items fade in one after another. */
+/** Stagger index for browsers without CSS `sibling-index()`. */
 export function revealStyle(index: number) {
   return { "--i": index } as CSSProperties
 }

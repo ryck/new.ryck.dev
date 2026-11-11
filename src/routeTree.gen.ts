@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as OgRouteImport } from './routes/og'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ResumeRouteImport } from './routes/resume'
 import { Route as RssRouteImport } from './routes/rss'
@@ -17,11 +18,17 @@ import { Route as StatsRouteImport } from './routes/stats'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as ApiSpotifyCallbackRouteImport } from './routes/api/spotify/callback'
+import { Route as BlogCategoriesIndexRouteImport } from './routes/blog/categories/index'
 import { Route as BlogCategoriesCategoryRouteImport } from './routes/blog/categories/$category'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OgRoute = OgRouteImport.update({
+  id: '/og',
+  path: '/og',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsRoute = ProjectsRouteImport.update({
@@ -59,6 +66,11 @@ const ApiSpotifyCallbackRoute = ApiSpotifyCallbackRouteImport.update({
   path: '/api/spotify/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogCategoriesIndexRoute = BlogCategoriesIndexRouteImport.update({
+  id: '/blog/categories/',
+  path: '/blog/categories/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogCategoriesCategoryRoute = BlogCategoriesCategoryRouteImport.update({
   id: '/blog/categories/$category',
   path: '/blog/categories/$category',
@@ -67,6 +79,7 @@ const BlogCategoriesCategoryRoute = BlogCategoriesCategoryRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/og': typeof OgRoute
   '/projects': typeof ProjectsRoute
   '/resume': typeof ResumeRoute
   '/rss': typeof RssRoute
@@ -75,9 +88,11 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/api/spotify/callback': typeof ApiSpotifyCallbackRoute
   '/blog/categories/$category': typeof BlogCategoriesCategoryRoute
+  '/blog/categories/': typeof BlogCategoriesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/og': typeof OgRoute
   '/projects': typeof ProjectsRoute
   '/resume': typeof ResumeRoute
   '/rss': typeof RssRoute
@@ -86,10 +101,12 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/api/spotify/callback': typeof ApiSpotifyCallbackRoute
   '/blog/categories/$category': typeof BlogCategoriesCategoryRoute
+  '/blog/categories': typeof BlogCategoriesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/og': typeof OgRoute
   '/projects': typeof ProjectsRoute
   '/resume': typeof ResumeRoute
   '/rss': typeof RssRoute
@@ -98,11 +115,13 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/api/spotify/callback': typeof ApiSpotifyCallbackRoute
   '/blog/categories/$category': typeof BlogCategoriesCategoryRoute
+  '/blog/categories/': typeof BlogCategoriesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/og'
     | '/projects'
     | '/resume'
     | '/rss'
@@ -111,9 +130,11 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/api/spotify/callback'
     | '/blog/categories/$category'
+    | '/blog/categories/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/og'
     | '/projects'
     | '/resume'
     | '/rss'
@@ -122,9 +143,11 @@ export interface FileRouteTypes {
     | '/blog'
     | '/api/spotify/callback'
     | '/blog/categories/$category'
+    | '/blog/categories'
   id:
     | '__root__'
     | '/'
+    | '/og'
     | '/projects'
     | '/resume'
     | '/rss'
@@ -133,10 +156,12 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/api/spotify/callback'
     | '/blog/categories/$category'
+    | '/blog/categories/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  OgRoute: typeof OgRoute
   ProjectsRoute: typeof ProjectsRoute
   ResumeRoute: typeof ResumeRoute
   RssRoute: typeof RssRoute
@@ -145,6 +170,7 @@ export interface RootRouteChildren {
   BlogIndexRoute: typeof BlogIndexRoute
   ApiSpotifyCallbackRoute: typeof ApiSpotifyCallbackRoute
   BlogCategoriesCategoryRoute: typeof BlogCategoriesCategoryRoute
+  BlogCategoriesIndexRoute: typeof BlogCategoriesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -154,6 +180,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/og': {
+      id: '/og'
+      path: '/og'
+      fullPath: '/og'
+      preLoaderRoute: typeof OgRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects': {
@@ -205,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSpotifyCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/categories/': {
+      id: '/blog/categories/'
+      path: '/blog/categories'
+      fullPath: '/blog/categories/'
+      preLoaderRoute: typeof BlogCategoriesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/categories/$category': {
       id: '/blog/categories/$category'
       path: '/blog/categories/$category'
@@ -217,6 +257,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  OgRoute: OgRoute,
   ProjectsRoute: ProjectsRoute,
   ResumeRoute: ResumeRoute,
   RssRoute: RssRoute,
@@ -225,6 +266,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogIndexRoute: BlogIndexRoute,
   ApiSpotifyCallbackRoute: ApiSpotifyCallbackRoute,
   BlogCategoriesCategoryRoute: BlogCategoriesCategoryRoute,
+  BlogCategoriesIndexRoute: BlogCategoriesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -26,10 +26,17 @@ import {
   moduleUrl,
 } from "@/content/projects"
 import { site } from "@/content/site"
+import { ogImageMeta } from "@/lib/og"
 
 export const Route = createFileRoute("/projects")({
   head: () => ({
     meta: [
+      ...ogImageMeta({
+        title: "Projects",
+        description:
+          "rtk-query-devtools, shadcn-family-tree, MagicMirror² modules and Lucide icons.",
+        meta: "ryck.dev/projects",
+      }),
       { title: `Projects | ${site.name}` },
       {
         name: "description",

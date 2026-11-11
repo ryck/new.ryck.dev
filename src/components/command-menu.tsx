@@ -12,6 +12,7 @@ import {
   FileTextIcon,
   SearchIcon,
   SunMoonIcon,
+  ContactRoundIcon,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -26,6 +27,7 @@ import {
   CommandShortcut,
 } from "@/components/ui/command"
 import { Kbd } from "@/components/ui/kbd"
+import { ContactCardDialog } from "@/components/contact-card-dialog"
 import { scrollToTop } from "@/components/keyboard-shortcuts"
 import { socialLinks } from "@/content/site"
 import { pages } from "@/lib/pages"
@@ -35,6 +37,7 @@ import { toggleTheme } from "@/lib/theme"
 export function CommandMenu() {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
+  const [contactOpen, setContactOpen] = useState(false)
   const scope = `command-menu-${useId()}`
   const navigate = useNavigate()
   const hotkeys = useAppHotkeys()
@@ -101,6 +104,10 @@ export function CommandMenu() {
                   <SunMoonIcon />
                   Toggle theme
                 </CommandItem>
+                <CommandItem onSelect={() => run(() => setContactOpen(true))}>
+                  <ContactRoundIcon />
+                  Contact card
+                </CommandItem>
                 <CommandItem onSelect={() => run(scrollToTop)}>
                   <ArrowUpIcon />
                   Scroll to top
@@ -157,6 +164,7 @@ export function CommandMenu() {
           </Command>
         </HotkeysProvider>
       </CommandDialog>
+      <ContactCardDialog open={contactOpen} onOpenChange={setContactOpen} />
     </>
   )
 }

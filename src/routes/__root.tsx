@@ -7,6 +7,8 @@ import {
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
 import { TanStackDevtools } from "@tanstack/react-devtools"
 import { createIsomorphicFn } from "@tanstack/react-start"
+import { Analytics } from "@vercel/analytics/react"
+import { SpeedInsights } from "@vercel/speed-insights/react"
 import { getRequestHeader } from "@tanstack/react-start/server"
 import { detectPlatform } from "@tanstack/react-hotkeys"
 
@@ -17,6 +19,7 @@ import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { site } from "@/content/site"
 import { themeScript } from "@/lib/theme"
+import { ogImageMeta } from "@/lib/og"
 
 // Detect the platform from the request on the server so shortcut labels match after hydration
 const getPlatform = createIsomorphicFn()
@@ -42,7 +45,8 @@ export const Route = createRootRoute({
       { property: "og:title", content: site.name },
       { property: "og:description", content: site.description },
       { property: "og:url", content: site.url },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
+      ...ogImageMeta(),
       { name: "twitter:creator", content: site.twitter },
     ],
     links: [
@@ -109,6 +113,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             },
           ]}
         />
+        <Analytics />
+        <SpeedInsights />
         <Scripts />
       </body>
     </html>

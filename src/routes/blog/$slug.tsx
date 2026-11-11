@@ -1,6 +1,186 @@
-import { createFileRoute } from "@tanstack/react-router"
-import { ComingSoon } from "@/components/coming-soon"
+import { Suspense, lazy } from "react"
+import { Link, createFileRoute, notFound } from "@tanstack/react-router"
+import { cn } from "cn"
+import type { MDXContent } from "mdx/types"
+import { mdxComponents } from "@/components/mdx/mdx-components"
+import { Badge } from "@/components/ui/badge"
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
+import { site } from "@/content/site"
+import { formatDate } from "@/lib/dates"
+import { getAdjacentPosts, getPost, loadPostContent } from "@/lib/posts"
+import type { PostMeta } from "@/lib/posts"
+
+// One component per post, kept for the session so its identity never changes.
+// The loader stores the loaded module, so client navigation renders it at once;
+// on first load (server-rendered, loader not run in the browser) a lazy wrapper
+// loads it during hydration.
+const postComponents = new Map<string, MDXContent>()
+
+function getPostComponent(slug: string) {
+  let component = postComponents.get(slug)
+  if (!component) {
+    component = lazy(async () => ({
+      default: (await loadPostContent(slug))!,
+    })) as MDXContent
+    postComponents.set(slug, component)
+  }
+  return component
+}
+
+function PostContent({ slug }: { slug: string }) {
+  const Content = getPostComponent(slug)
+  // oxlint-disable-next-line react/static-components -- cached per slug above, so its identity is stable
+  return <Content components={mdxComponents} />
+}
 
 export const Route = createFileRoute("/blog/$slug")({
-  component: () => <ComingSoon title="Blog post" />,
+  loader: async ({ params }) => {
+    const post = getPost(params.slug)
+    if (!post) throw notFound()
+    const content = await loadPostContent(post.slug)
+    if (content && !postComponents.has(post.slug)) {
+      postComponents.set(post.slug, content)
+    }
+    return { post, ...getAdjacentPosts(post.slug) }
+  },
+  head: ({ loaderData }) => {
+    if (!loaderData) return {}
+    const { post } = loaderData
+    const url = `${site.url}/blog/${post.slug}`
+    const description = post.summary ?? `${post.title}, a post by ${site.name}.`
+    return {
+      meta: [
+        { title: `${post.title} | ${site.name}` },
+        { name: "description", content: description },
+        { property: "og:type", content: "article" },
+        { property: "og:title", content: post.title },
+        { property: "og:description", content: description },
+        { property: "og:url", content: url },
+        { property: "article:published_time", content: post.publishedAt },
+        ...post.categories.map((category) => ({
+          property: "article:tag",
+          content: category,
+        })),
+      ],
+      links: [{ rel: "canonical", href: url }],
+    }
+  },
+  headers: () => ({
+    "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+  }),
+  component: Post,
 })
+
+function Post() {
+  const { post, newer, older } = Route.useLoaderData()
+  const [category] = post.categories
+
+  return (
+    <>
+      <div aria-hidden="true" className="reading-progress" />
+      <main className="mx-auto flex max-w-180 flex-col px-6 pb-24">
+        <article lang={post.lang}>
+          <header className="flex flex-col gap-4 border-b pt-14 pb-8">
+            <Breadcrumb>
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <BreadcrumbLink render={<Link to="/blog" />}>
+                    Blog
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                {category && (
+                  <>
+                    <BreadcrumbSeparator />
+                    <BreadcrumbItem>
+                      <BreadcrumbLink
+                        render={<Link to="/blog" search={{ category }} />}
+                      >
+                        {category}
+                      </BreadcrumbLink>
+                    </BreadcrumbItem>
+                  </>
+                )}
+              </BreadcrumbList>
+            </Breadcrumb>
+            <h1 className="text-4xl font-semibold tracking-tight text-balance">
+              {post.title}
+            </h1>
+            {post.summary && (
+              <p className="text-lg text-muted-foreground">{post.summary}</p>
+            )}
+            <div
+              lang="en"
+              className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground"
+            >
+              <span className="font-mono text-xs">
+                <time dateTime={post.publishedAt}>
+                  {formatDate(post.publishedAt, "full")}
+                </time>{" "}
+                · {post.readingTime} min read
+              </span>
+              <span className="flex flex-wrap gap-1.5">
+                {post.categories.map((name) => (
+                  <Badge
+                    key={name}
+                    variant="secondary"
+                    render={<Link to="/blog" search={{ category: name }} />}
+                  >
+                    {name}
+                  </Badge>
+                ))}
+              </span>
+            </div>
+          </header>
+
+          <div className="typeset typeset-post pt-2">
+            <Suspense>
+              <PostContent slug={post.slug} />
+            </Suspense>
+          </div>
+        </article>
+
+        {(newer || older) && (
+          <nav
+            aria-label="More posts"
+            className="mt-14 grid gap-3 border-t pt-6 sm:grid-cols-2"
+          >
+            {older ? <AdjacentPost post={older} label="← Older" /> : <span />}
+            {newer && <AdjacentPost post={newer} label="Newer →" alignEnd />}
+          </nav>
+        )}
+      </main>
+    </>
+  )
+}
+
+function AdjacentPost({
+  post,
+  label,
+  alignEnd = false,
+}: {
+  post: PostMeta
+  label: string
+  alignEnd?: boolean
+}) {
+  return (
+    <Link
+      to="/blog/$slug"
+      params={{ slug: post.slug }}
+      className={cn(
+        "flex flex-col gap-1 rounded-xl border p-4 transition-colors hover:bg-muted",
+        alignEnd && "text-end"
+      )}
+    >
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <span lang={post.lang} className="font-medium">
+        {post.title}
+      </span>
+    </Link>
+  )
+}

@@ -3,6 +3,7 @@ import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react"
 import { cn } from "cn"
 import type { ReactNode } from "react"
 import { NowPlaying } from "@/components/now-playing"
+import { PostList } from "@/components/post-list"
 import { TerminalSection, revealStyle } from "@/components/terminal"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
@@ -15,16 +16,14 @@ import {
   ItemSeparator,
   ItemTitle,
 } from "@/components/ui/item"
-import { featuredProjects, latestPosts } from "@/content/site"
+import { featuredProjects } from "@/content/site"
+import { getPosts } from "@/lib/posts"
 
 export const Route = createFileRoute("/")({ component: Home })
 
-// Fixed locale and time zone so server and client render the same date
-const monthYear = new Intl.DateTimeFormat("en-GB", {
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-})
+const latestPosts = getPosts()
+  .filter((post) => post.lang === "en")
+  .slice(0, 3)
 
 // Hero elements fade up one after another on load
 const enter =
@@ -130,31 +129,7 @@ function Home() {
         className="py-8"
         action={<MoreLink to="/blog">All posts</MoreLink>}
       >
-        <ItemGroup className="gap-0">
-          {latestPosts.map((post, index) => (
-            <div key={post.slug} data-reveal style={revealStyle(index)}>
-              {index > 0 && <ItemSeparator className="my-0" />}
-              <Item
-                className="px-0 py-3.5 [a]:hover:bg-transparent"
-                render={<Link to="/blog/$slug" params={{ slug: post.slug }} />}
-              >
-                <ItemContent>
-                  <ItemTitle className="text-sm font-normal motion-safe:transition-transform motion-safe:group-hover/item:translate-x-1">
-                    {post.title}
-                  </ItemTitle>
-                </ItemContent>
-                <ItemActions>
-                  <time
-                    dateTime={post.publishedAt}
-                    className="font-mono text-xs text-muted-foreground"
-                  >
-                    {monthYear.format(new Date(post.publishedAt))}
-                  </time>
-                </ItemActions>
-              </Item>
-            </div>
-          ))}
-        </ItemGroup>
+        <PostList posts={latestPosts} dateFormat="month" />
       </TerminalSection>
 
       <NowPlaying />

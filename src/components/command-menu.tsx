@@ -9,6 +9,7 @@ import {
 import {
   ArrowUpIcon,
   ExternalLinkIcon,
+  FileTextIcon,
   SearchIcon,
   SunMoonIcon,
 } from "lucide-react"
@@ -28,10 +29,12 @@ import { Kbd } from "@/components/ui/kbd"
 import { scrollToTop } from "@/components/keyboard-shortcuts"
 import { socialLinks } from "@/content/site"
 import { pages } from "@/lib/pages"
+import { getPosts, postYear } from "@/lib/posts"
 import { toggleTheme } from "@/lib/theme"
 
 export function CommandMenu() {
   const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState("")
   const scope = `command-menu-${useId()}`
   const navigate = useNavigate()
   const hotkeys = useAppHotkeys()
@@ -59,13 +62,20 @@ export function CommandMenu() {
       </Button>
       <CommandDialog
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={(next) => {
+          setOpen(next)
+          if (!next) setQuery("")
+        }}
         title="Search"
-        description="Jump to a page or run an action"
+        description="Jump to a page, find a post or run an action"
       >
         <HotkeysProvider scope={scope} exclusive>
           <Command>
-            <CommandInput placeholder="Type a command or search…" />
+            <CommandInput
+              placeholder="Type a command or search…"
+              value={query}
+              onValueChange={setQuery}
+            />
             <CommandList>
               <CommandEmpty>No results found.</CommandEmpty>
               <CommandGroup heading="Pages">
@@ -101,6 +111,34 @@ export function CommandMenu() {
                   )}
                 </CommandItem>
               </CommandGroup>
+              {/* Hundreds of posts, so they only appear once you start typing */}
+              {query.trim().length >= 2 && (
+                <CommandGroup heading="Posts">
+                  {getPosts().map((post) => (
+                    <CommandItem
+                      key={post.slug}
+                      value={`${post.title} ${post.slug}`}
+                      keywords={post.categories}
+                      onSelect={() =>
+                        run(() =>
+                          navigate({
+                            to: "/blog/$slug",
+                            params: { slug: post.slug },
+                          })
+                        )
+                      }
+                    >
+                      <FileTextIcon />
+                      <span lang={post.lang} className="truncate">
+                        {post.title}
+                      </span>
+                      <CommandShortcut className="font-mono">
+                        {postYear(post)}
+                      </CommandShortcut>
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              )}
               <CommandSeparator />
               <CommandGroup heading="Elsewhere">
                 {socialLinks.map(({ label, href }) => (

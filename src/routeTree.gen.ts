@@ -12,10 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ResumeRouteImport } from './routes/resume'
+import { Route as RssRouteImport } from './routes/rss'
 import { Route as StatsRouteImport } from './routes/stats'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as ApiSpotifyCallbackRouteImport } from './routes/api/spotify/callback'
+import { Route as BlogCategoriesCategoryRouteImport } from './routes/blog/categories/$category'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -30,6 +32,11 @@ const ProjectsRoute = ProjectsRouteImport.update({
 const ResumeRoute = ResumeRouteImport.update({
   id: '/resume',
   path: '/resume',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RssRoute = RssRouteImport.update({
+  id: '/rss',
+  path: '/rss',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StatsRoute = StatsRouteImport.update({
@@ -52,34 +59,45 @@ const ApiSpotifyCallbackRoute = ApiSpotifyCallbackRouteImport.update({
   path: '/api/spotify/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogCategoriesCategoryRoute = BlogCategoriesCategoryRouteImport.update({
+  id: '/blog/categories/$category',
+  path: '/blog/categories/$category',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/projects': typeof ProjectsRoute
   '/resume': typeof ResumeRoute
+  '/rss': typeof RssRoute
   '/stats': typeof StatsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/api/spotify/callback': typeof ApiSpotifyCallbackRoute
+  '/blog/categories/$category': typeof BlogCategoriesCategoryRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/projects': typeof ProjectsRoute
   '/resume': typeof ResumeRoute
+  '/rss': typeof RssRoute
   '/stats': typeof StatsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog': typeof BlogIndexRoute
   '/api/spotify/callback': typeof ApiSpotifyCallbackRoute
+  '/blog/categories/$category': typeof BlogCategoriesCategoryRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/projects': typeof ProjectsRoute
   '/resume': typeof ResumeRoute
+  '/rss': typeof RssRoute
   '/stats': typeof StatsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/api/spotify/callback': typeof ApiSpotifyCallbackRoute
+  '/blog/categories/$category': typeof BlogCategoriesCategoryRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -87,38 +105,46 @@ export interface FileRouteTypes {
     | '/'
     | '/projects'
     | '/resume'
+    | '/rss'
     | '/stats'
     | '/blog/$slug'
     | '/blog/'
     | '/api/spotify/callback'
+    | '/blog/categories/$category'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/projects'
     | '/resume'
+    | '/rss'
     | '/stats'
     | '/blog/$slug'
     | '/blog'
     | '/api/spotify/callback'
+    | '/blog/categories/$category'
   id:
     | '__root__'
     | '/'
     | '/projects'
     | '/resume'
+    | '/rss'
     | '/stats'
     | '/blog/$slug'
     | '/blog/'
     | '/api/spotify/callback'
+    | '/blog/categories/$category'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ProjectsRoute: typeof ProjectsRoute
   ResumeRoute: typeof ResumeRoute
+  RssRoute: typeof RssRoute
   StatsRoute: typeof StatsRoute
   BlogSlugRoute: typeof BlogSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
   ApiSpotifyCallbackRoute: typeof ApiSpotifyCallbackRoute
+  BlogCategoriesCategoryRoute: typeof BlogCategoriesCategoryRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -142,6 +168,13 @@ declare module '@tanstack/react-router' {
       path: '/resume'
       fullPath: '/resume'
       preLoaderRoute: typeof ResumeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rss': {
+      id: '/rss'
+      path: '/rss'
+      fullPath: '/rss'
+      preLoaderRoute: typeof RssRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/stats': {
@@ -172,6 +205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSpotifyCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/categories/$category': {
+      id: '/blog/categories/$category'
+      path: '/blog/categories/$category'
+      fullPath: '/blog/categories/$category'
+      preLoaderRoute: typeof BlogCategoriesCategoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -179,10 +219,12 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ProjectsRoute: ProjectsRoute,
   ResumeRoute: ResumeRoute,
+  RssRoute: RssRoute,
   StatsRoute: StatsRoute,
   BlogSlugRoute: BlogSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
   ApiSpotifyCallbackRoute: ApiSpotifyCallbackRoute,
+  BlogCategoriesCategoryRoute: BlogCategoriesCategoryRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

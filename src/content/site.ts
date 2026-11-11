@@ -14,6 +14,7 @@ export const socialLinks = [
   { label: "LinkedIn", href: "https://www.linkedin.com/in/ryck/" },
   { label: "Bluesky", href: "https://bsky.app/profile/ryck.dev" },
   { label: "Instagram", href: "https://www.instagram.com/ryck" },
+  { label: "RSS", href: "/rss" },
 ]
 
 export type Project = {
@@ -45,25 +46,4 @@ export const featuredProjects: Array<Project> = [
     url: "https://github.com/ryck?tab=repositories&q=MMM-",
     tags: ["Node"],
   },
-]
-
-export type PostSummary = {
-  slug: string
-  title: string
-  publishedAt: string
-}
-
-// Hand-copied from ryck.dev until the blog reads the MDX posts
-export const latestPosts: Array<PostSummary> = [
-  {
-    slug: "hello-again-again",
-    title: "Hello? Someone there?",
-    publishedAt: "2025-06-25",
-  },
-  {
-    slug: "unifi-usg-sky",
-    title: "How to make your USG work with Sky Broadband",
-    publishedAt: "2021-02-17",
-  },
-  { slug: "hello-again", title: "Hello! (Again)", publishedAt: "2021-02-16" },
 ]

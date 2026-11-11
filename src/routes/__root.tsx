@@ -57,6 +57,12 @@ export const Route = createRootRoute({
       },
       { rel: "apple-touch-icon", href: "/favicons/apple-touch-icon.png" },
       { rel: "manifest", href: "/site.webmanifest" },
+      {
+        rel: "alternate",
+        type: "application/rss+xml",
+        title: site.name,
+        href: "/rss",
+      },
     ],
   }),
   notFoundComponent: () => <ComingSoon title="Page not found" />,

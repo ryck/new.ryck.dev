@@ -1,0 +1,45 @@
+---
+title: Everchanging para W880i
+publishedAt: '2007-12-19'
+categories:
+  - Mobile
+tags:
+  - everchanging
+  - flash-lite
+  - s500i
+  - themes
+  - w880i
+lang: es
+---
+
+Ahora que vuelvo a tener mi W880i (como me cambié de operadora estaba con un W810i hasta que lo liberé) puedo volver a meterle chorradillas.
+
+Una de las cosas que más me gustó del s500i de mi hermano fue el tema Everchanging, un tema flash exclusivo para ese teléfono en el que el standby (la pantalla de reposo, la que se ve cuando no estas en el menú) va cambiando continuamente según la hora, el día, el mes, etc... incluso en fechas señaladas como fin de año, San Valentín, Nochebuena, etc.
+
+<Image
+  alt={`Everchanging Standby`}
+  src={`/images/legacy/w880i-desktop.jpg`}
+  width={156}
+  height={208}
+/>
+
+Bien, pues se puede poner en cualquier SonyEricsson que soporte temas flash lite y tenga una pantalla de 240x320.
+
+Los temas flash son temas normales (.thm) que tienen asociados uno o dos flashes (_standby_ y _desktop_). El .thm se puede subir con cualquier aplicación ([Sony Ericsson PC Suite](http://www.sonyericsson.com/), [MyPhoneExplorer](http://www.fjsoft.at/en/), [FMA](http://fma.sourceforge.net/index2.htm), etc...), pero los flashes (.swf) hay que ponerlos en unos directorios específicos del sistema de ficheros propio del teléfono. Para eso, vamos a usar el SETool Lite, un programa muy sencillo de usar y que sirve para muchas cosas (pero no, no puede liberar teléfonos, lo siento). El programa lo que hace es, mediante un .zip que contenga la estructura de directorios adecuada, subir todos los archivos de ese zip a las correspondientes carpetas del teléfono.
+
+**Requisitos**
+
+- [SETool Lite 1.08](http://www.savefile.com/files/1273233)
+- [Tema Everchanging](http://rick.jinlabs.com/stuff/tpa-w880i-everchanging-dayandnigth-novibration.zip) (Bonus: Tema Day & Night y los sonidos correspondientes). Por cierto, le he eliminado la vibración del menú, que me molestaba muchísimo. Evidentemente, podéis descomprimirlo para ver lo que tiene, quitar y/o añadir cosas... Solo hay que respetar la estructura de directorios
+- Un teléfono compatible. Recordar, solo para pantallas de 240x320, sino se verá mal. Si tu teléfono no soporta flash, podrás usar el tema, pero sin poder disfrutar del _standby_ y el _desktop_. Teléfonos compatibles que se me ocurran a mi: W900,W580,W830,W850,W880.
+- [Drivers USB](http://www.savefile.com/files/1273287). Si ya has instalado el PC Suite, normalmente no te harán falta, pero por si acaso.
+
+**Instrucciones**
+
+1.  Descomprime todo en un sitio que tengas a mano.
+2.  Ejecuta el SeTool Lite y presiona _Identify_. No hace falta, pero así probaremos si tienes los drivers y esas cosas.
+3.  El programa te guiará a partir de aqui: Para entrar en modo recuperación debes conectar el teléfono (apagado) con el cable USB que te viene con el movil (el DCU-60) mientras presionas 2 (normalmente es la tecla C, pero en el W880i esa sirve para apagar y encender el teléfono). Si te pide lo drivers, ya sabes, instalalos y vuelve a empezar hasta aquí. Si te lo ha identificado, perfecto, podemos seguir.
+4.  Para subir el tema debes seleccionar tu modelo de móvil, seleccionar el fichero del tema que te has bajado de aquí en la sección **MISC Files** y darle a **FLASH**
+5.  Despues de un par de minutos el programa te dirá que ha acabado. Desconecta el cable y enciéndelo. Ya deberías tener los temas en tu teléfono.
+
+No tiene porque pasar nada, pero evidentemente no me responsabilizo si os cargáis el móvil.

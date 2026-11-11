@@ -17,6 +17,7 @@
     "yarn.lock",
     "src/routeTree.gen.ts",
     ".agents/**",
-    ".claude/**"
+    ".claude/**",
+    "src/content/**"
   ]
 }

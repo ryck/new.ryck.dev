@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./typeset.css";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
@@ -198,6 +199,12 @@
   }
 }
 
+@keyframes reading-progress {
+  from {
+    scale: 0 1;
+  }
+}
+
 @keyframes terminal-blink {
   0% {
     opacity: 1;
@@ -208,6 +215,68 @@
 }
 
 @layer components {
+  /* Blog posts: Typeset with a slightly roomier rhythm and accent links */
+  .typeset-post {
+    --typeset-leading: 1.8;
+    --typeset-flow: 1.4em;
+
+    & :where(a:not(.heading-anchor)) {
+      color: var(--primary);
+      text-decoration-color: color-mix(
+        in oklab,
+        var(--primary) 40%,
+        transparent
+      );
+    }
+
+    /* "#" link appended to each heading by rehype-autolink-headings */
+    & :where(.heading-anchor) {
+      margin-inline-start: 0.4em;
+      color: var(--muted-foreground);
+      text-decoration: none;
+      opacity: 0;
+      transition: opacity 150ms;
+    }
+
+    & :where(h1, h2, h3, h4, h5, h6):hover .heading-anchor {
+      opacity: 1;
+    }
+  }
+
+  /* Thin accent bar that fills as you scroll a post. Decorative, so browsers
+     without scroll-driven animations simply don't show it. */
+  .reading-progress {
+    display: none;
+
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (
+        (animation-timeline: scroll()) and (animation-range: 0% 100%)
+      ) {
+        position: fixed;
+        inset-block-start: 0;
+        inset-inline: 0;
+        z-index: 40;
+        display: block;
+        height: 2px;
+        background: var(--primary);
+        transform-origin: left;
+        animation: reading-progress linear both;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+
+  /* Shiki writes both themes as CSS variables; pick one per theme */
+  .shiki,
+  .shiki span {
+    color: var(--shiki-light);
+  }
+
+  .dark .shiki,
+  .dark .shiki span {
+    color: var(--shiki-dark);
+  }
+
   /* Each character is 1ch wide in the mono font, so steps() reveals one at a time */
   .terminal-command {
     display: inline-block;
@@ -260,11 +329,12 @@
       transition:
         opacity 400ms ease-out,
         translate 400ms ease-out;
+      /* Capped so long lists (a year of posts) don't keep fading in for seconds */
       transition-delay: calc(
-        var(--chars) * 40ms + var(--i, 0) * var(--stagger)
+        var(--chars) * 40ms + min(var(--i, 0) * var(--stagger), 600ms)
       );
       transition-delay: calc(
-        var(--chars) * 40ms + (sibling-index() - 1) * var(--stagger)
+        var(--chars) * 40ms + min((sibling-index() - 1) * var(--stagger), 600ms)
       );
     }
 

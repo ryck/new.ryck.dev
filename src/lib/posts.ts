@@ -1,0 +1,106 @@
+import type { MDXContent } from "mdx/types"
+import { HIDDEN_POST_SLUGS } from "@/content/hidden-posts"
+
+type Frontmatter = {
+  title: string
+  publishedAt: string
+  lang: "en" | "es"
+  categories?: Array<string>
+  tags?: Array<string>
+  summary?: string
+  published?: boolean
+  readingTime: number
+}
+
+export type PostMeta = {
+  slug: string
+  title: string
+  publishedAt: string
+  lang: "en" | "es"
+  categories: Array<string>
+  tags: Array<string>
+  summary?: string
+  readingTime: number
+}
+
+// Frontmatter only: the post bodies are tree-shaken out of anything that just lists posts
+const frontmatters = import.meta.glob<Frontmatter>("/src/content/posts/*.mdx", {
+  eager: true,
+  import: "frontmatter",
+})
+
+// Bodies load on demand, one chunk per post
+const contents = import.meta.glob<MDXContent>("/src/content/posts/*.mdx", {
+  import: "default",
+})
+
+const slugFromPath = (path: string) =>
+  path.slice(path.lastIndexOf("/") + 1, -".mdx".length)
+
+const pathFromSlug = (slug: string) => `/src/content/posts/${slug}.mdx`
+
+const posts: Array<PostMeta> = Object.entries(frontmatters)
+  .map(([path, frontmatter]) => ({
+    slug: slugFromPath(path),
+    title: frontmatter.title,
+    publishedAt: frontmatter.publishedAt,
+    lang: frontmatter.lang,
+    categories: frontmatter.categories ?? [],
+    tags: (frontmatter.tags ?? []).map(String),
+    summary: frontmatter.summary,
+    readingTime: frontmatter.readingTime,
+    published: frontmatter.published,
+  }))
+  .filter(
+    ({ slug, published }) => published !== false && !HIDDEN_POST_SLUGS.has(slug)
+  )
+  .map(({ published: _published, ...post }) => post)
+  .toSorted((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+
+/** All published posts, newest first. */
+export function getPosts() {
+  return posts
+}
+
+export function getPost(slug: string) {
+  return posts.find((post) => post.slug === slug)
+}
+
+/** The post's MDX component, loaded on demand. */
+export function loadPostContent(slug: string) {
+  return contents[pathFromSlug(slug)]?.()
+}
+
+/** Newer and older neighbours of a post, in date order. */
+export function getAdjacentPosts(slug: string) {
+  const index = posts.findIndex((post) => post.slug === slug)
+  return {
+    newer: index > 0 ? posts[index - 1] : undefined,
+    older: index >= 0 ? posts[index + 1] : undefined,
+  }
+}
+
+export const postYear = (post: PostMeta) => post.publishedAt.slice(0, 4)
+
+/** Categories with post counts, most used first. */
+export function getCategories() {
+  const counts = new Map<string, number>()
+  for (const post of posts) {
+    for (const category of post.categories) {
+      counts.set(category, (counts.get(category) ?? 0) + 1)
+    }
+  }
+  return [...counts]
+    .map(([name, count]) => ({ name, count }))
+    .toSorted((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+}
+
+/** Years with post counts, newest first. */
+export function getYearCounts() {
+  const counts = new Map<string, number>()
+  for (const post of posts) {
+    const year = postYear(post)
+    counts.set(year, (counts.get(year) ?? 0) + 1)
+  }
+  return [...counts].map(([year, count]) => ({ year, count }))
+}

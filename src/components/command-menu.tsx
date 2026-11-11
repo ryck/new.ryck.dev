@@ -7,13 +7,8 @@ import {
   useHotkey,
 } from "@tanstack/react-hotkeys"
 import {
-  BriefcaseIcon,
-  ChartColumnIcon,
+  ArrowUpIcon,
   ExternalLinkIcon,
-  FolderIcon,
-  HouseIcon,
-  KeyboardIcon,
-  NotebookPenIcon,
   SearchIcon,
   SunMoonIcon,
 } from "lucide-react"
@@ -30,17 +25,10 @@ import {
   CommandShortcut,
 } from "@/components/ui/command"
 import { Kbd } from "@/components/ui/kbd"
-import { useKeyboardShortcuts } from "@/components/keyboard-shortcuts"
+import { scrollToTop } from "@/components/keyboard-shortcuts"
 import { socialLinks } from "@/content/site"
+import { pages } from "@/lib/pages"
 import { toggleTheme } from "@/lib/theme"
-
-const pages = [
-  { to: "/", label: "Home", icon: HouseIcon },
-  { to: "/projects", label: "Projects", icon: FolderIcon },
-  { to: "/resume", label: "Resume", icon: BriefcaseIcon },
-  { to: "/blog", label: "Blog", icon: NotebookPenIcon },
-  { to: "/stats", label: "Stats", icon: ChartColumnIcon },
-] as const
 
 export function CommandMenu() {
   const [open, setOpen] = useState(false)
@@ -48,7 +36,6 @@ export function CommandMenu() {
   const navigate = useNavigate()
   const hotkeys = useAppHotkeys()
   const format = useFormatForDisplay()
-  const { openShortcuts } = useKeyboardShortcuts()
 
   useHotkey(hotkeys["search.open"], () => setOpen(true))
 
@@ -82,20 +69,21 @@ export function CommandMenu() {
             <CommandList>
               <CommandEmpty>No results found.</CommandEmpty>
               <CommandGroup heading="Pages">
-                {pages.map(({ to, label, icon: Icon }) => (
-                  <CommandItem
-                    key={to}
-                    onSelect={() => run(() => navigate({ to }))}
-                  >
-                    <Icon />
-                    {label}
-                    {to === "/" && hotkeys["nav.home"].hotkey && (
-                      <CommandShortcut>
-                        {format(hotkeys["nav.home"].hotkey)}
-                      </CommandShortcut>
-                    )}
-                  </CommandItem>
-                ))}
+                {pages.map(({ to, label, icon: Icon, hotkey }) => {
+                  const shortcut = hotkeys[hotkey].hotkey
+                  return (
+                    <CommandItem
+                      key={to}
+                      onSelect={() => run(() => navigate({ to }))}
+                    >
+                      <Icon />
+                      {label}
+                      {shortcut && (
+                        <CommandShortcut>{format(shortcut)}</CommandShortcut>
+                      )}
+                    </CommandItem>
+                  )
+                })}
               </CommandGroup>
               <CommandSeparator />
               <CommandGroup heading="Actions">
@@ -103,12 +91,12 @@ export function CommandMenu() {
                   <SunMoonIcon />
                   Toggle theme
                 </CommandItem>
-                <CommandItem onSelect={() => run(openShortcuts)}>
-                  <KeyboardIcon />
-                  Keyboard shortcuts
-                  {hotkeys["help.shortcuts"].hotkey && (
+                <CommandItem onSelect={() => run(scrollToTop)}>
+                  <ArrowUpIcon />
+                  Scroll to top
+                  {hotkeys["nav.top"].hotkey && (
                     <CommandShortcut>
-                      {format(hotkeys["help.shortcuts"].hotkey)}
+                      {format(hotkeys["nav.top"].hotkey)}
                     </CommandShortcut>
                   )}
                 </CommandItem>

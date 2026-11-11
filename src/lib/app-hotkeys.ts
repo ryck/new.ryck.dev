@@ -5,14 +5,25 @@ export const appHotkeys = defineAppHotkeys({
     hotkey: "Mod+K",
     meta: { name: "Search", group: "General" },
   },
-  "help.shortcuts": {
-    // Physical key: "/" needs Shift or sits elsewhere on many non-US layouts
-    hotkey: "Mod+[Slash]",
-    meta: { name: "Keyboard shortcuts", group: "General" },
-  },
   "nav.home": {
     hotkey: ["G", "H"],
     meta: { name: "Go home", group: "Navigation" },
+  },
+  "nav.projects": {
+    hotkey: ["G", "P"],
+    meta: { name: "Go to projects", group: "Navigation" },
+  },
+  "nav.resume": {
+    hotkey: ["G", "R"],
+    meta: { name: "Go to resume", group: "Navigation" },
+  },
+  "nav.blog": {
+    hotkey: ["G", "B"],
+    meta: { name: "Go to blog", group: "Navigation" },
+  },
+  "nav.stats": {
+    hotkey: ["G", "S"],
+    meta: { name: "Go to stats", group: "Navigation" },
   },
   "nav.top": {
     hotkey: ["G", "G"],

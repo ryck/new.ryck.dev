@@ -57,6 +57,8 @@ export function CommandMenu() {
         size="lg"
         aria-label="Search"
         onClick={() => setOpen(true)}
+        // Hidden on small screens, where the header has no room for it
+        className="max-md:hidden"
       >
         <SearchIcon data-icon="inline-start" />
         {hotkeys["search.open"].hotkey && (

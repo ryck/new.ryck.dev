@@ -84,7 +84,8 @@ function Home() {
                   />
                 }
               >
-                <ItemContent>
+                {/* Full width on small screens, so the tags always wrap below */}
+                <ItemContent className="max-md:basis-full">
                   <ItemTitle className="text-sm">
                     {project.name}
                     <ArrowUpRightIcon className="size-3.5 text-muted-foreground group-hover/item:text-primary motion-safe:transition-transform motion-safe:group-hover/item:translate-x-0.5 motion-safe:group-hover/item:-translate-y-0.5" />
@@ -93,7 +94,7 @@ function Home() {
                     {project.description}
                   </ItemDescription>
                 </ItemContent>
-                <ItemActions>
+                <ItemActions className="flex-wrap">
                   {project.tags.map((tag) => (
                     <Badge key={tag} variant="secondary">
                       {tag}

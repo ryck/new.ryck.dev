@@ -24,7 +24,10 @@ async function getAccessToken() {
     SPOTIFY_CLIENT_SECRET: clientSecret,
     SPOTIFY_REFRESH_TOKEN: refreshToken,
   } = process.env
-  if (!clientId || !clientSecret || !refreshToken) return null
+  if (!clientId || !clientSecret || !refreshToken) {
+    console.warn("Spotify: missing SPOTIFY_* environment variables")
+    return null
+  }
 
   const response = await fetch("https://accounts.spotify.com/api/token", {
     method: "POST",
@@ -37,7 +40,13 @@ async function getAccessToken() {
       refresh_token: refreshToken,
     }),
   })
-  if (!response.ok) return null
+  if (!response.ok) {
+    // Spotify's error body is just a code and description, e.g. invalid_grant
+    console.error(
+      `Spotify token refresh failed: ${response.status} ${await response.text()}`
+    )
+    return null
+  }
 
   const data = (await response.json()) as {
     access_token: string
@@ -190,7 +199,8 @@ export const getSpotifyStats = createServerFn({ method: "GET" }).handler(
         SPOTIFY_RANGES.map((range) => getTop(token, range))
       )
       return { short_term: short, medium_term: medium, long_term: long }
-    } catch {
+    } catch (error) {
+      console.error("Spotify stats unavailable:", error)
       return null
     }
   }

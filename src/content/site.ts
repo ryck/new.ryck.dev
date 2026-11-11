@@ -1,5 +1,5 @@
 export const site = {
-  url: "https://www.ryck.rocks",
+  url: "https://ryck.rocks",
   name: "Ricardo Gonzalez",
   siteName: "Ricardo Gonzalez's website",
   description:

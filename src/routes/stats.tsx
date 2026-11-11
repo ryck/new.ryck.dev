@@ -212,20 +212,21 @@ function Languages({
 
 const days = (count: number) => (count === 1 ? "day" : "days")
 
+/** Streak cards, placed in the parent's grid after the other GitHub stats. */
 function Streaks({ contributions }: { contributions: ContributionsData }) {
   const { streaks, busiestDay, year } = contributions
 
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <>
       <Stat
-        index={0}
+        index={5}
         label="Current streak"
         icon={FlameIcon}
         value={streaks.current}
         unit={days(streaks.current)}
       />
       <Stat
-        index={1}
+        index={6}
         label="Longest streak"
         icon={TrendingUpIcon}
         value={streaks.longest}
@@ -234,7 +235,7 @@ function Streaks({ contributions }: { contributions: ContributionsData }) {
       />
       {busiestDay && (
         <Stat
-          index={2}
+          index={7}
           label="Busiest day"
           icon={ZapIcon}
           value={busiestDay.count}
@@ -242,7 +243,7 @@ function Streaks({ contributions }: { contributions: ContributionsData }) {
           note={dayMonth.format(new Date(busiestDay.date))}
         />
       )}
-    </div>
+    </>
   )
 }
 
@@ -535,7 +536,7 @@ function Stats() {
       >
         {github ? (
           <div className="flex flex-col gap-3">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               <Stat
                 index={0}
                 label="Repos"
@@ -566,10 +567,10 @@ function Stats() {
                 icon={GitCommitHorizontalIcon}
                 value={github.commits ?? "–"}
               />
+              {github.contributions && (
+                <Streaks contributions={github.contributions} />
+              )}
             </div>
-            {github.contributions && (
-              <Streaks contributions={github.contributions} />
-            )}
             <div className="grid gap-3 sm:grid-cols-2">
               {github.languages.length > 0 && (
                 <Languages languages={github.languages} />

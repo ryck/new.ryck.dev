@@ -127,21 +127,22 @@ function Projects() {
         </p>
         <div className="grid gap-2 sm:grid-cols-2">
           {magicMirrorModules.map((module, index) => (
-            <Item
-              key={module.name}
-              data-reveal
-              style={revealStyle(index)}
-              variant="outline"
-              className="rounded-lg"
-              render={<a href={moduleUrl(module.name)} {...external} />}
-            >
-              <ItemContent>
-                <ItemTitle className="font-mono">{module.name}</ItemTitle>
-                <ItemDescription className="text-sm">
+            <Card key={module.name} data-reveal style={revealStyle(index)}>
+              <CardHeader>
+                <CardTitle className="font-mono">
+                  <a
+                    href={moduleUrl(module.name)}
+                    {...external}
+                    className="hover:text-primary"
+                  >
+                    {module.name}
+                  </a>
+                </CardTitle>
+                <CardDescription className="text-sm">
                   {module.description}
-                </ItemDescription>
-              </ItemContent>
-            </Item>
+                </CardDescription>
+              </CardHeader>
+            </Card>
           ))}
         </div>
       </TerminalSection>

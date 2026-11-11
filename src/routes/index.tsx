@@ -7,14 +7,12 @@ import { PostList } from "@/components/post-list"
 import { TerminalSection, revealStyle } from "@/components/terminal"
 import { Badge } from "@/components/ui/badge"
 import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemGroup,
-  ItemSeparator,
-  ItemTitle,
-} from "@/components/ui/item"
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { featuredProjects } from "@/content/projects"
 import { getPosts } from "@/lib/posts"
 
@@ -52,47 +50,35 @@ function Home() {
         className="py-8"
         action={<MoreLink to="/projects">All projects</MoreLink>}
       >
-        <ItemGroup className="gap-0 rounded-xl border">
+        <div className="flex flex-col gap-4">
           {featuredProjects.map((project, index) => (
-            <div key={project.url} data-reveal style={revealStyle(index)}>
-              {index > 0 && <ItemSeparator className="my-0" />}
-              <Item
-                className={cn(
-                  "rounded-none px-5 py-4",
-                  // Match the box's corners (minus its 1px border) so the hover background stays inside
-                  index === 0 && "rounded-t-[calc(var(--radius-xl)-1px)]",
-                  index === featuredProjects.length - 1 &&
-                    "rounded-b-[calc(var(--radius-xl)-1px)]"
-                )}
-                render={
+            <Card key={project.url} data-reveal style={revealStyle(index)}>
+              <CardHeader>
+                <CardTitle className="text-base">
                   <a
                     href={project.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                  />
-                }
-              >
-                {/* Full width on small screens, so the tags always wrap below */}
-                <ItemContent className="max-md:basis-full">
-                  <ItemTitle className="text-sm">
+                    className="group/title inline-flex items-center gap-1 hover:text-primary"
+                  >
                     {project.name}
-                    <ArrowUpRightIcon className="size-3.5 text-muted-foreground group-hover/item:text-primary motion-safe:transition-transform motion-safe:group-hover/item:translate-x-0.5 motion-safe:group-hover/item:-translate-y-0.5" />
-                  </ItemTitle>
-                  <ItemDescription className="text-sm">
-                    {project.description}
-                  </ItemDescription>
-                </ItemContent>
-                <ItemActions className="flex-wrap">
-                  {project.tags.map((tag) => (
-                    <Badge key={tag} variant="secondary">
-                      {tag}
-                    </Badge>
-                  ))}
-                </ItemActions>
-              </Item>
-            </div>
+                    <ArrowUpRightIcon className="size-4 text-muted-foreground group-hover/title:text-primary motion-safe:transition-transform motion-safe:group-hover/title:translate-x-0.5 motion-safe:group-hover/title:-translate-y-0.5" />
+                  </a>
+                </CardTitle>
+                <CardDescription className="text-sm">
+                  {project.description}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-wrap gap-1.5">
+                {project.tags.map((tag) => (
+                  <Badge key={tag} variant="secondary">
+                    {tag}
+                  </Badge>
+                ))}
+              </CardContent>
+            </Card>
           ))}
-        </ItemGroup>
+        </div>
       </TerminalSection>
 
       <TerminalSection

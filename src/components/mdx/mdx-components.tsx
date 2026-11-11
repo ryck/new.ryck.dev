@@ -1,9 +1,17 @@
-import { useRef, useState } from "react"
-import { CheckIcon, CopyIcon, StarIcon } from "lucide-react"
+import { Children, isValidElement, useState } from "react"
+import { StarIcon } from "lucide-react"
 import { cn } from "cn"
 import type { MDXComponents } from "mdx/types"
-import type { ComponentProps } from "react"
-import { Button } from "@/components/ui/button"
+import type { ComponentProps, ReactNode } from "react"
+import {
+  CodeBlock,
+  CodeBlockActions,
+  CodeBlockContent,
+  CodeBlockCopyButton,
+  CodeBlockHeader,
+  CodeBlockLine,
+  CodeBlockTitle,
+} from "@/components/ui/code-block"
 
 /*
  * Typeset (the `typeset` class on the post body) styles the plain elements.
@@ -24,43 +32,54 @@ function Anchor({ href = "", children, ...props }: ComponentProps<"a">) {
   )
 }
 
-function CodeBlock({ className, ...props }: ComponentProps<"pre">) {
-  const ref = useRef<HTMLPreElement>(null)
-  const [copied, setCopied] = useState(false)
-  const language = (props as { "data-language"?: string })["data-language"]
-
-  async function copy() {
-    await navigator.clipboard.writeText(ref.current?.textContent ?? "")
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+/** Plain text of a rendered tree, for the copy button. */
+function textOf(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node)
+  if (Array.isArray(node)) return node.map(textOf).join("")
+  if (isValidElement<{ children?: ReactNode }>(node)) {
+    return textOf(node.props.children)
   }
+  return ""
+}
+
+/**
+ * Fenced code. Shiki highlights it at build time (see vite.config.ts) into
+ * <pre><code> with one span.line per line; this lays those lines out in
+ * shadcn's CodeBlock, keeping Shiki's classes and theme variables.
+ */
+function PostCodeBlock({
+  children,
+  className,
+  style,
+  ...props
+}: ComponentProps<"pre">) {
+  const language = (props as { "data-language"?: string })["data-language"]
+  const code = isValidElement<{ children?: ReactNode }>(children)
+    ? children.props.children
+    : children
+  // Shiki separates the line spans with newline strings; the lines carry the layout here
+  const lines = Children.toArray(code).filter((child) =>
+    isValidElement<{ children?: ReactNode }>(child)
+  )
+  const copy = <CodeBlockCopyButton value={textOf(code).replace(/\n$/, "")} />
 
   return (
-    <div className="group/code relative mt-(--typeset-flow)">
-      {language && language !== "text" && (
-        <span className="pointer-events-none absolute top-2.5 left-4 font-mono text-[0.6875rem] text-muted-foreground uppercase">
-          {language}
-        </span>
+    <CodeBlock>
+      {language && language !== "text" ? (
+        <CodeBlockHeader>
+          <CodeBlockTitle className="font-mono">{language}</CodeBlockTitle>
+          <CodeBlockActions>{copy}</CodeBlockActions>
+        </CodeBlockHeader>
+      ) : (
+        <CodeBlockActions>{copy}</CodeBlockActions>
       )}
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={copied ? "Copied" : "Copy code"}
-        onClick={copy}
-        className="absolute top-1.5 right-1.5 opacity-0 group-hover/code:opacity-100 focus-visible:opacity-100"
-      >
-        {copied ? <CheckIcon /> : <CopyIcon />}
-      </Button>
-      <pre
-        ref={ref}
-        className={cn(
-          className,
-          "mt-0",
-          language && language !== "text" && "pt-9"
-        )}
-        {...props}
-      />
-    </div>
+      <CodeBlockContent className={className} style={style}>
+        {lines.map((line, index) => (
+          // oxlint-disable-next-line react/no-array-index-key -- lines never reorder
+          <CodeBlockLine key={index}>{line.props.children}</CodeBlockLine>
+        ))}
+      </CodeBlockContent>
+    </CodeBlock>
   )
 }
 
@@ -131,7 +150,7 @@ function Embed({ className, title, ...props }: ComponentProps<"iframe">) {
 
 export const mdxComponents: MDXComponents = {
   a: Anchor,
-  pre: CodeBlock,
+  pre: PostCodeBlock,
   table: Table,
   img: PostImage,
   Embed,

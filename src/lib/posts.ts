@@ -41,7 +41,8 @@ const slugFromPath = (path: string) =>
 
 const pathFromSlug = (slug: string) => `/src/content/posts/${slug}.mdx`
 
-const posts: Array<PostMeta> = Object.entries(frontmatters)
+// Every post with frontmatter, including drafts and hidden test posts
+const allPosts = Object.entries(frontmatters)
   .map(([path, frontmatter]) => ({
     slug: slugFromPath(path),
     title: frontmatter.title,
@@ -54,10 +55,14 @@ const posts: Array<PostMeta> = Object.entries(frontmatters)
     wordCount: frontmatter.wordCount,
     published: frontmatter.published,
   }))
-  .filter(
-    ({ slug, published }) => published !== false && !HIDDEN_POST_SLUGS.has(slug)
-  )
-  .map(({ published: _published, ...post }) => post)
+  .map(({ published, ...post }) => ({
+    post: post satisfies PostMeta,
+    listed: published !== false && !HIDDEN_POST_SLUGS.has(post.slug),
+  }))
+
+const posts: Array<PostMeta> = allPosts
+  .filter(({ listed }) => listed)
+  .map(({ post }) => post)
   .toSorted((a, b) => b.publishedAt.localeCompare(a.publishedAt))
 
 /** All published posts, newest first. */
@@ -65,8 +70,15 @@ export function getPosts() {
   return posts
 }
 
+/**
+ * A published post by slug. In development, drafts and hidden test posts open
+ * by URL too, though they're still left out of every list.
+ */
 export function getPost(slug: string) {
-  return posts.find((post) => post.slug === slug)
+  const candidates = import.meta.env.DEV
+    ? allPosts.map(({ post }) => post)
+    : posts
+  return candidates.find((post) => post.slug === slug)
 }
 
 /** The post's MDX component, loaded on demand. */

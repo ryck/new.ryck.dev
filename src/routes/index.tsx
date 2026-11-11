@@ -6,7 +6,6 @@ import { NowPlaying } from "@/components/now-playing"
 import { PostList } from "@/components/post-list"
 import { TerminalSection, revealStyle } from "@/components/terminal"
 import { Badge } from "@/components/ui/badge"
-import { buttonVariants } from "@/components/ui/button"
 import {
   Item,
   ItemActions,

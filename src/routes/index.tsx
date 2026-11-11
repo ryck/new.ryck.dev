@@ -87,7 +87,13 @@ function Home() {
             <div key={project.url} data-reveal style={revealStyle(index)}>
               {index > 0 && <ItemSeparator className="my-0" />}
               <Item
-                className="rounded-none px-5 py-4"
+                className={cn(
+                  "rounded-none px-5 py-4",
+                  // Match the box's corners (minus its 1px border) so the hover background stays inside
+                  index === 0 && "rounded-t-[calc(var(--radius-xl)-1px)]",
+                  index === featuredProjects.length - 1 &&
+                    "rounded-b-[calc(var(--radius-xl)-1px)]"
+                )}
                 render={
                   <a
                     href={project.url}

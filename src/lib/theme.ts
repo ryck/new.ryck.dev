@@ -19,17 +19,18 @@ export function toggleTheme() {
   }
 }
 
+function onSystemThemeChange(event: MediaQueryListEvent) {
+  try {
+    if (localStorage.getItem(STORAGE_KEY)) return
+  } catch {
+    // Storage is unavailable; keep following the OS
+  }
+  document.documentElement.classList.toggle("dark", event.matches)
+}
+
 /** Follows the OS theme until the user picks one. Returns a cleanup function. */
 export function followSystemTheme() {
   const query = matchMedia("(prefers-color-scheme: dark)")
-  const onChange = (event: MediaQueryListEvent) => {
-    try {
-      if (localStorage.getItem(STORAGE_KEY)) return
-    } catch {
-      // Storage is unavailable; keep following the OS
-    }
-    document.documentElement.classList.toggle("dark", event.matches)
-  }
-  query.addEventListener("change", onChange)
-  return () => query.removeEventListener("change", onChange)
+  query.addEventListener("change", onSystemThemeChange)
+  return () => query.removeEventListener("change", onSystemThemeChange)
 }

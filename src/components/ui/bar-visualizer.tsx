@@ -1,64 +1,64 @@
-"use client";
+"use client"
 
-import { useCallback, useEffect, useImperativeHandle, useRef } from "react";
-import type { ComponentProps, CSSProperties, Ref, RefObject } from "react";
+import { useCallback, useEffect, useImperativeHandle, useRef } from "react"
+import type { ComponentProps, CSSProperties, Ref, RefObject } from "react"
 
-import { useAudioConfig } from "@/hooks/use-audio-config";
-import { useFrameSource } from "@/hooks/use-frame-source";
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { useVisibility } from "@/hooks/use-visibility";
-import { createBarLevels } from "@/lib/audio/bar-levels";
-import type { BarIdle, BarLevelsOptions } from "@/lib/audio/bar-levels";
-import { createFrameTask, createPainterClock } from "@/lib/audio/frame-loop";
-import type { FrameSource, Orientation, VisualFrame } from "@/lib/audio/types";
-import { cn } from "@/lib/utils";
+import { useAudioConfig } from "@/hooks/use-audio-config"
+import { useFrameSource } from "@/hooks/use-frame-source"
+import { useReducedMotion } from "@/hooks/use-reduced-motion"
+import { useVisibility } from "@/hooks/use-visibility"
+import { createBarLevels } from "@/lib/audio/bar-levels"
+import type { BarIdle, BarLevelsOptions } from "@/lib/audio/bar-levels"
+import { createFrameTask, createPainterClock } from "@/lib/audio/frame-loop"
+import type { FrameSource, Orientation, VisualFrame } from "@/lib/audio/types"
+import { cn } from "@/lib/utils"
 
-const DEFAULT_BAR_COUNT = 24;
-const DEFAULT_MIN_LEVEL = 0.08;
-const REDUCED_MOTION_INTERVAL_MS = 250;
+const DEFAULT_BAR_COUNT = 24
+const DEFAULT_MIN_LEVEL = 0.08
+const REDUCED_MOTION_INTERVAL_MS = 250
 
 export interface BarVisualizerActions {
   /** Paint levels (0..1) directly. They are resampled to the bar count. */
-  paint: (levels: ArrayLike<number>) => void;
+  paint: (levels: ArrayLike<number>) => void
 }
 
 export interface BarVisualizerProps extends ComponentProps<"div"> {
   /** A visual source; the bars follow its frequency bands. */
-  source?: FrameSource<VisualFrame> | null;
+  source?: FrameSource<VisualFrame> | null
   /** Levels, 0..1, for declarative use. */
-  levels?: ArrayLike<number>;
+  levels?: ArrayLike<number>
   /** Number of bars. Bands are resampled to fit. Default 24. */
-  barCount?: number;
+  barCount?: number
   /** Where bars grow from. Default `center`. */
-  align?: "center" | "start" | "end";
+  align?: "center" | "start" | "end"
   /** Symmetric around the middle bar. Default false. */
-  mirrored?: boolean;
+  mirrored?: boolean
   /** Resting bar size, 0..1. Default 0.08. */
-  minLevel?: number;
+  minLevel?: number
   /** What the bars do with no signal. Default `static`. */
-  idle?: BarIdle;
+  idle?: BarIdle
   /** Runs a sweep animation, for connecting or thinking states. Default false. */
-  loading?: boolean;
-  orientation?: Orientation;
-  actionsRef?: Ref<BarVisualizerActions>;
+  loading?: boolean
+  orientation?: Orientation
+  actionsRef?: Ref<BarVisualizerActions>
 }
 
 const ALIGN_CLASS = {
   center: "items-center",
   end: "items-end",
   start: "items-start",
-} as const;
+} as const
 
 interface BarPainterOptions extends BarLevelsOptions {
-  bars: (HTMLSpanElement | null)[];
-  input: RefObject<ArrayLike<number> | null>;
-  root: RefObject<HTMLElement | null>;
-  visible: RefObject<boolean>;
+  bars: (HTMLSpanElement | null)[]
+  input: RefObject<ArrayLike<number> | null>
+  root: RefObject<HTMLElement | null>
+  visible: RefObject<boolean>
 }
 
 const noop = () => {
   // Nothing to wake before the painter starts.
-};
+}
 
 /**
  * Paints bars outside React, with release smoothing and idle animations.
@@ -66,38 +66,38 @@ const noop = () => {
  * or bars off screen, cost no frames until new levels wake them.
  */
 const createBarPainter = (options: BarPainterOptions) => {
-  const { bars, reducedMotion } = options;
-  const barLevels = createBarLevels(options);
-  const shown = new Float32Array(options.barCount).fill(-1);
-  const clock = createPainterClock();
-  let lastPaintMs = Number.NEGATIVE_INFINITY;
-  let activeShown: boolean | null = null;
+  const { bars, reducedMotion } = options
+  const barLevels = createBarLevels(options)
+  const shown = new Float32Array(options.barCount).fill(-1)
+  const clock = createPainterClock()
+  let lastPaintMs = Number.NEGATIVE_INFINITY
+  let activeShown: boolean | null = null
 
   return (frameMs: number): boolean => {
     // Hidden: sleep. Coming back into view wakes the painter.
     if (!options.visible.current) {
-      return false;
+      return false
     }
-    const nowMs = clock(frameMs);
+    const nowMs = clock(frameMs)
     if (reducedMotion && nowMs - lastPaintMs < REDUCED_MOTION_INTERVAL_MS) {
-      return true;
+      return true
     }
-    lastPaintMs = nowMs;
-    const active = barLevels.step(nowMs, options.input.current);
+    lastPaintMs = nowMs
+    const active = barLevels.step(nowMs, options.input.current)
     if (active !== activeShown) {
-      activeShown = active;
-      options.root.current?.toggleAttribute("data-active", active);
+      activeShown = active
+      options.root.current?.toggleAttribute("data-active", active)
     }
 
     for (const [index, value] of barLevels.levels.entries()) {
       if (Math.abs(value - (shown[index] ?? -1)) > 0.002) {
-        shown[index] = value;
-        bars[index]?.style.setProperty("--bar-level", value.toFixed(4));
+        shown[index] = value
+        bars[index]?.style.setProperty("--bar-level", value.toFixed(4))
       }
     }
-    return !barLevels.settled;
-  };
-};
+    return !barLevels.settled
+  }
+}
 
 export const BarVisualizer = ({
   source,
@@ -114,45 +114,45 @@ export const BarVisualizer = ({
   ref,
   ...props
 }: BarVisualizerProps) => {
-  const config = useAudioConfig();
-  const orientation = orientationProp ?? config.orientation ?? "horizontal";
-  const reducedMotion = useReducedMotion();
-  const barsRef = useRef<(HTMLSpanElement | null)[]>([]);
-  const inputRef = useRef<ArrayLike<number> | null>(null);
-  const rootRef = useRef<HTMLDivElement | null>(null);
+  const config = useAudioConfig()
+  const orientation = orientationProp ?? config.orientation ?? "horizontal"
+  const reducedMotion = useReducedMotion()
+  const barsRef = useRef<(HTMLSpanElement | null)[]>([])
+  const inputRef = useRef<ArrayLike<number> | null>(null)
+  const rootRef = useRef<HTMLDivElement | null>(null)
   // Wakes the painter when new levels arrive. Settled bars sleep.
-  const wakeRef = useRef<() => void>(noop);
+  const wakeRef = useRef<() => void>(noop)
   const visibleRef = useVisibility(rootRef, (visible) => {
     if (visible) {
-      wakeRef.current();
+      wakeRef.current()
     }
-  });
+  })
 
   const paint = useCallback((next: ArrayLike<number>) => {
-    inputRef.current = next;
-    wakeRef.current();
-  }, []);
+    inputRef.current = next
+    wakeRef.current()
+  }, [])
 
   useFrameSource(source, (frame) => {
-    inputRef.current = frame.bands;
-    wakeRef.current();
-  });
+    inputRef.current = frame.bands
+    wakeRef.current()
+  })
 
   // Clear only when levels go from set to unset, so the bars fall instead of
   // freezing, without wiping levels painted through the handle on re-runs.
-  const hadLevelsRef = useRef(false);
+  const hadLevelsRef = useRef(false)
   useEffect(() => {
     if (levels) {
-      inputRef.current = levels;
-      hadLevelsRef.current = true;
+      inputRef.current = levels
+      hadLevelsRef.current = true
     } else if (hadLevelsRef.current) {
-      inputRef.current = null;
-      hadLevelsRef.current = false;
+      inputRef.current = null
+      hadLevelsRef.current = false
     }
-    wakeRef.current();
-  }, [levels]);
+    wakeRef.current()
+  }, [levels])
 
-  useImperativeHandle(actionsRef, () => ({ paint }), [paint]);
+  useImperativeHandle(actionsRef, () => ({ paint }), [paint])
 
   useEffect(() => {
     const task = createFrameTask(
@@ -168,31 +168,31 @@ export const BarVisualizer = ({
         root: rootRef,
         visible: visibleRef,
       })
-    );
-    wakeRef.current = task.wake;
-    const root = rootRef.current;
+    )
+    wakeRef.current = task.wake
+    const root = rootRef.current
     return () => {
-      wakeRef.current = noop;
-      task.stop();
+      wakeRef.current = noop
+      task.stop()
       if (root) {
-        delete root.dataset.active;
+        delete root.dataset.active
       }
-    };
-  }, [barCount, idle, loading, minLevel, mirrored, reducedMotion, visibleRef]);
+    }
+  }, [barCount, idle, loading, minLevel, mirrored, reducedMotion, visibleRef])
 
   const setRootRef = useCallback(
     (node: HTMLDivElement | null) => {
-      rootRef.current = node;
+      rootRef.current = node
       if (typeof ref === "function") {
-        ref(node);
+        ref(node)
       } else if (ref) {
-        ref.current = node;
+        ref.current = node
       }
     },
     [ref]
-  );
+  )
 
-  const horizontal = orientation === "horizontal";
+  const horizontal = orientation === "horizontal"
 
   return (
     <div
@@ -222,11 +222,11 @@ export const BarVisualizer = ({
           data-slot="bar-visualizer-bar"
           key={`bar-${index}`}
           ref={(node) => {
-            barsRef.current[index] = node;
+            barsRef.current[index] = node
           }}
           style={{ "--bar-level": minLevel } as CSSProperties}
         />
       ))}
     </div>
-  );
-};
+  )
+}

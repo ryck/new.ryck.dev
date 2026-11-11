@@ -87,7 +87,7 @@ export const getNowPlaying = createServerFn({ method: "GET" }).handler(
       const images = data.item.album?.images ?? []
       // Spotify lists covers largest first; take the smallest that's still sharp at 44px
       const albumArt =
-        [...images].reverse().find((image) => image.width >= 88) ?? images[0]
+        images.filter((image) => image.width >= 88).at(-1) ?? images[0]
 
       return {
         title: data.item.name,

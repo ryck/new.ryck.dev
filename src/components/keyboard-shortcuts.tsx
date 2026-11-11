@@ -55,8 +55,10 @@ export function KeyboardShortcutsProvider({
   const [customHotkeys, setCustomHotkeys] = useState<CustomHotkeys>()
   const [open, setOpen] = useState(false)
 
+  // Reading storage must wait until after hydration, so this sets state in an effect on purpose
   useEffect(() => {
     try {
+      // oxlint-disable-next-line react/set-state-in-effect
       setCustomHotkeys(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}"))
     } catch {
       setCustomHotkeys({})

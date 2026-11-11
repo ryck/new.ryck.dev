@@ -8,5 +8,5 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - lucide-react@1.71.0
-  - '@tanstack/hotkeys@0.27.1'
-  - '@tanstack/react-hotkeys@0.23.1'
+  - "@tanstack/hotkeys@0.27.1"
+  - "@tanstack/react-hotkeys@0.23.1"

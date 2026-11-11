@@ -15,6 +15,7 @@ import { ComingSoon } from "@/components/coming-soon"
 import { KeyboardShortcutsProvider } from "@/components/keyboard-shortcuts"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
+import { site } from "@/content/site"
 import { themeScript } from "@/lib/theme"
 
 // Detect the platform from the request on the server so shortcut labels match after hydration
@@ -33,20 +34,29 @@ export const Route = createRootRoute({
         name: "viewport",
         content: "width=device-width, initial-scale=1",
       },
-      {
-        title: "Rick González",
-      },
-      {
-        name: "description",
-        content:
-          "Rick González, Senior Software Engineer / Manager in London. Projects, resume and blog.",
-      },
+      { title: site.name },
+      { name: "description", content: site.description },
+      { property: "og:type", content: "website" },
+      { property: "og:site_name", content: site.siteName },
+      { property: "og:locale", content: site.locale },
+      { property: "og:title", content: site.name },
+      { property: "og:description", content: site.description },
+      { property: "og:url", content: site.url },
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:creator", content: site.twitter },
     ],
     links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+      { rel: "icon", href: "/favicons/favicon.svg", type: "image/svg+xml" },
       {
-        rel: "stylesheet",
-        href: appCss,
+        rel: "icon",
+        href: "/favicons/favicon-96x96.png",
+        type: "image/png",
+        sizes: "96x96",
       },
+      { rel: "apple-touch-icon", href: "/favicons/apple-touch-icon.png" },
+      { rel: "manifest", href: "/site.webmanifest" },
     ],
   }),
   notFoundComponent: () => <ComingSoon title="Page not found" />,
@@ -62,6 +72,17 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <head>
         <ScriptOnce>{themeScript}</ScriptOnce>
         <HeadContent />
+        {/* Browser UI colour for each theme; written here because head() keeps one meta per name */}
+        <meta
+          name="theme-color"
+          content="#ffffff"
+          media="(prefers-color-scheme: light)"
+        />
+        <meta
+          name="theme-color"
+          content="#0a0a0a"
+          media="(prefers-color-scheme: dark)"
+        />
       </head>
       <body>
         <KeyboardShortcutsProvider platform={platform}>

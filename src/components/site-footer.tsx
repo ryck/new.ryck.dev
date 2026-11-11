@@ -12,7 +12,7 @@ export function SiteFooter() {
   return (
     <footer className="border-t">
       <div className="mx-auto flex max-w-180 flex-wrap items-center justify-between gap-3 px-6 py-6 text-xs text-muted-foreground">
-        <span>© {year} Rick González</span>
+        <span>© {year} Rick</span>
         <div className="flex flex-wrap items-center gap-3.5">
           {socialLinks.map(({ label, href }) => (
             <a

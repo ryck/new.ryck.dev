@@ -57,22 +57,6 @@ function Home() {
           Senior Software Engineer / Manager. I have a passion for building
           high-quality web applications and exploring new technologies.
         </p>
-        <div
-          className={cn(
-            enter,
-            "flex flex-wrap gap-2 pt-2 [animation-delay:240ms]"
-          )}
-        >
-          <Link to="/blog" className={buttonVariants({ size: "lg" })}>
-            Blog
-          </Link>
-          <Link
-            to="/resume"
-            className={buttonVariants({ variant: "outline", size: "lg" })}
-          >
-            Resume
-          </Link>
-        </div>
       </section>
 
       <TerminalSection

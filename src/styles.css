@@ -293,6 +293,26 @@
     background: var(--primary);
   }
 
+  /* Header wordmark: a terminal cursor that appears while the header is hovered
+     or focused; it blinks unless reduced motion is on */
+  .wordmark-cursor {
+    display: inline-block;
+    width: 1ch;
+    height: 1.2em;
+    margin-inline-start: 2px;
+    vertical-align: text-bottom;
+    background: var(--primary);
+    opacity: 0;
+  }
+
+  .site-header:is(:hover, :focus-within) .wordmark-cursor {
+    opacity: 1;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: terminal-blink 1s step-end infinite;
+    }
+  }
+
   /* Without JS or with reduced motion, everything is shown as-is */
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
     .terminal-cursor {

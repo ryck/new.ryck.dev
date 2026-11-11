@@ -14,7 +14,7 @@ const navItems = [
 
 export function SiteHeader() {
   return (
-    <header className="border-b">
+    <header className="site-header border-b">
       <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-3 px-6 py-4">
         <Link
           to="/"
@@ -24,6 +24,7 @@ export function SiteHeader() {
           <span>
             ryck<span className="text-muted-foreground">.</span>
             <span className="text-primary">dev</span>
+            <span aria-hidden="true" className="wordmark-cursor" />
           </span>
         </Link>
         <nav aria-label="Main" className="flex flex-wrap items-center gap-1">

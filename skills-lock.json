@@ -3,10 +3,15 @@
   "skills": {
     "modern-web-guidance": {
       "source": "GoogleChrome/modern-web-guidance",
-      "ref": "next",
       "sourceType": "github",
       "skillPath": "skills/modern-web-guidance/SKILL.md",
-      "computedHash": "14b895ce42cc6aa9826e5fa85c3e8f6759654365427971222bcf42915383372e"
+      "computedHash": "9e69ce00dc314b64f6664031b70295ea46c7de93ac682c624808df6e48e08b66"
+    },
+    "shadcn": {
+      "source": "shadcn-ui/ui",
+      "sourceType": "github",
+      "skillPath": "skills/shadcn/SKILL.md",
+      "computedHash": "388962d16c7a4f13aaeee0d8f128e50a87df8553d42ef7988c39c0e1c74a40e8"
     }
   }
 }

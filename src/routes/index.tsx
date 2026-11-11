@@ -31,26 +31,14 @@ const enter =
 function Home() {
   return (
     <main className="mx-auto flex max-w-page flex-col px-6 pb-24">
-      <section className="flex flex-col items-start gap-5 pt-24 pb-16">
-        <Badge variant="outline" className={enter}>
-          <span aria-hidden="true" className="relative flex size-1.5">
-            <span className="absolute size-full rounded-full bg-primary opacity-50 motion-safe:animate-ping motion-safe:[animation-duration:2.5s] motion-safe:[animation-iteration-count:3]" />
-            <span className="relative size-1.5 rounded-full bg-primary" />
-          </span>
-          London, UK
-        </Badge>
-        <h1
-          className={cn(
-            enter,
-            "text-5xl font-semibold tracking-tight [animation-delay:80ms]"
-          )}
-        >
+      <section className="flex flex-col items-start gap-5 pt-16 pb-16">
+        <h1 className={cn(enter, "text-5xl font-semibold tracking-tight")}>
           Hola, I&apos;m Rick.
         </h1>
         <p
           className={cn(
             enter,
-            "max-w-xl text-lg text-muted-foreground [animation-delay:160ms]"
+            "max-w-xl text-lg text-muted-foreground [animation-delay:80ms]"
           )}
         >
           Senior Software Engineer / Manager. I have a passion for building

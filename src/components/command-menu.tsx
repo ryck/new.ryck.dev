@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-hotkeys"
 import {
   ArrowUpIcon,
+  CommandIcon,
   ExternalLinkIcon,
   FileTextIcon,
   SearchIcon,
@@ -26,13 +27,14 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from "@/components/ui/command"
-import { Kbd } from "@/components/ui/kbd"
+import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import { ContactCardDialog } from "@/components/contact-card-dialog"
 import { scrollToTop } from "@/components/keyboard-shortcuts"
 import { socialLinks } from "@/content/site"
 import { pages } from "@/lib/pages"
 import { getPosts, postYear } from "@/lib/posts"
 import { toggleTheme } from "@/lib/theme"
+import { useIsMac } from "@/hooks/use-is-mac"
 
 export function CommandMenu() {
   const [open, setOpen] = useState(false)
@@ -42,6 +44,7 @@ export function CommandMenu() {
   const navigate = useNavigate()
   const hotkeys = useAppHotkeys()
   const format = useFormatForDisplay()
+  const isMac = useIsMac()
 
   useHotkey(hotkeys["search.open"], () => setOpen(true))
 
@@ -61,9 +64,10 @@ export function CommandMenu() {
         className="max-md:hidden"
       >
         <SearchIcon data-icon="inline-start" />
-        {hotkeys["search.open"].hotkey && (
-          <Kbd>{format(hotkeys["search.open"].hotkey)}</Kbd>
-        )}
+        <KbdGroup>
+          <Kbd>{isMac ? <CommandIcon aria-label="Command" /> : "Ctrl"}</Kbd>
+          <Kbd>K</Kbd>
+        </KbdGroup>
       </Button>
       <CommandDialog
         open={open}

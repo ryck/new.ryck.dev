@@ -28,19 +28,21 @@ export function lifeStats(now: Date) {
   const alive = now.getTime() - BIRTH.getTime()
   const days = Math.floor(alive / DAY)
 
-  const nextBirthday =
-    now < birthdayThisYear
-      ? birthdayThisYear
-      : new Date(
-          Date.UTC(
-            now.getUTCFullYear() + 1,
-            BIRTH.getUTCMonth(),
-            BIRTH.getUTCDate()
-          )
-        )
-  const daysToBirthday = Math.ceil(
-    (nextBirthday.getTime() - now.getTime()) / DAY
+  // Whole days from today's date, so the birthday itself counts as 0
+  const today = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate()
   )
+  const nextBirthday =
+    today <= birthdayThisYear.getTime()
+      ? birthdayThisYear.getTime()
+      : Date.UTC(
+          now.getUTCFullYear() + 1,
+          BIRTH.getUTCMonth(),
+          BIRTH.getUTCDate()
+        )
+  const daysToBirthday = Math.round((nextBirthday - today) / DAY)
 
   return {
     years,

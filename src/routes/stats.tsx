@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { cn } from "cn"
 import {
   BookMarkedIcon,
   CakeIcon,
@@ -20,6 +21,7 @@ import {
   MicVocalIcon,
   MoonIcon,
   OrbitIcon,
+  PartyPopperIcon,
   RulerIcon,
   StarIcon,
   SunIcon,
@@ -37,6 +39,7 @@ import { AnimatedNumber } from "@/components/animated-number"
 import { TerminalSection, revealStyle } from "@/components/terminal"
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -115,9 +118,10 @@ export const Route = createFileRoute("/stats")({
 })
 
 const compact: Format = { notation: "compact", maximumFractionDigits: 1 }
-const dayMonth = new Intl.DateTimeFormat("en-GB", {
+const fullDate = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "short",
+  year: "numeric",
   timeZone: "UTC",
 })
 // Fixed zone so the server and the browser print the same time
@@ -137,6 +141,7 @@ function Stat({
   prefix,
   unit,
   note,
+  action,
   index,
 }: {
   label: string
@@ -147,6 +152,7 @@ function Stat({
   prefix?: string
   unit?: string
   note?: string
+  action?: ReactNode
   index: number
 }) {
   return (
@@ -168,6 +174,7 @@ function Stat({
             </span>
           )}
         </CardTitle>
+        {action && <CardAction>{action}</CardAction>}
       </CardHeader>
       {note && (
         <CardContent className="text-muted-foreground">{note}</CardContent>
@@ -231,7 +238,7 @@ function Streaks({ contributions }: { contributions: ContributionsData }) {
         icon={TrendingUpIcon}
         value={streaks.longest}
         unit={days(streaks.longest)}
-        note={`In ${year}`}
+        action={<Badge>In {year}</Badge>}
       />
       {busiestDay && (
         <Stat
@@ -240,7 +247,11 @@ function Streaks({ contributions }: { contributions: ContributionsData }) {
           icon={ZapIcon}
           value={busiestDay.count}
           unit="contributions"
-          note={dayMonth.format(new Date(busiestDay.date))}
+          action={
+            <Badge render={<time dateTime={busiestDay.date} />}>
+              {fullDate.format(new Date(busiestDay.date))}
+            </Badge>
+          }
         />
       )}
     </>
@@ -357,6 +368,29 @@ function Spotify({ stats }: { stats: SpotifyStats }) {
   )
 }
 
+function BirthdayBadge({ daysLeft }: { daysLeft: number }) {
+  const label =
+    daysLeft === 0
+      ? "Happy day!"
+      : `Birthday in ${daysLeft} ${daysLeft === 1 ? "day" : "days"}`
+  return (
+    <>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Badge className="cursor-help tabular-nums" aria-hidden="true" />
+          }
+        >
+          {daysLeft === 0 ? <PartyPopperIcon /> : `-${daysLeft}`}
+        </TooltipTrigger>
+        <TooltipContent>{label}</TooltipContent>
+      </Tooltip>
+      {/* The tooltip only shows on hover, so the countdown is read out here too */}
+      <span className="sr-only">{label}</span>
+    </>
+  )
+}
+
 function RankBadge({
   rank,
   playedAt: at,
@@ -374,7 +408,9 @@ function RankBadge({
   return (
     <>
       <Tooltip>
-        <TooltipTrigger render={<Badge className={className} />}>
+        <TooltipTrigger
+          render={<Badge className={cn(className, "cursor-help")} />}
+        >
           {rank}
         </TooltipTrigger>
         <TooltipContent>
@@ -462,7 +498,7 @@ function Stats() {
             label="Years"
             icon={CakeIcon}
             value={life.years}
-            note={`Birthday in ${life.daysToBirthday} ${life.daysToBirthday === 1 ? "day" : "days"}`}
+            action={<BirthdayBadge daysLeft={life.daysToBirthday} />}
           />
           <Stat
             index={1}
@@ -490,7 +526,7 @@ function Stats() {
             label="Posts"
             icon={FileTextIcon}
             value={blog.posts}
-            note={blog.since ? `Since ${blog.since}` : undefined}
+            action={blog.since && <Badge>Since {blog.since}</Badge>}
           />
           <Stat
             index={1}
@@ -512,7 +548,7 @@ function Stats() {
               label="Top category"
               icon={TagIcon}
               value={<span className="truncate">{blog.topCategory.name}</span>}
-              note={`${blog.topCategory.count} posts`}
+              action={<Badge>{blog.topCategory.count} posts</Badge>}
             />
           )}
         </div>

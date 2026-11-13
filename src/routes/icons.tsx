@@ -6,8 +6,8 @@ import { TerminalSection, revealStyle } from "@/components/terminal"
 import { Button } from "@/components/ui/button"
 import {
   Card,
+  CardAction,
   CardContent,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
@@ -99,6 +99,10 @@ function IconGrid({ icons }: { icons: Array<Icon> }) {
         <Card key={icon.name} size="sm" data-reveal style={revealStyle(index)}>
           <CardHeader>
             <CardTitle className="font-mono">{icon.name}</CardTitle>
+            <CardAction className="flex gap-2">
+              <CopyButton label="JSX" name={icon.name} value={icon.jsx} />
+              <CopyButton label="SVG" name={icon.name} value={icon.svg} />
+            </CardAction>
           </CardHeader>
           <CardContent className="flex flex-wrap items-end gap-6">
             {sizes.map((size) => (
@@ -123,10 +127,6 @@ function IconGrid({ icons }: { icons: Array<Icon> }) {
               </figure>
             ))}
           </CardContent>
-          <CardFooter className="gap-2">
-            <CopyButton label="JSX" name={icon.name} value={icon.jsx} />
-            <CopyButton label="SVG" name={icon.name} value={icon.svg} />
-          </CardFooter>
         </Card>
       ))}
     </div>

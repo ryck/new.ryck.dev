@@ -62,6 +62,7 @@ export const Route = createRootRoute({
       },
       { rel: "apple-touch-icon", href: "/favicons/apple-touch-icon.png" },
       { rel: "manifest", href: "/site.webmanifest" },
+      { rel: "author", type: "text/plain", href: "/humans.txt" },
       {
         rel: "alternate",
         type: "application/rss+xml",

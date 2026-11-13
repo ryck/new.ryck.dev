@@ -1,0 +1,18 @@
+/* TEAM */
+Developer: Ricardo Gonzalez (Rick)
+Role: Senior Software Engineer / Manager
+Site: https://ryck.dev
+Contact: info [at] ryck.dev
+GitHub: https://github.com/ryck
+Bluesky: https://bsky.app/profile/ryck.dev
+X: https://x.com/ryck
+Location: London, UK
+
+/* SITE */
+Last update: 2026/11/13
+Language: English
+Standards: HTML, CSS, TypeScript
+Components: TanStack Start, React, Tailwind CSS, shadcn/ui, Base UI
+Icons: Lucide, Tabler Icons
+Fonts: Inter, JetBrains Mono
+Software: Vite, Nitro, Vercel

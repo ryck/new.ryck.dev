@@ -37,6 +37,10 @@ export const appHotkeys = defineAppHotkeys({
     hotkey: ["T", "T"],
     meta: { name: "Change theme", group: "General" },
   },
+  "contact.open": {
+    hotkey: ["C", "C"],
+    meta: { name: "Contact card", group: "General" },
+  },
 })
 
 declare module "@tanstack/react-hotkeys" {

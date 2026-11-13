@@ -48,6 +48,7 @@ export function CommandMenu() {
   const isMac = useLoaderData({ from: "__root__" }).platform === "mac"
 
   useHotkey(hotkeys["search.open"], () => setOpen(true))
+  useHotkey(hotkeys["contact.open"], () => setContactOpen(true))
 
   function run(action: () => void) {
     setOpen(false)
@@ -119,6 +120,11 @@ export function CommandMenu() {
                 <CommandItem onSelect={() => run(() => setContactOpen(true))}>
                   <ContactRoundIcon />
                   Contact card
+                  {hotkeys["contact.open"].hotkey && (
+                    <CommandShortcut>
+                      {format(hotkeys["contact.open"].hotkey)}
+                    </CommandShortcut>
+                  )}
                 </CommandItem>
                 <CommandItem onSelect={() => run(scrollToTop)}>
                   <ArrowUpIcon />

@@ -9,6 +9,7 @@ import type { HotkeyPlatform } from "@tanstack/react-hotkeys"
 import type { ReactNode } from "react"
 import { appHotkeys } from "@/lib/app-hotkeys"
 import { pages } from "@/lib/pages"
+import { cycleTheme } from "@/lib/theme"
 
 export function KeyboardShortcutsProvider({
   platform,
@@ -40,6 +41,7 @@ function GlobalHotkeys() {
     }))
   )
   useHotkey(hotkeys["nav.top"], scrollToTop)
+  useHotkey(hotkeys["theme.cycle"], cycleTheme)
 
   return null
 }

@@ -33,7 +33,7 @@ import { scrollToTop } from "@/components/keyboard-shortcuts"
 import { socialLinks } from "@/content/site"
 import { pages } from "@/lib/pages"
 import { getPosts, postYear } from "@/lib/posts"
-import { toggleTheme } from "@/lib/theme"
+import { cycleTheme } from "@/lib/theme"
 
 export function CommandMenu() {
   const [open, setOpen] = useState(false)
@@ -106,9 +106,14 @@ export function CommandMenu() {
               </CommandGroup>
               <CommandSeparator />
               <CommandGroup heading="Actions">
-                <CommandItem onSelect={() => run(toggleTheme)}>
+                <CommandItem onSelect={() => run(cycleTheme)}>
                   <SunMoonIcon />
                   Toggle theme
+                  {hotkeys["theme.cycle"].hotkey && (
+                    <CommandShortcut>
+                      {format(hotkeys["theme.cycle"].hotkey)}
+                    </CommandShortcut>
+                  )}
                 </CommandItem>
                 <CommandItem onSelect={() => run(() => setContactOpen(true))}>
                   <ContactRoundIcon />

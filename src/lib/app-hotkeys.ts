@@ -33,6 +33,10 @@ export const appHotkeys = defineAppHotkeys({
     hotkey: ["G", "G"],
     meta: { name: "Scroll to top", group: "Navigation" },
   },
+  "theme.cycle": {
+    hotkey: ["T", "T"],
+    meta: { name: "Change theme", group: "General" },
+  },
 })
 
 declare module "@tanstack/react-hotkeys" {

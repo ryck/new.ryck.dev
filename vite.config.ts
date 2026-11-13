@@ -100,7 +100,20 @@ const config = defineConfig({
       pages: sitemapPages(),
     }),
     // nitro() builds the server for the host it detects, such as Vercel
-    nitro(),
+    nitro({
+      routeRules: {
+        // Nobody else gets to put the site in a frame
+        "/**": {
+          headers: {
+            "X-Frame-Options": "DENY",
+            "Content-Security-Policy": "frame-ancestors 'none'",
+          },
+        },
+        "/favicons/**": {
+          headers: { "Cache-Control": "public, max-age=31536000, immutable" },
+        },
+      },
+    }),
     viteReact({ include: /\.(mdx|js|jsx|ts|tsx)$/ }),
   ],
 })

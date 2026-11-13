@@ -13,6 +13,7 @@ export const socialLinks = [
   { label: "Email", href: "mailto:info@ryck.dev" },
   { label: "GitHub", href: "https://github.com/ryck" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/ryck/" },
+  { label: "X", href: "https://x.com/ryck" },
   { label: "Bluesky", href: "https://bsky.app/profile/ryck.dev" },
   { label: "Instagram", href: "https://www.instagram.com/ryck" },
   { label: "RSS", href: "/rss" },

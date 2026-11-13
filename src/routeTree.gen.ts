@@ -15,6 +15,7 @@ import { Route as OgRouteImport } from './routes/og'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ResumeRouteImport } from './routes/resume'
 import { Route as RssRouteImport } from './routes/rss'
+import { Route as SnowfallRouteImport } from './routes/snowfall'
 import { Route as StatsRouteImport } from './routes/stats'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
@@ -50,6 +51,11 @@ const ResumeRoute = ResumeRouteImport.update({
 const RssRoute = RssRouteImport.update({
   id: '/rss',
   path: '/rss',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SnowfallRoute = SnowfallRouteImport.update({
+  id: '/snowfall',
+  path: '/snowfall',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StatsRoute = StatsRouteImport.update({
@@ -90,6 +96,7 @@ export interface FileRoutesByFullPath {
   '/projects': typeof ProjectsRoute
   '/resume': typeof ResumeRoute
   '/rss': typeof RssRoute
+  '/snowfall': typeof SnowfallRoute
   '/stats': typeof StatsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
@@ -104,6 +111,7 @@ export interface FileRoutesByTo {
   '/projects': typeof ProjectsRoute
   '/resume': typeof ResumeRoute
   '/rss': typeof RssRoute
+  '/snowfall': typeof SnowfallRoute
   '/stats': typeof StatsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog': typeof BlogIndexRoute
@@ -119,6 +127,7 @@ export interface FileRoutesById {
   '/projects': typeof ProjectsRoute
   '/resume': typeof ResumeRoute
   '/rss': typeof RssRoute
+  '/snowfall': typeof SnowfallRoute
   '/stats': typeof StatsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
@@ -135,6 +144,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/resume'
     | '/rss'
+    | '/snowfall'
     | '/stats'
     | '/blog/$slug'
     | '/blog/'
@@ -149,6 +159,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/resume'
     | '/rss'
+    | '/snowfall'
     | '/stats'
     | '/blog/$slug'
     | '/blog'
@@ -163,6 +174,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/resume'
     | '/rss'
+    | '/snowfall'
     | '/stats'
     | '/blog/$slug'
     | '/blog/'
@@ -178,6 +190,7 @@ export interface RootRouteChildren {
   ProjectsRoute: typeof ProjectsRoute
   ResumeRoute: typeof ResumeRoute
   RssRoute: typeof RssRoute
+  SnowfallRoute: typeof SnowfallRoute
   StatsRoute: typeof StatsRoute
   BlogSlugRoute: typeof BlogSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
@@ -228,6 +241,13 @@ declare module '@tanstack/react-router' {
       path: '/rss'
       fullPath: '/rss'
       preLoaderRoute: typeof RssRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/snowfall': {
+      id: '/snowfall'
+      path: '/snowfall'
+      fullPath: '/snowfall'
+      preLoaderRoute: typeof SnowfallRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/stats': {
@@ -282,6 +302,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProjectsRoute: ProjectsRoute,
   ResumeRoute: ResumeRoute,
   RssRoute: RssRoute,
+  SnowfallRoute: SnowfallRoute,
   StatsRoute: StatsRoute,
   BlogSlugRoute: BlogSlugRoute,
   BlogIndexRoute: BlogIndexRoute,

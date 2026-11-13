@@ -511,7 +511,8 @@ export function createBlaze(
   if (htmlInCanvas) prepareHtmlInCanvas(source, content)
 
   let contentDirty = false
-  let wake = () => {}
+  // Set to the loop's start once it exists, further down
+  let wake: (() => void) | undefined
 
   if (htmlInCanvas) {
     paintable.onpaint = () => {
@@ -519,7 +520,7 @@ export function createBlaze(
         sourceCtx!.reset()
         drawHtmlInCanvas(source, sourceCtx!, content)
         contentDirty = true
-        wake()
+        wake?.()
       } catch {}
     }
   }

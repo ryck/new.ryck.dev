@@ -1,3 +1,10 @@
+import { socialIcons } from "@/components/social-icons"
+import { Button } from "@/components/ui/button"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { socialLinks } from "@/content/site"
 
 // Read once, outside render, so renders stay pure
@@ -8,18 +15,34 @@ export function SiteFooter() {
     <footer className="border-t">
       <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-3 px-6 py-6 text-xs text-muted-foreground">
         <span>© {year} Rick</span>
-        <div className="flex flex-wrap items-center gap-3.5">
-          {socialLinks.map(({ label, href }) => (
-            <a
-              key={href}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-foreground"
-            >
-              {label}
-            </a>
-          ))}
+        <div className="flex flex-wrap items-center gap-1">
+          {socialLinks.map(({ label, href }) => {
+            const Icon = socialIcons[label]
+            return (
+              <Tooltip key={href}>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      nativeButton={false}
+                      aria-label={label}
+                      render={
+                        <a
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        />
+                      }
+                    />
+                  }
+                >
+                  <Icon />
+                </TooltipTrigger>
+                <TooltipContent>{label}</TooltipContent>
+              </Tooltip>
+            )
+          })}
         </div>
       </div>
     </footer>

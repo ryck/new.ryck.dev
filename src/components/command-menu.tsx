@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/command"
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import { ContactCardDialog } from "@/components/contact-card-dialog"
+import { socialIcons } from "@/components/social-icons"
 import { scrollToTop } from "@/components/keyboard-shortcuts"
 import { socialLinks } from "@/content/site"
 import { pages } from "@/lib/pages"
@@ -159,17 +160,23 @@ export function CommandMenu() {
               )}
               <CommandSeparator />
               <CommandGroup heading="Elsewhere">
-                {socialLinks.map(({ label, href }) => (
-                  <CommandItem
-                    key={href}
-                    onSelect={() =>
-                      run(() => window.open(href, "_blank", "noopener"))
-                    }
-                  >
-                    <ExternalLinkIcon />
-                    {label}
-                  </CommandItem>
-                ))}
+                {socialLinks.map(({ label, href }) => {
+                  const Icon = socialIcons[label]
+                  return (
+                    <CommandItem
+                      key={href}
+                      onSelect={() =>
+                        run(() => window.open(href, "_blank", "noopener"))
+                      }
+                    >
+                      <Icon />
+                      {label}
+                      <CommandShortcut>
+                        <ExternalLinkIcon />
+                      </CommandShortcut>
+                    </CommandItem>
+                  )
+                })}
               </CommandGroup>
             </CommandList>
           </Command>

@@ -252,7 +252,7 @@ function BlogIndex() {
             command={`ls ~/writing/${year}`}
             className="pt-8"
           >
-            <PostList posts={posts} dateFormat="day" />
+            <PostList posts={posts} />
           </TerminalSection>
         ))
       )}

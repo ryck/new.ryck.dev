@@ -1,8 +1,33 @@
 import { Children, isValidElement, useState } from "react"
-import { StarIcon } from "lucide-react"
+import {
+  DownloadIcon,
+  FileArchiveIcon,
+  FileIcon,
+  FileTextIcon,
+  ImageIcon,
+  PauseIcon,
+  PlayIcon,
+  StarIcon,
+} from "lucide-react"
 import { cn } from "cn"
 import type { MDXComponents } from "mdx/types"
 import type { ComponentProps, ReactNode } from "react"
+import {
+  AudioPlayer,
+  AudioPlayerPlay,
+  AudioPlayerSeek,
+  AudioPlayerTime,
+  AudioPlayerTitle,
+} from "@/components/ui/audio-player"
+import { Button } from "@/components/ui/button"
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item"
 import {
   CodeBlock,
   CodeBlockActions,
@@ -148,8 +173,78 @@ function Embed({ className, title, ...props }: ComponentProps<"iframe">) {
   )
 }
 
+/** Audio clips (old posts' ringtones), replacing a long-gone WordPress player. */
+function PostAudio({ src, title }: { src: string; title: string }) {
+  return (
+    <AudioPlayer
+      src={src}
+      className="mt-(--typeset-flow) flex-nowrap rounded-xl border p-3"
+    >
+      <AudioPlayerPlay>
+        {({ playing }) => (playing ? <PauseIcon /> : <PlayIcon />)}
+      </AudioPlayerPlay>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <AudioPlayerTitle>{title}</AudioPlayerTitle>
+        <div className="flex items-center gap-2">
+          <AudioPlayerTime />
+          <AudioPlayerSeek />
+          <AudioPlayerTime type="duration" />
+        </div>
+      </div>
+      <Button
+        variant="ghost"
+        size="icon"
+        nativeButton={false}
+        render={<a href={src} aria-label={`Download ${title}`} />}
+      >
+        <DownloadIcon />
+      </Button>
+    </AudioPlayer>
+  )
+}
+
+const fileIcons = {
+  jpg: ImageIcon,
+  png: ImageIcon,
+  pdf: FileTextIcon,
+  txt: FileTextIcon,
+  rar: FileArchiveIcon,
+  zip: FileArchiveIcon,
+}
+
+/** A file attached to a post (covers, lyrics…), with a download button. */
+function PostFile({ href, title }: { href: string; title: string }) {
+  const extension = href.split(".").pop()?.toLowerCase() ?? ""
+  const Icon = fileIcons[extension as keyof typeof fileIcons] ?? FileIcon
+  return (
+    <Item variant="outline" className="mt-(--typeset-flow) rounded-xl p-3">
+      <ItemMedia variant="icon">
+        <Icon />
+      </ItemMedia>
+      <ItemContent>
+        <ItemTitle>{title}</ItemTitle>
+        <ItemDescription className="font-mono uppercase">
+          {extension}
+        </ItemDescription>
+      </ItemContent>
+      <ItemActions>
+        <Button
+          variant="ghost"
+          size="icon"
+          nativeButton={false}
+          render={<a href={href} aria-label={`Download ${title}`} />}
+        >
+          <DownloadIcon />
+        </Button>
+      </ItemActions>
+    </Item>
+  )
+}
+
 export const mdxComponents: MDXComponents = {
   a: Anchor,
+  Audio: PostAudio,
+  File: PostFile,
   pre: PostCodeBlock,
   table: Table,
   img: PostImage,

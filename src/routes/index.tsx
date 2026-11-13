@@ -87,7 +87,7 @@ function Home() {
         className="py-8"
         action={<MoreLink to="/blog">All posts</MoreLink>}
       >
-        <PostList posts={latestPosts} dateFormat="month" />
+        <PostList posts={latestPosts} />
       </TerminalSection>
 
       <NowPlaying />

@@ -13,14 +13,7 @@ import { formatDate } from "@/lib/dates"
 import type { PostMeta } from "@/lib/posts"
 
 /** Post titles with dates, one per row; rows fade in inside a TerminalSection. */
-export function PostList({
-  posts,
-  dateFormat,
-}: {
-  posts: Array<PostMeta>
-  /** "day" for lists already grouped by year, "month" otherwise */
-  dateFormat: "day" | "month"
-}) {
+export function PostList({ posts }: { posts: Array<PostMeta> }) {
   return (
     <ItemGroup className="gap-0">
       {posts.map((post, index) => (
@@ -52,7 +45,7 @@ export function PostList({
                 dateTime={post.publishedAt}
                 className="font-mono text-xs whitespace-nowrap text-muted-foreground"
               >
-                {formatDate(post.publishedAt, dateFormat)}
+                {formatDate(post.publishedAt, "full")}
               </time>
             </ItemActions>
           </Item>

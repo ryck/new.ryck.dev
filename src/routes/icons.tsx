@@ -105,7 +105,7 @@ function IconGrid({ icons }: { icons: Array<Icon> }) {
               <CopyButton label="SVG" name={icon.name} value={icon.svg} />
             </CardAction>
           </CardHeader>
-          <CardContent className="flex flex-wrap items-end gap-6">
+          <CardContent className="flex flex-wrap items-end justify-center gap-6">
             {sizes.map((size) => (
               <figure
                 key={size.px}

@@ -19,7 +19,8 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { getCategories, getPosts, getYearCounts, postYear } from "@/lib/posts"
 import type { PostMeta } from "@/lib/posts"
-import { ogImageMeta } from "@/lib/og"
+import { site } from "@/content/site"
+import { shareMeta } from "@/lib/og"
 
 type BlogSearch = {
   q?: string
@@ -48,12 +49,13 @@ export const Route = createFileRoute("/blog/")({
   }),
   head: () => ({
     meta: [
-      ...ogImageMeta({
+      ...shareMeta({
         title: "Blog",
         description: "Writing since 2004, mostly in Spanish.",
         meta: "ryck.dev/blog",
+        path: "/blog",
       }),
-      { title: "Blog | Ricardo Gonzalez" },
+      { title: `Blog - ${site.brand}` },
       {
         name: "description",
         content:

@@ -1,7 +1,8 @@
 export const site = {
   url: "https://ryck.rocks",
   name: "Ricardo Gonzalez",
-  siteName: "Ricardo Gonzalez's website",
+  /** Site name in share previews */
+  brand: "ryck.dev",
   description:
     "Senior Software Engineer / Manager living in London, UK. I have a passion for building high-quality web applications and exploring new technologies.",
   locale: "en_GB",

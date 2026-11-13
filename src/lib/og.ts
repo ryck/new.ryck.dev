@@ -24,3 +24,23 @@ export function ogImageMeta(options?: Parameters<typeof ogImageUrl>[0]) {
     { name: "twitter:image", content: url },
   ]
 }
+
+/** Share preview tags for a page: title, description, URL and image. */
+export function shareMeta({
+  title,
+  description,
+  meta,
+  path,
+}: {
+  title: string
+  description: string
+  meta: string
+  path: string
+}) {
+  return [
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+    { property: "og:url", content: `${site.url}${path}` },
+    ...ogImageMeta({ title, description, meta }),
+  ]
+}

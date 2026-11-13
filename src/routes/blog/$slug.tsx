@@ -57,7 +57,7 @@ export const Route = createFileRoute("/blog/$slug")({
     const description = post.summary ?? `${post.title}, a post by ${site.name}.`
     return {
       meta: [
-        { title: `${post.title} | ${site.name}` },
+        { title: `${post.title} - ${site.brand}` },
         { name: "description", content: description },
         { property: "og:type", content: "article" },
         { property: "og:title", content: post.title },

@@ -24,7 +24,7 @@ import { experience, resume, skills } from "@/content/resume"
 import type { Role } from "@/content/resume"
 import { site, socialLinks } from "@/content/site"
 import { formatDate } from "@/lib/dates"
-import { ogImageMeta } from "@/lib/og"
+import { shareMeta } from "@/lib/og"
 
 // The most recent roles start expanded; older ones open on demand
 const OPEN_ROLES = 2
@@ -32,12 +32,13 @@ const OPEN_ROLES = 2
 export const Route = createFileRoute("/resume")({
   head: () => ({
     meta: [
-      ...ogImageMeta({
+      ...shareMeta({
         title: "Resume",
         description: "Senior Software Engineer / Manager in London, UK.",
         meta: "ryck.dev/resume",
+        path: "/resume",
       }),
-      { title: `Resume | ${site.name}` },
+      { title: `Resume - ${site.brand}` },
       {
         name: "description",
         content: `${site.name}, ${resume.title} in ${resume.location}: experience and skills.`,

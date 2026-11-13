@@ -73,7 +73,7 @@ import type {
   Contributions as ContributionsData,
   GitHubStats,
 } from "@/lib/stats"
-import { ogImageMeta } from "@/lib/og"
+import { shareMeta } from "@/lib/og"
 import { getBlogStats } from "@/lib/posts"
 import { SPOTIFY_RANGES, getSpotifyStats } from "@/lib/spotify"
 import type { SpotifyRange, SpotifyStats } from "@/lib/spotify"
@@ -97,13 +97,14 @@ export const Route = createFileRoute("/stats")({
   },
   head: () => ({
     meta: [
-      ...ogImageMeta({
+      ...shareMeta({
         title: "Stats",
         description:
           "A few numbers about me: age, blog, GitHub, npm, Spotify and my trip through space.",
         meta: "ryck.dev/stats",
+        path: "/stats",
       }),
-      { title: `Stats | ${site.name}` },
+      { title: `Stats - ${site.brand}` },
       {
         name: "description",
         content:

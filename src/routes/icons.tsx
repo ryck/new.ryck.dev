@@ -14,7 +14,7 @@ import {
 import { site } from "@/content/site"
 import { animatedIcons, lucideIcons } from "@/lib/icons"
 import type { Icon } from "@/lib/icons"
-import { ogImageMeta } from "@/lib/og"
+import { shareMeta } from "@/lib/og"
 
 const description =
   "Lucide-style icons I've drawn, plus animated icons based on Lucide. Copy them as JSX or SVG."
@@ -22,12 +22,13 @@ const description =
 export const Route = createFileRoute("/icons")({
   head: () => ({
     meta: [
-      ...ogImageMeta({
+      ...shareMeta({
         title: "Icons",
         description,
         meta: "ryck.dev/icons",
+        path: "/icons",
       }),
-      { title: `Icons | ${site.name}` },
+      { title: `Icons - ${site.brand}` },
       { name: "description", content: description },
     ],
   }),

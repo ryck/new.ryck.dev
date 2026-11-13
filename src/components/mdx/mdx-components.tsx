@@ -196,7 +196,7 @@ function PostAudio({ src, title }: { src: string; title: string }) {
         variant="ghost"
         size="icon"
         nativeButton={false}
-        render={<a href={src} aria-label={`Download ${title}`} />}
+        render={<a href={src} download aria-label={`Download ${title}`} />}
       >
         <DownloadIcon />
       </Button>
@@ -233,7 +233,7 @@ function PostFile({ href, title }: { href: string; title: string }) {
           variant="ghost"
           size="icon"
           nativeButton={false}
-          render={<a href={href} aria-label={`Download ${title}`} />}
+          render={<a href={href} download aria-label={`Download ${title}`} />}
         >
           <DownloadIcon />
         </Button>

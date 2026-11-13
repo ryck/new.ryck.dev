@@ -5,6 +5,10 @@ export const appHotkeys = defineAppHotkeys({
     hotkey: "Mod+K",
     meta: { name: "Search", group: "General" },
   },
+  "shortcuts.open": {
+    hotkey: "Shift+?",
+    meta: { name: "Keyboard shortcuts", group: "General" },
+  },
   "nav.home": {
     hotkey: ["G", "H"],
     meta: { name: "Go home", group: "Navigation" },

@@ -18,6 +18,7 @@ import { ComingSoon } from "@/components/coming-soon"
 import { KeyboardShortcutsProvider } from "@/components/keyboard-shortcuts"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
+import { TooltipProvider } from "@/components/ui/tooltip"
 import { site } from "@/content/site"
 import { themeScript } from "@/lib/theme"
 import { ogImageMeta } from "@/lib/og"
@@ -97,11 +98,13 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <KeyboardShortcutsProvider platform={platform}>
-          <div className="flex min-h-svh flex-col text-sm">
-            <SiteHeader />
-            <div className="flex-1">{children}</div>
-            <SiteFooter />
-          </div>
+          <TooltipProvider>
+            <div className="flex min-h-svh flex-col text-sm">
+              <SiteHeader />
+              <div className="flex-1">{children}</div>
+              <SiteFooter />
+            </div>
+          </TooltipProvider>
         </KeyboardShortcutsProvider>
         <TanStackDevtools
           config={{

@@ -37,6 +37,7 @@ import {
   CodeBlockLine,
   CodeBlockTitle,
 } from "@/components/ui/code-block"
+import { PostVideo } from "@/components/mdx/post-video"
 
 /*
  * Typeset (the `typeset` class on the post body) styles the plain elements.
@@ -251,4 +252,5 @@ export const mdxComponents: MDXComponents = {
   Embed,
   Image: PostImage,
   Rating,
+  Video: PostVideo,
 }

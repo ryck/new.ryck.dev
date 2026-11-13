@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router"
 import { revealStyle } from "@/components/terminal"
-import { Badge } from "@/components/ui/badge"
 import {
   Item,
   ItemActions,
@@ -30,13 +29,14 @@ export function PostList({ posts }: { posts: Array<PostMeta> }) {
               >
                 {post.title}
                 {post.lang === "es" && (
-                  <Badge
-                    variant="outline"
-                    className="font-mono"
-                    aria-label="In Spanish"
-                  >
-                    ES
-                  </Badge>
+                  <>
+                    <span aria-hidden="true" className="ms-1">
+                      🇪🇸
+                    </span>
+                    <span lang="en" className="sr-only">
+                      (in Spanish)
+                    </span>
+                  </>
                 )}
               </ItemTitle>
             </ItemContent>

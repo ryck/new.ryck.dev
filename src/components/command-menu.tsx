@@ -1,5 +1,5 @@
 import { useId, useState } from "react"
-import { useNavigate } from "@tanstack/react-router"
+import { useLoaderData, useNavigate } from "@tanstack/react-router"
 import {
   HotkeysProvider,
   useAppHotkeys,
@@ -34,7 +34,6 @@ import { socialLinks } from "@/content/site"
 import { pages } from "@/lib/pages"
 import { getPosts, postYear } from "@/lib/posts"
 import { toggleTheme } from "@/lib/theme"
-import { useIsMac } from "@/hooks/use-is-mac"
 
 export function CommandMenu() {
   const [open, setOpen] = useState(false)
@@ -44,7 +43,8 @@ export function CommandMenu() {
   const navigate = useNavigate()
   const hotkeys = useAppHotkeys()
   const format = useFormatForDisplay()
-  const isMac = useIsMac()
+  // Detected from the request on the server, so the label is right from the first paint
+  const isMac = useLoaderData({ from: "__root__" }).platform === "mac"
 
   useHotkey(hotkeys["search.open"], () => setOpen(true))
 

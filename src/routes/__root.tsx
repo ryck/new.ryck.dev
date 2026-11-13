@@ -7,9 +7,8 @@ import {
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
 import { TanStackDevtools } from "@tanstack/react-devtools"
 import { createIsomorphicFn } from "@tanstack/react-start"
-// Turned off for now
-// import { Analytics } from "@vercel/analytics/react"
-// import { SpeedInsights } from "@vercel/speed-insights/react"
+import { Analytics } from "@vercel/analytics/react"
+import { SpeedInsights } from "@vercel/speed-insights/react"
 import { getRequestHeader } from "@tanstack/react-start/server"
 import { detectPlatform } from "@tanstack/react-hotkeys"
 
@@ -117,9 +116,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             },
           ]}
         />
-        {/* Turned off for now */}
-        {/* <Analytics /> */}
-        {/* <SpeedInsights /> */}
+        <Analytics />
+        <SpeedInsights />
         <Scripts />
       </body>
     </html>

@@ -1,5 +1,5 @@
 export const site = {
-  url: "https://ryck.rocks",
+  url: "https://ryck.dev",
   name: "Ricardo Gonzalez",
   /** Site name in share previews */
   brand: "ryck.dev",

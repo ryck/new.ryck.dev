@@ -231,6 +231,18 @@
       );
     }
 
+    /* Linked photos (old Flickr embeds): centred, and tall ones capped so
+       they fit on screen */
+    & :where(a:has(> img:only-child)) {
+      display: block;
+      width: fit-content;
+      margin-inline: auto;
+    }
+    & :where(a > img:only-child) {
+      max-height: 80svh;
+      width: auto;
+    }
+
     /* "#" link appended to each heading by rehype-autolink-headings */
     & :where(.heading-anchor) {
       margin-inline-start: 0.4em;

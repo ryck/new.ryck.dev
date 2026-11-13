@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router"
+import { Link, createFileRoute } from "@tanstack/react-router"
 import { ArrowUpRightIcon } from "lucide-react"
 import { TerminalSection, revealStyle } from "@/components/terminal"
 import { Badge } from "@/components/ui/badge"
@@ -193,6 +193,16 @@ function Projects() {
                 )}
               </ItemGroup>
             </CardContent>
+            <CardFooter>
+              <Button
+                variant="outline"
+                size="sm"
+                nativeButton={false}
+                render={<Link to="/icons" />}
+              >
+                More icons
+              </Button>
+            </CardFooter>
           </Card>
         ))}
       </TerminalSection>

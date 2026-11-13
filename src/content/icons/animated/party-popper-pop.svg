@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <style>@media (prefers-reduced-motion: reduce){svg *{animation:none!important}}</style>
+  <style>@keyframes party-popper-pop-c{0%,10%,30%,100%{transform:translate(0,0)}13%{transform:translate(-.8px,.8px)}18%{transform:translate(.3px,-.3px)}}.party-popper-pop-c{transform-origin:2px 22px;animation:party-popper-pop-c 3s ease-in-out infinite}</style>
+  <style>@keyframes party-popper-pop-s0{0%,10%{stroke-dashoffset:-1;opacity:1}25%,80%{stroke-dashoffset:0;opacity:1}90%,100%{stroke-dashoffset:0;opacity:0}}.party-popper-pop-s0{transform-origin:0 0;animation:party-popper-pop-s0 3s ease-out infinite}</style>
+  <style>@keyframes party-popper-pop-s1{0%,13%{stroke-dashoffset:-1;opacity:1}28%,80%{stroke-dashoffset:0;opacity:1}90%,100%{stroke-dashoffset:0;opacity:0}}.party-popper-pop-s1{transform-origin:0 0;animation:party-popper-pop-s1 3s ease-out infinite}</style>
+  <style>@keyframes party-popper-pop-s2{0%,16%{stroke-dashoffset:-1;opacity:1}31%,80%{stroke-dashoffset:0;opacity:1}90%,100%{stroke-dashoffset:0;opacity:0}}.party-popper-pop-s2{transform-origin:0 0;animation:party-popper-pop-s2 3s ease-out infinite}</style>
+  <style>@keyframes party-popper-pop-d0{0%,12%{transform:translate(5.5px,11.5px);opacity:0}14%{opacity:1}27%,80%{transform:translate(0,0);opacity:1}90%,100%{transform:translate(0,0);opacity:0}}.party-popper-pop-d0{transform-origin:0 0;animation:party-popper-pop-d0 3s ease-out infinite}</style>
+  <style>@keyframes party-popper-pop-d1{0%,14%{transform:translate(-12.5px,6.5px);opacity:0}16%{opacity:1}29%,80%{transform:translate(0,0);opacity:1}90%,100%{transform:translate(0,0);opacity:0}}.party-popper-pop-d1{transform-origin:0 0;animation:party-popper-pop-d1 3s ease-out infinite}</style>
+  <style>@keyframes party-popper-pop-d2{0%,16%{transform:translate(-5.5px,12.5px);opacity:0}18%{opacity:1}31%,80%{transform:translate(0,0);opacity:1}90%,100%{transform:translate(0,0);opacity:0}}.party-popper-pop-d2{transform-origin:0 0;animation:party-popper-pop-d2 3s ease-out infinite}</style>
+  <style>@keyframes party-popper-pop-d3{0%,18%{transform:translate(-12.5px,-5.5px);opacity:0}20%{opacity:1}33%,80%{transform:translate(0,0);opacity:1}90%,100%{transform:translate(0,0);opacity:0}}.party-popper-pop-d3{transform-origin:0 0;animation:party-popper-pop-d3 3s ease-out infinite}</style>
+  <path class="party-popper-pop-s0" pathLength="1" stroke-dasharray="1 2" stroke="#ec4899" d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10"/>
+  <path class="party-popper-pop-s1" pathLength="1" stroke-dasharray="1 2" stroke="#3b82f6" d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17"/>
+  <path class="party-popper-pop-s2" pathLength="1" stroke-dasharray="1 2" stroke="#22c55e" d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7"/>
+  <path class="party-popper-pop-d0" stroke="#a855f7" d="M4 3h.01"/>
+  <path class="party-popper-pop-d1" stroke="#f97316" d="M22 8h.01"/>
+  <path class="party-popper-pop-d2" stroke="#06b6d4" d="M15 2h.01"/>
+  <path class="party-popper-pop-d3" stroke="#eab308" d="M22 20h.01"/>
+  <g class="party-popper-pop-c">
+    <path fill="#fcd34d" stroke="#d97706" d="M5.8 11.3 2 22l10.7-3.79"/>
+    <path fill="#fef3c7" stroke="#d97706" d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z"/>
+  </g>
+</svg>

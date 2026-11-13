@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as IconsRouteImport } from './routes/icons'
 import { Route as OgRouteImport } from './routes/og'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ResumeRouteImport } from './routes/resume'
@@ -24,6 +25,11 @@ import { Route as BlogCategoriesCategoryRouteImport } from './routes/blog/catego
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IconsRoute = IconsRouteImport.update({
+  id: '/icons',
+  path: '/icons',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OgRoute = OgRouteImport.update({
@@ -79,6 +85,7 @@ const BlogCategoriesCategoryRoute = BlogCategoriesCategoryRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/icons': typeof IconsRoute
   '/og': typeof OgRoute
   '/projects': typeof ProjectsRoute
   '/resume': typeof ResumeRoute
@@ -92,6 +99,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/icons': typeof IconsRoute
   '/og': typeof OgRoute
   '/projects': typeof ProjectsRoute
   '/resume': typeof ResumeRoute
@@ -106,6 +114,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/icons': typeof IconsRoute
   '/og': typeof OgRoute
   '/projects': typeof ProjectsRoute
   '/resume': typeof ResumeRoute
@@ -121,6 +130,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/icons'
     | '/og'
     | '/projects'
     | '/resume'
@@ -134,6 +144,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/icons'
     | '/og'
     | '/projects'
     | '/resume'
@@ -147,6 +158,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/icons'
     | '/og'
     | '/projects'
     | '/resume'
@@ -161,6 +173,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  IconsRoute: typeof IconsRoute
   OgRoute: typeof OgRoute
   ProjectsRoute: typeof ProjectsRoute
   ResumeRoute: typeof ResumeRoute
@@ -180,6 +193,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/icons': {
+      id: '/icons'
+      path: '/icons'
+      fullPath: '/icons'
+      preLoaderRoute: typeof IconsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/og': {
@@ -257,6 +277,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  IconsRoute: IconsRoute,
   OgRoute: OgRoute,
   ProjectsRoute: ProjectsRoute,
   ResumeRoute: ResumeRoute,

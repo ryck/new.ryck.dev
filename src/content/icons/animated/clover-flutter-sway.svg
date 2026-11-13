@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <style>@media (prefers-reduced-motion: reduce){svg *{animation:none!important}}</style>
+  <style>@keyframes clover-flutter-s{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}.clover-flutter-s{transform-origin:2px 22px;animation:clover-flutter-s 4s ease-in-out infinite}</style>
+  <style>@keyframes clover-flutter-l0{0%,100%{transform:rotate(0)}20%{transform:rotate(4deg)}50%{transform:rotate(-1.6deg)}}.clover-flutter-l0{transform-origin:12px 12px;animation:clover-flutter-l0 1.6s ease-in-out infinite}</style>
+  <style>@keyframes clover-flutter-l1{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg)}58%{transform:rotate(1.6deg)}}.clover-flutter-l1{transform-origin:12px 12px;animation:clover-flutter-l1 1.9s ease-in-out infinite}</style>
+  <style>@keyframes clover-flutter-l2{0%,100%{transform:rotate(0)}40%{transform:rotate(4deg)}66%{transform:rotate(-1.6deg)}}.clover-flutter-l2{transform-origin:12px 12px;animation:clover-flutter-l2 2.2s ease-in-out infinite}</style>
+  <style>@keyframes clover-flutter-l3{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}74%{transform:rotate(1.6deg)}}.clover-flutter-l3{transform-origin:12px 12px;animation:clover-flutter-l3 2.5s ease-in-out infinite}</style>
+  <g class="clover-flutter-s">
+    <path stroke="#14532d" d="M7.83 16.17 2 22"/>
+    <g stroke="#14532d" fill="#16a34a">
+      <path class="clover-flutter-l0" d="M12 12 7.83 7.83A2.827 2.827 0 1 1 12 4.02a2.827 2.827 0 1 1 4.17 3.81z"/>
+      <path class="clover-flutter-l1" d="M12 12 16.17 7.83A2.827 2.827 0 1 1 19.98 12a2.827 2.827 0 1 1-3.81 4.17z"/>
+      <path class="clover-flutter-l2" d="M12 12 16.17 16.17A2.827 2.827 0 1 1 12 19.98a2.827 2.827 0 1 1-4.17-3.81z"/>
+      <path class="clover-flutter-l3" d="M12 12 7.83 16.17A2.827 2.827 0 1 1 4.02 12a2.827 2.827 0 1 1 3.81-4.17z"/>
+    </g>
+  </g>
+</svg>

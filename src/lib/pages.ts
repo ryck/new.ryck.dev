@@ -4,6 +4,7 @@ import {
   FolderIcon,
   HouseIcon,
   NotebookPenIcon,
+  ShapesIcon,
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import type { AppHotkeyId } from "@tanstack/react-hotkeys"
@@ -20,6 +21,7 @@ export const pages = [
   { to: "/resume", label: "Resume", icon: BriefcaseIcon, hotkey: "nav.resume" },
   { to: "/blog", label: "Blog", icon: NotebookPenIcon, hotkey: "nav.blog" },
   { to: "/stats", label: "Stats", icon: ChartColumnIcon, hotkey: "nav.stats" },
+  { to: "/icons", label: "Icons", icon: ShapesIcon, hotkey: "nav.icons" },
 ] as const satisfies ReadonlyArray<{
   to: string
   label: string

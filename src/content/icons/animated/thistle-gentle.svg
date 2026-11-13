@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <style>.thistle-gentle-rm{display:none}@media (prefers-reduced-motion: reduce){svg *{animation:none!important}.thistle-gentle-x0,.thistle-gentle-x1,.thistle-gentle-spk{display:none}.thistle-gentle-rm{display:inline}}</style>
+  <style>@keyframes thistle-gentle-t0{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-8deg)}}.thistle-gentle-t0{transform-origin:9.5px 6px;animation:thistle-gentle-t0 4s ease-in-out infinite}</style>
+  <style>@keyframes thistle-gentle-t1{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.12)}}.thistle-gentle-t1{transform-origin:12px 6px;animation:thistle-gentle-t1 4s ease-in-out infinite}</style>
+  <style>@keyframes thistle-gentle-t2{0%,100%{transform:rotate(0deg)}50%{transform:rotate(8deg)}}.thistle-gentle-t2{transform-origin:14.5px 6px;animation:thistle-gentle-t2 4s ease-in-out infinite}</style>
+  <style>@keyframes thistle-gentle-a0{0%,100%{transform:rotate(0)}50%{transform:rotate(3deg)}}.thistle-gentle-a0{transform-origin:12px 20px;animation:thistle-gentle-a0 4s ease-in-out infinite}</style>
+  <style>@keyframes thistle-gentle-a1{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg)}}.thistle-gentle-a1{transform-origin:12px 20px;animation:thistle-gentle-a1 4s ease-in-out infinite;animation-delay:-2s}</style>
+  <path stroke="#16a34a" d="M12 14v8"/>
+  <g class="thistle-gentle-a0">
+    <g stroke="#16a34a">
+      <path class="thistle-gentle-rm" d="M7.5 18.5 5 19M4.5 14.5 2 14"/>
+      <path d="M12 20c-1.55 0-3.09-.49-4.5-1.5-1.14-.93-2.16-2.24-3-4-.37-.89-.72-1.89-1-3"/>
+      <path class="thistle-gentle-spk" d="M7.5 18.5 5 19">
+        <animate attributeName="d" values="M7.5 18.5 5 19;M7.5 18.5 4.5 19.1;M7.5 18.5 5 19;M7.5 18.5 5 19" keyTimes="0;.2;.4;1" dur="4s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1;0 0 1 1"/>
+      </path>
+      <path class="thistle-gentle-spk" d="M4.5 14.5 2 14">
+        <animate attributeName="d" values="M4.5 14.5 2 14;M4.5 14.5 1.5 13.9;M4.5 14.5 2 14;M4.5 14.5 2 14" keyTimes="0;.2;.4;1" dur="4s" begin="0.3s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1;0 0 1 1"/>
+      </path>
+    </g>
+  </g>
+  <g class="thistle-gentle-a1">
+    <g stroke="#16a34a">
+      <path class="thistle-gentle-rm" d="M16.5 18.5 19 19M19.5 14.5 22 14"/>
+      <path d="M12 20c1.55 0 3.09-.49 4.5-1.5 1.14-.93 2.16-2.24 3-4 .37-.89.72-1.89 1-3"/>
+      <path class="thistle-gentle-spk" d="M16.5 18.5 19 19">
+        <animate attributeName="d" values="M16.5 18.5 19 19;M16.5 18.5 19.5 19.1;M16.5 18.5 19 19;M16.5 18.5 19 19" keyTimes="0;.2;.4;1" dur="4s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1;0 0 1 1"/>
+      </path>
+      <path class="thistle-gentle-spk" d="M19.5 14.5 22 14">
+        <animate attributeName="d" values="M19.5 14.5 22 14;M19.5 14.5 22.5 13.9;M19.5 14.5 22 14;M19.5 14.5 22 14" keyTimes="0;.2;.4;1" dur="4s" begin="0.3s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1;0 0 1 1"/>
+      </path>
+    </g>
+  </g>
+  <path stroke="#15803d" fill="#bbf7d0" d="M9 6h6l1 4a4 4 0 0 1-8 0z"/>
+  <g stroke="#9333ea">
+    <path class="thistle-gentle-t0" d="M9.5 6 8 2.5"/>
+    <path class="thistle-gentle-t1" d="M12 6V2"/>
+    <path class="thistle-gentle-t2" d="M14.5 6 16 2.5"/>
+  </g>
+  <style>@keyframes thistle-gentle-x0{0%,10%{transform:translate(16px,2.5px) scale(1.3);opacity:0}18%{opacity:1}45%{transform:translate(19px,4.5px) rotate(15deg) scale(1.3);opacity:1}60%,100%{transform:translate(22px,2px) rotate(-10deg) scale(1.3);opacity:0}}.thistle-gentle-x0{transform-origin:0 0;animation:thistle-gentle-x0 8s ease-out infinite}</style>
+  <g class="thistle-gentle-x0">
+    <g stroke="#9333ea" stroke-width="1">
+      <path d="M0 0v-1.2M0 0l-1-.8M0 0l1-.8"/>
+    </g>
+  </g>
+  <style>@keyframes thistle-gentle-x1{0%,10%{transform:translate(8px,2.5px) scale(1.3);opacity:0}18%{opacity:1}45%{transform:translate(5px,4.5px) rotate(-15deg) scale(1.3);opacity:1}60%,100%{transform:translate(2px,2px) rotate(10deg) scale(1.3);opacity:0}}.thistle-gentle-x1{transform-origin:0 0;animation:thistle-gentle-x1 8s ease-out infinite;animation-delay:-4s}</style>
+  <g class="thistle-gentle-x1">
+    <g stroke="#9333ea" stroke-width="1">
+      <path d="M0 0v-1.2M0 0l-1-.8M0 0l1-.8"/>
+    </g>
+  </g>
+</svg>

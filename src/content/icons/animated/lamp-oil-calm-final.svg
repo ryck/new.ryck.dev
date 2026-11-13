@@ -1,0 +1,40 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <style>
+    .bowl { fill: #c2410c; stroke: #9a3412 }
+    .wick { stroke: #44403c }
+    .flame { fill: #f97316; stroke: #ea580c }
+    .core { fill: #fef08a; stroke: none }
+  </style>
+  <path class="bowl" d="M3 16h18a9 6 0 0 1-18 0" />
+  <path class="wick" d="M12 13.5V16" />
+  <path id="lamp-oil-calm-flame" class="flame" d="M12 2c1 2.67 2.67 3.04 3.5 4a4.5 4.5 0 0 1 1 3 4.5 4.5 0 1 1-9 0V8a2 2 0 1 0 3-2c-2.1-1.75.6-4 1.5-4" />
+  <path id="lamp-oil-calm-core" class="core" d="M12 12.5a2 2 0 0 1-2-2c0-1.5 2-3.5 2-3.5s2 2 2 3.5a2 2 0 0 1-2 2z" />
+  <animate
+    href="#lamp-oil-calm-flame"
+    attributeName="d"
+    dur="3.6s"
+    repeatCount="indefinite"
+    calcMode="spline"
+    keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1"
+    values="M12 2c1 2.67 2.67 3.04 3.5 4a4.5 4.5 0 0 1 1 3 4.5 4.5 0 1 1-9 0V8a2 2 0 1 0 3-2c-2.1-1.75.6-4 1.5-4;M13 1.5c.5 2.67 1.67 3.54 2.5 4.5a4.5 4.5 0 0 1 1 3 4.5 4.5 0 1 1-9 0V8a2 2 0 1 0 3-2c-2.1-1.75 1.6-4.5 2.5-4.5;M12 2c1 2.67 2.67 3.04 3.5 4a4.5 4.5 0 0 1 1 3 4.5 4.5 0 1 1-9 0V8a2 2 0 1 0 3-2c-2.1-1.75.6-4 1.5-4;M11 2.5c1.5 2.2 3.67 2.54 4.5 3.5a4.5 4.5 0 0 1 1 3 4.5 4.5 0 1 1-9 0V8a2 2 0 1 0 3-2c-2.1-1.75-.4-3.5.5-3.5;M12 1.5c1 2.9 2.67 3.54 3.5 4.5a4.5 4.5 0 0 1 1 3 4.5 4.5 0 1 1-9 0V8a2 2 0 1 0 3-2c-2.1-1.75.6-4.5 1.5-4.5;M12 2c1 2.67 2.67 3.04 3.5 4a4.5 4.5 0 0 1 1 3 4.5 4.5 0 1 1-9 0V8a2 2 0 1 0 3-2c-2.1-1.75.6-4 1.5-4"
+  />
+  <animate
+    href="#lamp-oil-calm-core"
+    attributeName="d"
+    dur="1.4s"
+    repeatCount="indefinite"
+    calcMode="spline"
+    keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1"
+    values="M12 12.5a2 2 0 0 1-2-2c0-1.5 2-3.5 2-3.5s2 2 2 3.5a2 2 0 0 1-2 2z;M12 12.5a2 2 0 0 1-2-2c0-1.5 2.5-4 2.5-4s1.5 2.5 1.5 4a2 2 0 0 1-2 2z;M12 12.5a2 2 0 0 1-2-2c0-1.5 2-3 2-3s2 1.5 2 3a2 2 0 0 1-2 2z;M12 12.5a2 2 0 0 1-2-2c0-1.5 1.5-4 1.5-4s2.5 2.5 2.5 4a2 2 0 0 1-2 2z;M12 12.5a2 2 0 0 1-2-2c0-1.5 2-3.5 2-3.5s2 2 2 3.5a2 2 0 0 1-2 2z"
+  />
+</svg>

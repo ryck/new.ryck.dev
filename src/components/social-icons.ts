@@ -2,6 +2,7 @@ import {
   IconBrandBluesky,
   IconBrandGithub,
   IconBrandInstagram,
+  IconBrandLastfm,
   IconBrandLinkedin,
   IconBrandX,
   IconMail,
@@ -20,5 +21,6 @@ export const socialIcons: Record<(typeof socialLinks)[number]["label"], Icon> =
     X: IconBrandX,
     Bluesky: IconBrandBluesky,
     Instagram: IconBrandInstagram,
+    "Last.fm": IconBrandLastfm,
     RSS: IconRss,
   }

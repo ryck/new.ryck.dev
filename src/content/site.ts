@@ -16,5 +16,6 @@ export const socialLinks = [
   { label: "X", href: "https://x.com/ryck" },
   { label: "Bluesky", href: "https://bsky.app/profile/ryck.dev" },
   { label: "Instagram", href: "https://www.instagram.com/ryck" },
+  { label: "Last.fm", href: "https://www.last.fm/user/Ryck" },
   { label: "RSS", href: "/rss" },
 ] as const

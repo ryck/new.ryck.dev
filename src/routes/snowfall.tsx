@@ -17,16 +17,22 @@ import { Label } from "@/components/ui/label"
 import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { site } from "@/content/site"
+import { shareMeta } from "@/lib/og"
+
+const description =
+  "Snow that settles on real HTML, drawn into a canvas with HTML-in-Canvas."
 
 export const Route = createFileRoute("/snowfall")({
   head: () => ({
     meta: [
+      ...shareMeta({
+        title: "Snowfall",
+        description,
+        meta: "ryck.dev/snowfall",
+        path: "/snowfall",
+      }),
       { title: `Snowfall - ${site.brand}` },
-      {
-        name: "description",
-        content:
-          "A playground for the Snowfall component, built on HTML-in-Canvas.",
-      },
+      { name: "description", content: description },
       // A test page, not part of the site
       { name: "robots", content: "noindex" },
     ],

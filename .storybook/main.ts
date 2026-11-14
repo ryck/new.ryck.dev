@@ -22,9 +22,10 @@ const config: StorybookConfig = {
   stories: ["../src/**/*.stories.@(ts|tsx)"],
   // No docs addon: its MDX compiler also picks up the blog's .mdx posts,
   // which the site's own MDX plugin compiles
-  addons: ["@storybook/addon-a11y"],
+  addons: ["@storybook/addon-a11y", "msw-storybook-addon"],
   framework: "@storybook/react-vite",
-  staticDirs: ["../public"],
+  // The site's public files, plus MSW's service worker, kept out of the site
+  staticDirs: ["../public", "./public"],
   async viteFinal(viteConfig) {
     // Plugin lists nest, and some entries are promises
     const flatten = async (
@@ -45,7 +46,8 @@ const config: StorybookConfig = {
       resolve: {
         ...viteConfig.resolve,
         // Server functions can't run in Storybook, so their modules are
-        // swapped for mocks that stories can set (see .storybook/mocks)
+        // swapped for mocks that stories can set (see .storybook/mocks).
+        // Requests the browser makes itself are mocked with MSW instead
         alias: [
           { find: /^@\/lib\/stats$/, replacement: mock("stats") },
           { find: /^@\/lib\/spotify$/, replacement: mock("spotify") },

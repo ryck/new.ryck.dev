@@ -1,4 +1,5 @@
 import type { Decorator, Preview } from "@storybook/react-vite"
+import { mswLoader } from "msw-storybook-addon/csf3"
 import { withRouter } from "./router"
 // oxlint-disable-next-line import/no-unassigned-import -- the site's styles
 import "../src/styles.css"
@@ -22,6 +23,8 @@ const withTheme: Decorator = (Story, { globals }) => {
 }
 
 const preview: Preview = {
+  // Starts MSW, which stories use to mock the requests the browser makes
+  loaders: [mswLoader()],
   // Later decorators wrap earlier ones
   decorators: [withRouter, withTheme],
   globalTypes: {

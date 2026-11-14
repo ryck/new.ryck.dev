@@ -1,68 +1,20 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { mockFetch } from "../../.storybook/helpers"
+import {
+  blueskyHandlers,
+  blueskyPostUrl,
+  busyThread,
+  emptyThread,
+  sampleThread,
+} from "../../.storybook/bluesky"
 import { BlueskyComments } from "@/components/bluesky-comments"
 
-const RICK = "did:plc:rick"
-const avatar = "/avatar.jpg"
-
-const post = (
-  id: string,
-  text: string,
-  {
-    did = "did:plc:reader",
-    handle = "reader.bsky.social",
-    name = "A Reader",
-    hoursAgo = 2,
-    likes = 0,
-  } = {}
-) => ({
-  uri: `at://${did}/app.bsky.feed.post/${id}`,
-  author: { did, handle, displayName: name, avatar },
-  record: {
-    text,
-    createdAt: new Date(Date.now() - hoursAgo * 3_600_000).toISOString(),
-  },
-  likeCount: likes,
-  replyCount: 0,
-})
-
-const rick = { did: RICK, handle: "ryck.dev", name: "Ricardo Gonzalez" }
-
-/** A thread shaped like Bluesky's getPostThread response. */
-const thread = {
-  post: { ...post("root", "New post!", rick), likeCount: 24, repostCount: 3 },
-  replies: [
-    {
-      post: post("a", "Great write-up, the Sky part saved me an afternoon.", {
-        hoursAgo: 5,
-        likes: 4,
-      }),
-      replies: [
-        {
-          post: post("b", "Thanks! Glad it helped 🙌", {
-            ...rick,
-            hoursAgo: 4,
-          }),
-        },
-      ],
-    },
-    {
-      post: post("c", "Does this still work with the new router?", {
-        did: "did:plc:other",
-        handle: "other.bsky.social",
-        name: "Someone Else",
-        hoursAgo: 1,
-      }),
-    },
-  ],
-}
-
-const url = "https://bsky.app/profile/ryck.dev/post/root"
+// Replies load from Bluesky's API in the browser, mocked here with MSW. The
+// Post page stories show them under a real post
 
 const meta = {
   title: "Components/BlueskyComments",
   component: BlueskyComments,
-  args: { url },
+  args: { url: blueskyPostUrl },
   parameters: { layout: "padded" },
   decorators: [
     (Story) => (
@@ -76,23 +28,34 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** Replies load from Bluesky's API in the browser, mocked here. */
 export const WithReplies: Story = {
-  beforeEach: () => mockFetch("getPostThread", { body: { thread } }),
+  beforeEach({ msw }) {
+    msw.use(blueskyHandlers.thread(sampleThread))
+  },
+}
+
+/** A dozen replies, some nested as deep as the site shows. */
+export const BusyThread: Story = {
+  beforeEach({ msw }) {
+    msw.use(blueskyHandlers.thread(busyThread))
+  },
 }
 
 export const NoReplies: Story = {
-  beforeEach: () =>
-    mockFetch("getPostThread", {
-      body: { thread: { ...thread, replies: [] } },
-    }),
+  beforeEach({ msw }) {
+    msw.use(blueskyHandlers.thread(emptyThread))
+  },
 }
 
+/** Renders nothing until the replies arrive, so the page doesn't jump. */
 export const Loading: Story = {
-  beforeEach: () =>
-    mockFetch("getPostThread", { body: { thread }, delay: 60_000 }),
+  beforeEach({ msw }) {
+    msw.use(blueskyHandlers.loading())
+  },
 }
 
 export const Unavailable: Story = {
-  beforeEach: () => mockFetch("getPostThread", { status: 500 }),
+  beforeEach({ msw }) {
+    msw.use(blueskyHandlers.error())
+  },
 }

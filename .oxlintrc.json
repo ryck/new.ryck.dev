@@ -17,6 +17,7 @@
   },
   "ignorePatterns": [
     "src/routeTree.gen.ts",
+    ".storybook/public/**",
     "src/components/ui/**",
     ".agents/**",
     ".claude/**",

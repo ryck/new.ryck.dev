@@ -4,6 +4,7 @@
 // element the feed carries it in, as it belongs to another namespace.
 
 const XHTML = "http://www.w3.org/1999/xhtml"
+const SVG = "http://www.w3.org/2000/svg"
 const ATOM = "http://www.w3.org/2005/Atom"
 
 /** Creates an HTML element; strings among the children become text. */
@@ -14,6 +15,73 @@ function h(tag, attributes, ...children) {
   }
   element.append(...children.filter((node) => node != null && node !== ""))
   return element
+}
+
+/** Creates an SVG element, such as an icon or one of its shapes. */
+function svg(tag, attributes, ...children) {
+  const element = document.createElementNS(SVG, tag)
+  for (const [name, value] of Object.entries(attributes ?? {})) {
+    element.setAttribute(name, value)
+  }
+  element.append(...children)
+  return element
+}
+
+/** A Lucide icon, as the site uses: 24px grid, 2px rounded strokes. */
+const icon = (name, ...shapes) =>
+  svg(
+    "svg",
+    {
+      class: `icon icon-${name}`,
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": "2",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "aria-hidden": "true",
+    },
+    ...shapes
+  )
+
+/**
+ * An icon button that copies the feed address. The copy icon gives way to a
+ * check that draws itself in, then it switches back.
+ */
+function copyButton(value) {
+  const label = "Copy feed address"
+  const status = h("span", { class: "sr-only", "aria-live": "polite" })
+  const button = h(
+    "button",
+    { type: "button", class: "copy", "aria-label": label, title: label },
+    icon(
+      "copy",
+      svg("rect", { width: "14", height: "14", x: "8", y: "8", rx: "2" }),
+      svg("path", {
+        d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2",
+      })
+    ),
+    // pathLength lets the CSS draw the tick without measuring it
+    icon("check", svg("path", { d: "M20 6 9 17l-5-5", pathLength: "1" }))
+  )
+
+  let timeout
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(value)
+      button.dataset.copied = ""
+      status.textContent = "Copied"
+    } catch {
+      status.textContent = "Couldn't copy"
+    }
+    clearTimeout(timeout)
+    timeout = setTimeout(() => {
+      delete button.dataset.copied
+      status.textContent = ""
+    }, 2000)
+  })
+
+  return [button, status]
 }
 
 /** The feed child with this name; namespaced ones like atom:link don't count. */
@@ -56,17 +124,6 @@ function render() {
     years.set(year, [...(years.get(year) ?? []), item])
   }
 
-  const copyButton = h("button", { type: "button" }, "Copy feed address")
-  copyButton.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(feedUrl)
-      copyButton.textContent = "Copied"
-    } catch {
-      copyButton.textContent = "Couldn't copy"
-    }
-    setTimeout(() => (copyButton.textContent = "Copy feed address"), 2000)
-  })
-
   const page = h(
     "html",
     { lang: "en" },
@@ -96,7 +153,7 @@ function render() {
             h("a", { href: "https://aboutfeeds.com" }, "About Feeds"),
             " explains how they work."
           ),
-          copyButton
+          ...copyButton(feedUrl)
         ),
         h(
           "header",

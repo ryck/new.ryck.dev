@@ -78,11 +78,12 @@ a:hover {
   color: var(--primary);
 }
 
+/* A card with the copy button in its top-right corner, like a CardAction */
 .notice {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 16px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 16px;
   margin-bottom: 48px;
   padding: 16px;
   border: 1px solid var(--border);
@@ -91,19 +92,81 @@ a:hover {
   font-size: 0.875rem;
 }
 .notice p {
-  flex: 1 1 20rem;
   margin: 0;
 }
 
-button {
-  padding: 6px 12px;
+/* A ghost icon button, as the site's code blocks use */
+.copy {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -4px -4px 0 0;
+  padding: 0;
   border: 0;
-  border-radius: 8px;
-  background: var(--primary);
-  color: var(--primary-foreground);
-  font: 500 0.875rem var(--sans);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted-foreground);
   cursor: pointer;
+  transition:
+    background-color 150ms,
+    color 150ms;
 }
+.copy:hover {
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  color: var(--foreground);
+}
+.copy[data-copied] {
+  color: var(--primary);
+}
+
+/* Both icons share the cell; only one shows at a time */
+.icon {
+  grid-area: 1 / 1;
+  width: 16px;
+  height: 16px;
+}
+.icon-check {
+  opacity: 0;
+  scale: 0.5;
+}
+.icon-check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.copy[data-copied] .icon-copy {
+  opacity: 0;
+  scale: 0.5;
+}
+.copy[data-copied] .icon-check {
+  opacity: 1;
+  scale: 1;
+}
+.copy[data-copied] .icon-check path {
+  stroke-dashoffset: 0;
+}
+
+/* The copy icon shrinks away as the tick pops in and draws itself */
+@media (prefers-reduced-motion: no-preference) {
+  .icon {
+    transition:
+      opacity 150ms ease-out,
+      scale 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .copy[data-copied] .icon-check path {
+    transition: stroke-dashoffset 300ms ease-out 100ms;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 button:focus-visible,
 a:focus-visible {
   outline: 2px solid var(--primary);

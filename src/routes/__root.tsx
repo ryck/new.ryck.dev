@@ -4,6 +4,7 @@ import {
   Scripts,
   createRootRoute,
 } from "@tanstack/react-router"
+import type { AnyRouteMatch } from "@tanstack/react-router"
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
 import { TanStackDevtools } from "@tanstack/react-devtools"
 import { createIsomorphicFn } from "@tanstack/react-start"
@@ -15,6 +16,7 @@ import { useEffect } from "react"
 
 import appCss from "../styles.css?url"
 import { NotFound } from "@/components/404"
+import { ServerError } from "@/components/500"
 import { KeyboardShortcutsProvider } from "@/components/keyboard-shortcuts"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
@@ -29,6 +31,22 @@ const getPlatform = createIsomorphicFn()
   .server(() => detectPlatform(getRequestHeader("user-agent")))
   .client(() => detectPlatform(navigator.userAgent))
 
+/**
+ * The title for pages that don't set their own, including the error pages.
+ * A page that isn't found is marked on the root match, whose status stays
+ * "success"; a page that throws has its own match's status set to "error".
+ */
+function titleFor(matches: Array<AnyRouteMatch>) {
+  // oxlint-disable-next-line no-underscore-dangle -- the router's only not-found flag
+  if (matches.some((match) => match._notFound)) {
+    return `Page not found - ${site.brand}`
+  }
+  if (matches.some((match) => match.status === "error")) {
+    return `Something went wrong - ${site.brand}`
+  }
+  return site.brand
+}
+
 export const Route = createRootRoute({
   loader: () => ({ platform: getPlatform() }),
   head: ({ matches }) => ({
@@ -40,14 +58,7 @@ export const Route = createRootRoute({
         name: "viewport",
         content: "width=device-width, initial-scale=1",
       },
-      {
-        // Pages that set their own title replace this one. A page that isn't
-        // found is marked on the root match: its status stays "success"
-        // oxlint-disable-next-line no-underscore-dangle -- the router's only not-found flag
-        title: matches.some((match) => match._notFound)
-          ? `Page not found - ${site.brand}`
-          : site.brand,
-      },
+      { title: titleFor(matches) },
       { name: "description", content: site.description },
       { property: "og:type", content: "website" },
       { property: "og:locale", content: site.locale },
@@ -81,6 +92,7 @@ export const Route = createRootRoute({
     ],
   }),
   notFoundComponent: NotFound,
+  errorComponent: ServerError,
   shellComponent: RootDocument,
 })
 

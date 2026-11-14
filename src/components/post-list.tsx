@@ -16,7 +16,7 @@ export function PostList({ posts }: { posts: Array<PostMeta> }) {
   return (
     <ItemGroup className="gap-0">
       {posts.map((post, index) => (
-        <div key={post.slug} data-reveal style={revealStyle(index)}>
+        <li key={post.slug} data-reveal style={revealStyle(index)}>
           {index > 0 && <ItemSeparator className="my-0" />}
           <Item
             className="px-0 py-3.5 [a]:hover:bg-transparent"
@@ -49,7 +49,7 @@ export function PostList({ posts }: { posts: Array<PostMeta> }) {
               </time>
             </ItemActions>
           </Item>
-        </div>
+        </li>
       ))}
     </ItemGroup>
   )

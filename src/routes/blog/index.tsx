@@ -189,7 +189,8 @@ function BlogIndex() {
                     })}
                     replace
                     resetScroll={false}
-                    aria-pressed={active}
+                    // Links can't be pressed, but the active filter is current
+                    aria-current={active ? "true" : undefined}
                   />
                 }
               >

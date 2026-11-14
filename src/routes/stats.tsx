@@ -272,20 +272,25 @@ function TopRepos({ repos }: { repos: GitHubStats["topRepos"] }) {
       <CardContent className="px-1.5">
         <ItemGroup className="gap-0">
           {repos.map((repo) => (
-            <Item
-              key={repo.name}
-              size="xs"
-              render={
-                <a href={repo.url} target="_blank" rel="noopener noreferrer" />
-              }
-            >
-              <ItemContent>
-                <ItemTitle className="font-mono">{repo.name}</ItemTitle>
-              </ItemContent>
-              <ItemActions className="text-muted-foreground tabular-nums">
-                ★ {repo.stars}
-              </ItemActions>
-            </Item>
+            <li key={repo.name}>
+              <Item
+                size="xs"
+                render={
+                  <a
+                    href={repo.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                }
+              >
+                <ItemContent>
+                  <ItemTitle className="font-mono">{repo.name}</ItemTitle>
+                </ItemContent>
+                <ItemActions className="text-muted-foreground tabular-nums">
+                  ★ {repo.stars}
+                </ItemActions>
+              </Item>
+            </li>
           ))}
         </ItemGroup>
       </CardContent>

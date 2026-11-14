@@ -173,23 +173,24 @@ function Projects() {
               <ItemGroup className="grid gap-2 sm:grid-cols-2">
                 {collaboration.contributions.map(
                   ({ label, icon: Icon, href }) => (
-                    <Item
-                      key={label}
-                      variant="outline"
-                      className="rounded-lg"
-                      render={<a href={href} {...external} />}
-                    >
-                      <ItemMedia className="size-12 rounded-md border bg-muted/50">
-                        <Icon
-                          aria-hidden="true"
-                          className="size-7 group-hover/item:text-primary"
-                        />
-                      </ItemMedia>
-                      <ItemContent className="min-w-0">
-                        <ItemTitle className="font-mono">{label}</ItemTitle>
-                        <ItemDescription>lucide.dev</ItemDescription>
-                      </ItemContent>
-                    </Item>
+                    <li key={label} className="grid">
+                      <Item
+                        variant="outline"
+                        className="rounded-lg"
+                        render={<a href={href} {...external} />}
+                      >
+                        <ItemMedia className="size-12 rounded-md border bg-muted/50">
+                          <Icon
+                            aria-hidden="true"
+                            className="size-7 group-hover/item:text-primary"
+                          />
+                        </ItemMedia>
+                        <ItemContent className="min-w-0">
+                          <ItemTitle className="font-mono">{label}</ItemTitle>
+                          <ItemDescription>lucide.dev</ItemDescription>
+                        </ItemContent>
+                      </Item>
+                    </li>
                   )
                 )}
               </ItemGroup>

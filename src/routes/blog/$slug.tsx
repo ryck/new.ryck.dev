@@ -2,6 +2,7 @@ import { Suspense, lazy } from "react"
 import { Link, createFileRoute, notFound } from "@tanstack/react-router"
 import { cn } from "cn"
 import type { MDXContent } from "mdx/types"
+import { BlueskyComments } from "@/components/bluesky-comments"
 import { mdxComponents } from "@/components/mdx/mdx-components"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -150,6 +151,8 @@ function Post() {
             </Suspense>
           </div>
         </article>
+
+        {post.bluesky && <BlueskyComments key={post.slug} url={post.bluesky} />}
 
         {(newer || older) && (
           <nav

@@ -8,6 +8,8 @@ type Frontmatter = {
   categories?: Array<string>
   tags?: Array<string>
   summary?: string
+  /** bsky.app link to the post sharing this one; its replies show as comments */
+  bluesky?: string
   published?: boolean
   readingTime: number
   wordCount: number
@@ -21,6 +23,7 @@ export type PostMeta = {
   categories: Array<string>
   tags: Array<string>
   summary?: string
+  bluesky?: string
   readingTime: number
   wordCount: number
 }
@@ -51,6 +54,7 @@ const allPosts = Object.entries(frontmatters)
     categories: frontmatter.categories ?? [],
     tags: (frontmatter.tags ?? []).map(String),
     summary: frontmatter.summary,
+    bluesky: frontmatter.bluesky,
     readingTime: frontmatter.readingTime,
     wordCount: frontmatter.wordCount,
     published: frontmatter.published,

@@ -28,7 +28,7 @@ export function SiteHeader() {
         </Link>
         <nav
           aria-label="Main"
-          className="flex items-center justify-end gap-4 text-sm md:justify-center md:gap-6"
+          className="flex items-center justify-end gap-4 text-sm md:gap-6"
         >
           {navItems.map(({ to, label }) => (
             <Link

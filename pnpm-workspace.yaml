@@ -7,9 +7,9 @@ allowBuilds:
   msw: false
 
 minimumReleaseAgeExclude:
-  - lucide-react@1.71.0 || 1.72.0
-  - "@tanstack/hotkeys@0.27.1 || 0.29.0"
-  - "@tanstack/react-hotkeys@0.23.1 || 0.25.0"
+  - lucide-react@1.71.0 || 1.72.0 || 1.73.0
+  - "@tanstack/hotkeys@0.27.1 || 0.29.0 || 0.30.0"
+  - "@tanstack/react-hotkeys@0.23.1 || 0.25.0 || 0.25.1"
   - vite@8.3.8
   - framer-motion@14.13.0
   - motion-dom@14.13.0
@@ -17,3 +17,5 @@ minimumReleaseAgeExclude:
   - playwright-core@1.65.1
   - playwright@1.65.1
   - "@playwright/test@1.65.1"
+  - "@tabler/icons-react@3.52.0"
+  - "@tabler/icons@3.52.0"

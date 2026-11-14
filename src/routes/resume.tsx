@@ -1,12 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { DownloadIcon, MailIcon } from "lucide-react"
+import {
+  ContactRoundIcon,
+  FileTextIcon,
+  MailIcon,
+  MapPinIcon,
+  SendIcon,
+} from "lucide-react"
 import { cn } from "cn"
+import { CopyButton } from "@/components/copy-button"
+import { LocalTime } from "@/components/local-time"
 import { TerminalSection, revealStyle } from "@/components/terminal"
 import { WorkExperience } from "@/components/work-experience"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
 import { experience, resume, skills } from "@/content/resume"
-import { site, socialLinks } from "@/content/site"
+import { site } from "@/content/site"
 import { shareMeta } from "@/lib/og"
 
 // The most recent roles start expanded; older ones open on demand
@@ -31,51 +40,18 @@ export const Route = createFileRoute("/resume")({
   component: Resume,
 })
 
-const email = socialLinks.find(({ label }) => label === "Email")
-
 function Resume() {
   return (
     // Microformats (h-resume, h-card, h-event) keep the resume machine-readable, as on ryck.dev
     <main className="h-resume mx-auto flex max-w-page flex-col px-6 pb-24">
       <section className="h-card flex flex-col gap-5 border-b pt-18 pb-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex flex-col gap-1">
-            <h1 className="p-name text-4xl font-semibold tracking-tight">
-              {site.name}
-            </h1>
-            <p className="text-muted-foreground">
-              <span className="p-job-title">{resume.title}</span> ·{" "}
-              <span className="p-locality">{resume.location}</span>
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              size="lg"
-              nativeButton={false}
-              render={
-                <a
-                  href={resume.pdfUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                />
-              }
-            >
-              <DownloadIcon data-icon="inline-start" />
-              Download PDF
-            </Button>
-            {email && (
-              <Button
-                variant="outline"
-                size="lg"
-                nativeButton={false}
-                render={<a href={email.href} className="u-email" />}
-              >
-                <MailIcon data-icon="inline-start" />
-                Email me
-              </Button>
-            )}
-          </div>
+        <div className="flex flex-col gap-1">
+          <h1 className="p-name text-4xl font-semibold tracking-tight">
+            {site.name}
+          </h1>
+          <p className="p-job-title text-muted-foreground">{resume.title}</p>
         </div>
+        <ContactCard />
         <div className="p-summary flex flex-col gap-3 text-base text-muted-foreground">
           {resume.about.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
@@ -116,5 +92,82 @@ function Resume() {
         </div>
       </TerminalSection>
     </main>
+  )
+}
+
+/** How to reach Rick: email, where and when he is, and his CV and vCard. */
+function ContactCard() {
+  return (
+    <Card>
+      <CardContent className="flex items-center gap-6">
+        <div className="flex min-w-0 flex-1 flex-col gap-5">
+          <ul className="flex flex-col gap-2 text-sm">
+            <li className="flex items-center gap-2.5">
+              <MailIcon
+                aria-hidden="true"
+                className="size-4 shrink-0 text-muted-foreground"
+              />
+              <a
+                href={`mailto:${resume.email}`}
+                className="u-email truncate font-medium hover:text-primary"
+              >
+                {resume.email}
+              </a>
+              <CopyButton value={resume.email} label="Copy email address" />
+            </li>
+            <li className="flex items-center gap-2.5">
+              <MapPinIcon
+                aria-hidden="true"
+                className="size-4 shrink-0 text-muted-foreground"
+              />
+              <span>
+                <span className="p-locality">{resume.location}</span>
+                <LocalTime className="text-muted-foreground before:mx-1.5 before:content-['·']" />
+              </span>
+            </li>
+          </ul>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              nativeButton={false}
+              render={<a href={`mailto:${resume.email}`} />}
+            >
+              <SendIcon data-icon="inline-start" />
+              Email me
+            </Button>
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={
+                <a
+                  href={resume.pdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                />
+              }
+            >
+              <FileTextIcon data-icon="inline-start" />
+              Download CV
+            </Button>
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={<a href="/ryck.vcf" download="Ricardo Gonzalez.vcf" />}
+            >
+              <ContactRoundIcon data-icon="inline-start" />
+              Download vCard
+            </Button>
+          </div>
+        </div>
+        {/* Scanning only helps from another device, so phones skip it and
+            use the vCard button instead. Dark on white so cameras read it */}
+        <img
+          src="/QR-vCard.svg"
+          alt="QR code with my contact card"
+          width={400}
+          height={400}
+          className="size-32 shrink-0 rounded-lg bg-white p-2 max-sm:hidden"
+        />
+      </CardContent>
+    </Card>
   )
 }

@@ -6,6 +6,8 @@ export const site = {
   description:
     "Senior Software Engineer / Manager living in London, UK. I have a passion for building high-quality web applications and exploring new technologies.",
   locale: "en_GB",
+  /** Where Rick lives, for his local time */
+  timeZone: "Europe/London",
   twitter: "@ryck",
 }
 

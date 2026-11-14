@@ -3,6 +3,7 @@
 export const resume = {
   title: "Senior Software Engineer / Manager",
   location: "London, UK",
+  email: "info@ryck.dev",
   pdfUrl:
     "https://docs.google.com/document/d/1ssO3Fj086DYUb9aeWsSLcszMXl52eAW9SRL3lvBdk0c/export?format=pdf&tab=t.0",
   about: [

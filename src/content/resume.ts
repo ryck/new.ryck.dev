@@ -7,9 +7,9 @@ export const resume = {
   pdfUrl:
     "https://docs.google.com/document/d/1ssO3Fj086DYUb9aeWsSLcszMXl52eAW9SRL3lvBdk0c/export?format=pdf&tab=t.0",
   about: [
-    "I am a Senior Software Engineer with a strong focus on front-end development, specializing in React and CSS. I'm passionate about crafting responsive, user-friendly interfaces with smooth animations and clean design. Beyond the front end, I bring a solid foundation in React Native, PHP, Node.js and full-stack development.",
-    "I also have experience as a Team Lead and Engineering Manager, having led teams to deliver high-quality software solutions.",
-    "Over the years, I've worked on high-traffic websites and complex platforms, gaining extensive experience with technologies like Next.js, Drupal, and WordPress. My background also includes leadership roles—serving as a lead developer, managing releases, and participating in hiring processes. I thrive in dynamic environments where performance, scalability, and user experience matter.",
+    "I'm a Senior Software Engineer who has spent over 15 years building for the web, with a strong focus on the front end: React, TypeScript and CSS. I care about the quality of what I ship: interfaces that are fast, accessible and easy to use, and that still feel right in the small details, like a well-timed transition, a clear focus state or a helpful empty state.",
+    "I use AI tools every day to move faster, but carefully. I treat what they produce as a first draft: I read, test and check every change before it goes anywhere, because I'm the one responsible for the result.",
+    "I've also led teams as a Lead Developer and Engineering Manager, taking a product at 10x Banking from greenfield to a core part of the platform. Most recently I led a page-by-page rewrite of a production app onto a modern React 19 stack with no regressions. I do my best work where design, engineering and users meet.",
   ],
 }
 
@@ -46,7 +46,16 @@ export const experience: Array<Role> = [
       "Established testing and quality infrastructure (unit, browser, Storybook interaction, and E2E tests) with CI-integrated validation gates to safeguard the migration.",
       "Authored internal engineering guidelines and agent-facing documentation to keep architecture, conventions, and workflows consistent as the team and codebase scaled.",
     ],
-    tags: ["React 19", "TanStack", "Tailwind CSS v4", "shadcn/ui", "Storybook"],
+    tags: [
+      "React 19",
+      "TanStack",
+      "RTK Query",
+      "OpenAPI",
+      "Tailwind CSS v4",
+      "shadcn/ui",
+      "Storybook",
+      "TeamCity",
+    ],
   },
   {
     title: "Engineering Manager",
@@ -177,11 +186,12 @@ export const skills: Array<{
       "ES6+/7",
       "HTML5",
       "CSS3",
-      "Semantic",
+      "Semantic HTML",
       "Accessibility (ARIA / WCAG)",
       "i18n",
-      "RWD",
-      "PWD",
+      "Responsive Web Design",
+      "Progressive Web Design",
+      "PWA",
     ],
   },
   {

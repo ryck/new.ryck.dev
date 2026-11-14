@@ -44,14 +44,19 @@ function Resume() {
   return (
     // Microformats (h-resume, h-card, h-event) keep the resume machine-readable, as on ryck.dev
     <main className="h-resume mx-auto flex max-w-page flex-col px-6 pb-24">
-      <section className="h-card flex flex-col gap-5 border-b pt-18 pb-10">
-        <div className="flex flex-col gap-1">
-          <h1 className="p-name text-4xl font-semibold tracking-tight">
-            {site.name}
-          </h1>
-          <p className="p-job-title text-muted-foreground">{resume.title}</p>
+      <section className="flex flex-col gap-5 border-b pt-18 pb-10">
+        {/* The resume's contact; the summary below belongs to the resume, not the card */}
+        <div className="p-contact h-card flex flex-col gap-5">
+          <data className="u-url" value={site.url} hidden />
+          <data className="u-photo" value={`${site.url}/avatar.jpg`} hidden />
+          <div className="flex flex-col gap-1">
+            <h1 className="p-name text-4xl font-semibold tracking-tight">
+              {site.name}
+            </h1>
+            <p className="p-job-title text-muted-foreground">{resume.title}</p>
+          </div>
+          <ContactCard />
         </div>
-        <ContactCard />
         <div className="p-summary flex flex-col gap-3 text-base text-muted-foreground">
           {resume.about.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
@@ -74,15 +79,12 @@ function Resume() {
               key={name}
               data-reveal
               style={revealStyle(index)}
-              className={cn(
-                "p-skill flex flex-col gap-2",
-                wide && "sm:col-span-2"
-              )}
+              className={cn("flex flex-col gap-2", wide && "sm:col-span-2")}
             >
               <h3 className="text-sm font-semibold">{name}</h3>
               <div className="flex flex-wrap gap-1.5">
                 {items.map((item) => (
-                  <Badge key={item} variant="secondary">
+                  <Badge key={item} variant="secondary" className="p-skill">
                     {item}
                   </Badge>
                 ))}

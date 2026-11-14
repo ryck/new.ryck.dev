@@ -16,6 +16,10 @@ export type Role = {
   title: string
   company: string
   url?: string
+  /** Company logo in /images/companies, shown beside its name */
+  logo?: string
+  /** What the company is called today, if it has changed since */
+  now?: string
   /** "YYYY-MM" */
   start: string
   /** "YYYY-MM", or undefined for the current role */
@@ -29,6 +33,7 @@ export const experience: Array<Role> = [
   {
     title: "Senior Engineer",
     company: "Engine by Starling",
+    logo: "/images/companies/engine-by-starling.svg",
     url: "https://enginebystarling.com",
     start: "2025-12",
     highlights: [
@@ -43,8 +48,9 @@ export const experience: Array<Role> = [
     tags: ["React 19", "TanStack", "Tailwind CSS v4", "shadcn/ui", "Storybook"],
   },
   {
-    title: "Senior Software Developer → Lead Developer → Engineering Manager",
+    title: "Engineering Manager",
     company: "10x Banking",
+    logo: "/images/companies/10x-banking.png",
     url: "https://10xbanking.com",
     start: "2019-07",
     end: "2025-07",
@@ -62,6 +68,7 @@ export const experience: Array<Role> = [
   {
     title: "Senior Software Engineer",
     company: "10x Banking",
+    logo: "/images/companies/10x-banking.png",
     url: "https://10xbanking.com",
     start: "2018-07",
     end: "2019-06",
@@ -74,7 +81,10 @@ export const experience: Array<Role> = [
   {
     title: "Senior Drupal Developer → Lead Developer",
     company: "Bookatable by Michelin",
-    url: "https://www.michelin.com/",
+    // Bookatable merged into TheFork, where its old domains now redirect
+    now: "TheFork",
+    logo: "/images/companies/thefork.png",
+    url: "https://www.thefork.co.uk/",
     start: "2016-11",
     end: "2018-05",
     highlights: [
@@ -87,6 +97,7 @@ export const experience: Array<Role> = [
   {
     title: "Senior Drupal Themer",
     company: "PwC",
+    logo: "/images/companies/pwc.png",
     url: "https://www.pwc.co.uk/",
     start: "2016-08",
     end: "2016-10",
@@ -98,6 +109,7 @@ export const experience: Array<Role> = [
   {
     title: "Senior Drupal Engineer",
     company: "BBC Worldwide",
+    logo: "/images/companies/bbc.png",
     url: "http://www.bbcworldwide.com/",
     start: "2012-11",
     end: "2016-07",
@@ -111,6 +123,7 @@ export const experience: Array<Role> = [
   {
     title: "Drupal Themer",
     company: "NBC Universal",
+    logo: "/images/companies/nbc-universal.png",
     url: "http://www.nbcuniversal.com/",
     start: "2012-02",
     end: "2012-11",
@@ -123,6 +136,7 @@ export const experience: Array<Role> = [
   {
     title: "Front End Developer",
     company: "theOTHERmedia",
+    logo: "/images/companies/theothermedia.png",
     url: "http://www.othermedia.com/",
     start: "2011-09",
     end: "2012-02",
@@ -135,6 +149,7 @@ export const experience: Array<Role> = [
   {
     title: "Front End Developer",
     company: "defaqto",
+    logo: "/images/companies/defaqto.png",
     url: "http://www.defaqto.com/",
     start: "2010-10",
     end: "2011-09",

@@ -1,5 +1,6 @@
 import { resume } from "@/content/resume"
 import { site, socialLinks } from "@/content/site"
+import { toLondonDateTime } from "@/lib/dates"
 import type { PostMeta } from "@/lib/posts"
 
 // Schema.org data for search engines, as JSON-LD (https://schema.org). The
@@ -76,7 +77,7 @@ export function postJsonLd(post: PostMeta, image: string) {
     mainEntityOfPage: url,
     headline: post.title,
     description: post.summary,
-    datePublished: post.publishedAt,
+    datePublished: toLondonDateTime(post.publishedAt),
     inLanguage: post.lang,
     keywords: post.categories,
     image,

@@ -14,7 +14,7 @@ import { detectPlatform } from "@tanstack/react-hotkeys"
 import { useEffect } from "react"
 
 import appCss from "../styles.css?url"
-import { ComingSoon } from "@/components/coming-soon"
+import { NotFound } from "@/components/404"
 import { KeyboardShortcutsProvider } from "@/components/keyboard-shortcuts"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
@@ -31,7 +31,7 @@ const getPlatform = createIsomorphicFn()
 
 export const Route = createRootRoute({
   loader: () => ({ platform: getPlatform() }),
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
       {
         charSet: "utf-8",
@@ -40,7 +40,14 @@ export const Route = createRootRoute({
         name: "viewport",
         content: "width=device-width, initial-scale=1",
       },
-      { title: site.brand },
+      {
+        // Pages that set their own title replace this one. A page that isn't
+        // found is marked on the root match: its status stays "success"
+        // oxlint-disable-next-line no-underscore-dangle -- the router's only not-found flag
+        title: matches.some((match) => match._notFound)
+          ? `Page not found - ${site.brand}`
+          : site.brand,
+      },
       { name: "description", content: site.description },
       { property: "og:type", content: "website" },
       { property: "og:locale", content: site.locale },
@@ -73,7 +80,7 @@ export const Route = createRootRoute({
       },
     ],
   }),
-  notFoundComponent: () => <ComingSoon title="Page not found" />,
+  notFoundComponent: NotFound,
   shellComponent: RootDocument,
 })
 

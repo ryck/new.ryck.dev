@@ -136,3 +136,50 @@ export function getBlogStats() {
     topCategory,
   }
 }
+
+// Words in an old or mistyped URL that say nothing about which post it meant
+const ignoredWords = new Set(
+  "blog www html htm php index category categories tag tags page post posts the and for with".split(
+    " "
+  )
+)
+
+/** Lowercase words without accents, minus numbers and filler. */
+function words(text: string) {
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(
+      (word) =>
+        word.length >= 3 && !/^\d+$/.test(word) && !ignoredWords.has(word)
+    )
+}
+
+/** Posts sharing the most words with a URL path, best match first. */
+export function suggestPosts(path: string, limit = 3) {
+  let decoded = path
+  try {
+    decoded = decodeURIComponent(path)
+  } catch {
+    // Malformed escapes; the raw path still has words in it
+  }
+  const wanted = new Set(words(decoded))
+  if (wanted.size === 0) return []
+
+  return (
+    posts
+      .map((post) => ({
+        post,
+        score: [...new Set([...words(post.slug), ...words(post.title)])].filter(
+          (word) => wanted.has(word)
+        ).length,
+      }))
+      .filter(({ score }) => score > 0)
+      // Stable sort, so equal scores stay newest first
+      .toSorted((a, b) => b.score - a.score)
+      .slice(0, limit)
+      .map(({ post }) => post)
+  )
+}

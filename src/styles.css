@@ -5,7 +5,14 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
 
-@custom-variant dark (&:is(.dark *));
+/* Dark mode is for screens: printing always uses the light theme */
+@custom-variant dark {
+  @media screen {
+    &:is(.dark *) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   /* Width of the header, footer and page content (max-w-page) */
@@ -134,52 +141,54 @@
   );
 }
 
-.dark {
-  color-scheme: dark;
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.681 0.162 75.834);
-  --primary-foreground: oklch(0.286 0.066 53.813);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.681 0.162 75.834);
-  --accent-foreground: oklch(0.286 0.066 53.813);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.681 0.162 75.834);
-  --sidebar-primary-foreground: oklch(0.286 0.066 53.813);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-  --syntax-path: oklch(0.707 0.165 254.624);
-  --meter-ok: oklch(0.765 0.177 163.223);
-  --meter-warn: oklch(0.852 0.199 91.936);
-  --meter-clip: var(--destructive);
-  --channel-mute: var(--destructive);
-  --channel-solo: oklch(0.852 0.199 91.936);
-  --channel-monitor: oklch(0.707 0.165 254.624);
-  --meter-ok-foreground: var(--meter-ok);
-  --meter-warn-foreground: var(--meter-warn);
-  --meter-clip-foreground: var(--meter-clip);
-  --channel-mute-foreground: var(--channel-mute);
-  --channel-solo-foreground: var(--channel-solo);
-  --channel-monitor-foreground: var(--channel-monitor);
+@media screen {
+  .dark {
+    color-scheme: dark;
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.205 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.681 0.162 75.834);
+    --primary-foreground: oklch(0.286 0.066 53.813);
+    --secondary: oklch(0.274 0.006 286.033);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.681 0.162 75.834);
+    --accent-foreground: oklch(0.286 0.066 53.813);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.556 0 0);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.681 0.162 75.834);
+    --sidebar-primary-foreground: oklch(0.286 0.066 53.813);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.556 0 0);
+    --syntax-path: oklch(0.707 0.165 254.624);
+    --meter-ok: oklch(0.765 0.177 163.223);
+    --meter-warn: oklch(0.852 0.199 91.936);
+    --meter-clip: var(--destructive);
+    --channel-mute: var(--destructive);
+    --channel-solo: oklch(0.852 0.199 91.936);
+    --channel-monitor: oklch(0.707 0.165 254.624);
+    --meter-ok-foreground: var(--meter-ok);
+    --meter-warn-foreground: var(--meter-warn);
+    --meter-clip-foreground: var(--meter-clip);
+    --channel-mute-foreground: var(--channel-mute);
+    --channel-solo-foreground: var(--channel-solo);
+    --channel-monitor-foreground: var(--channel-monitor);
+  }
 }
 
 @keyframes logo-draw {
@@ -286,9 +295,11 @@
     color: var(--shiki-light);
   }
 
-  .dark .shiki,
-  .dark .shiki span {
-    color: var(--shiki-dark);
+  @media screen {
+    .dark .shiki,
+    .dark .shiki span {
+      color: var(--shiki-dark);
+    }
   }
 
   /* Each character is 1ch wide in the mono font, so steps() reveals one at a time */
@@ -303,6 +314,22 @@
     height: 1.2em;
     margin-inline-start: 2px;
     background: var(--primary);
+  }
+
+  /* On paper, terminal headings print as their plain label, such as "Experience" */
+  @media print {
+    .terminal h2 > * {
+      display: none;
+    }
+
+    .terminal h2::before {
+      content: attr(aria-label);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
   }
 
   /* Header wordmark: a terminal cursor that appears while the header is hovered
@@ -325,8 +352,9 @@
     }
   }
 
-  /* Without JS or with reduced motion, everything is shown as-is */
-  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  /* Without JS or with reduced motion, everything is shown as-is, and so is
+     a printed page, where sections not yet scrolled to would print blank */
+  @media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
     /* Kept quick so the cards are in place before their numbers count up */
     .terminal {
       --type-speed: 20ms;
@@ -400,4 +428,15 @@
   html {
     @apply font-sans;
   }
+
+  /* Printed pages: a little smaller text and A4-friendly margins */
+  @media print {
+    html {
+      font-size: 87.5%;
+    }
+  }
+}
+
+@page {
+  margin: 1.5cm;
 }

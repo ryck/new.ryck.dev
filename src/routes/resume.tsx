@@ -46,7 +46,7 @@ function Resume() {
   return (
     // Microformats (h-resume, h-card, h-event) keep the resume machine-readable, as on ryck.dev
     <main className="h-resume mx-auto flex max-w-page flex-col px-6 pb-24">
-      <section className="flex flex-col gap-5 border-b pt-18 pb-10">
+      <section className="flex flex-col gap-5 border-b pt-18 pb-10 print:pt-0">
         {/* The resume's contact; the summary below belongs to the resume, not the card */}
         <div className="p-contact h-card flex flex-col gap-5">
           <data className="u-url" value={site.url} hidden />
@@ -117,7 +117,11 @@ function ContactCard() {
               >
                 {resume.email}
               </a>
-              <CopyButton value={resume.email} label="Copy email address" />
+              <CopyButton
+                value={resume.email}
+                label="Copy email address"
+                className="print:hidden"
+              />
             </li>
             <li className="flex items-center gap-2.5">
               <MapPinIcon
@@ -126,11 +130,12 @@ function ContactCard() {
               />
               <span>
                 <span className="p-locality">{resume.location}</span>
-                <LocalTime className="text-muted-foreground before:mx-1.5 before:content-['·']" />
+                <LocalTime className="text-muted-foreground before:mx-1.5 before:content-['·'] print:hidden" />
               </span>
             </li>
           </ul>
-          <div className="flex flex-wrap gap-2">
+          {/* Paper can't follow links; the details above and the QR code stay */}
+          <div className="flex flex-wrap gap-2 print:hidden">
             <Button
               nativeButton={false}
               render={<a href={`mailto:${resume.email}`} />}

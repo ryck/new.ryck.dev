@@ -12,7 +12,7 @@ const navItems = [
 
 export function SiteHeader() {
   return (
-    <header className="site-header border-b">
+    <header className="site-header border-b print:hidden">
       <div className="mx-auto grid max-w-page grid-cols-[auto_1fr_auto] items-center gap-4 px-6 py-4">
         <Link
           to="/"

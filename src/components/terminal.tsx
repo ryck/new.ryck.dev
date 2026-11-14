@@ -60,7 +60,7 @@ export function TerminalSection({
       style={{ "--chars": command.length } as CSSProperties}
       className={cn("terminal group/terminal flex flex-col gap-4", className)}
     >
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex items-baseline justify-between gap-3 print:break-after-avoid">
         <h2 aria-label={label} className="flex items-center font-mono text-xs">
           <span aria-hidden="true" className="text-primary">
             ❯

@@ -12,7 +12,7 @@ const year = new Date().getFullYear()
 
 export function SiteFooter() {
   return (
-    <footer className="border-t">
+    <footer className="border-t print:hidden">
       <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-3 px-6 py-6 text-xs text-muted-foreground">
         <p>© {year} · Made with 💛 in London 🇬🇧</p>
         <div className="flex flex-wrap items-center gap-1 max-md:hidden">

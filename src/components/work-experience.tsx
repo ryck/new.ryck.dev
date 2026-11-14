@@ -82,7 +82,7 @@ export function WorkExperience({
           style={revealStyle(index)}
           className="flex flex-col gap-4 py-4"
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 print:break-after-avoid">
             <div className="flex size-6 shrink-0 items-center justify-center">
               {company.logo ? (
                 // Each logo has its own opaque square background, so nothing
@@ -122,7 +122,7 @@ export function WorkExperience({
             </h3>
             {!company.roles[0].end && (
               <span className="relative flex items-center justify-center">
-                <span className="absolute inline-flex size-3 rounded-full bg-primary opacity-50 motion-safe:animate-ping" />
+                <span className="absolute inline-flex size-3 rounded-full bg-primary opacity-50 motion-safe:animate-ping print:hidden" />
                 <span className="relative inline-flex size-2 rounded-full bg-primary" />
                 <span className="sr-only">Current employer</span>
               </span>
@@ -161,7 +161,7 @@ function Position({ role, defaultOpen }: { role: Role; defaultOpen: boolean }) {
       <data className="p-location" value={role.company} hidden />
       <CollapsibleTrigger
         className={cn(
-          "group/position block w-full text-start select-none",
+          "group/position block w-full text-start select-none print:break-inside-avoid print:break-after-avoid",
           "relative before:absolute before:-inset-y-1 before:start-7 before:-end-1 before:rounded-lg before:transition-colors hover:before:bg-muted/50",
           "focus-visible:outline-none focus-visible:before:ring-2 focus-visible:before:ring-ring/50"
         )}
@@ -212,17 +212,20 @@ function Position({ role, defaultOpen }: { role: Role; defaultOpen: boolean }) {
 
       <CollapsibleContent
         hiddenUntilFound
-        className="h-(--collapsible-panel-height) overflow-hidden data-ending-style:h-0 data-starting-style:h-0 motion-safe:transition-[height] motion-safe:duration-200 motion-safe:ease-out"
+        // Printed, every role shows its highlights, closed or not
+        className="h-(--collapsible-panel-height) overflow-hidden data-ending-style:h-0 data-starting-style:h-0 motion-safe:transition-[height] motion-safe:duration-200 motion-safe:ease-out print:block! print:h-auto! print:[content-visibility:visible]!"
       >
         <ul className="p-description flex list-disc flex-col gap-1.5 ps-14 pt-3 text-sm text-muted-foreground marker:text-border">
           {role.highlights.map((highlight) => (
-            <li key={highlight}>{highlight}</li>
+            <li key={highlight} className="print:break-inside-avoid">
+              {highlight}
+            </li>
           ))}
         </ul>
       </CollapsibleContent>
 
       {role.tags && (
-        <ul className="flex flex-wrap gap-1.5 ps-9 pt-3">
+        <ul className="flex flex-wrap gap-1.5 ps-9 pt-3 print:break-before-avoid">
           {role.tags.map((tag) => (
             <li key={tag} className="flex">
               <Badge variant="outline" className="font-mono">
@@ -252,7 +255,7 @@ function ChevronsIcon() {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className="h-lh w-4 shrink-0 text-muted-foreground"
+      className="h-lh w-4 shrink-0 text-muted-foreground print:hidden"
     >
       <path d="M7 15L12 20L17 15" className={chevron} />
       <path d="M7 9L12 4L17 9" className={chevron} />

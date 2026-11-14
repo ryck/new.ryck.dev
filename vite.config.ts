@@ -102,11 +102,20 @@ const config = defineConfig({
     // nitro() builds the server for the host it detects, such as Vercel
     nitro({
       routeRules: {
-        // Nobody else gets to put the site in a frame
         "/**": {
           headers: {
+            // Nobody else gets to put the site in a frame
             "X-Frame-Options": "DENY",
             "Content-Security-Policy": "frame-ancestors 'none'",
+            // Vercel sends two years already; this extends it to subdomains,
+            // which are all on Vercel too
+            "Strict-Transport-Security": "max-age=63072000; includeSubDomains",
+            "X-Content-Type-Options": "nosniff",
+            // Other sites see the origin, not the full URL
+            "Referrer-Policy": "strict-origin-when-cross-origin",
+            // The site uses none of these, so no script on it can either
+            "Permissions-Policy":
+              "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
           },
         },
         "/favicons/**": {

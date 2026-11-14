@@ -1,0 +1,211 @@
+<!doctype html>
+<!-- Shown by sw.js when a page can't load offline, so everything it needs is in this file -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Offline · ryck.dev</title>
+    <style>
+      /* Colours match the site's tokens in styles.css */
+      :root {
+        --background: oklch(1 0 0);
+        --foreground: oklch(0.145 0 0);
+        --primary: oklch(0.554 0.135 66.442);
+        --primary-foreground: oklch(0.987 0.026 102.212);
+        --muted-foreground: oklch(0.556 0 0);
+        --syntax-path: oklch(0.488 0.243 264.376);
+        --sans: Inter, ui-sans-serif, system-ui, sans-serif;
+        --mono:
+          "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+        background: var(--background);
+        color: var(--foreground);
+        font: 16px/1.6 var(--sans);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: oklch(0.145 0 0);
+          --foreground: oklch(0.985 0 0);
+          --primary: oklch(0.681 0.162 75.834);
+          --primary-foreground: oklch(0.286 0.066 53.813);
+          --muted-foreground: oklch(0.708 0 0);
+          --syntax-path: oklch(0.707 0.165 254.624);
+        }
+      }
+
+      body {
+        display: grid;
+        place-items: center;
+        min-height: 100svh;
+        margin: 0;
+      }
+
+      main {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+        max-width: 28rem;
+        padding: 48px 16px;
+      }
+
+      svg {
+        width: 40px;
+        height: 40px;
+        margin-bottom: 8px;
+      }
+
+      /* The site's terminal heading */
+      .terminal {
+        --chars: 13;
+        --type-speed: 40ms;
+        display: flex;
+        align-items: center;
+        margin: 0;
+        font: 0.875rem var(--mono);
+        color: var(--foreground);
+      }
+      .prompt {
+        margin-inline-end: 0.5rem;
+        color: var(--primary);
+      }
+      .program {
+        font-weight: 500;
+      }
+      .host {
+        color: var(--syntax-path);
+      }
+      .cursor {
+        display: inline-block;
+        width: 1ch;
+        height: 1.2em;
+        margin-inline-start: 2px;
+        background: var(--primary);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 2.25rem;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+      }
+
+      p {
+        margin: 0;
+        color: var(--muted-foreground);
+        text-wrap: pretty;
+      }
+
+      button {
+        margin-top: 8px;
+        padding: 8px 16px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font: 500 0.875rem var(--sans);
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        /* The logo draws itself in, as in the site header */
+        path {
+          stroke-dasharray: 1;
+          stroke-dashoffset: 1;
+          animation: draw var(--duration) ease-in-out var(--delay) forwards;
+        }
+
+        .command {
+          animation: type calc(var(--chars) * var(--type-speed))
+            steps(var(--chars)) both;
+        }
+
+        /* Keeps blinking: the page is waiting for the connection to return */
+        .cursor {
+          animation:
+            follow calc(var(--chars) * var(--type-speed)) steps(var(--chars))
+              both,
+            blink 1s step-end infinite;
+        }
+      }
+
+      @keyframes draw {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      @keyframes type {
+        from {
+          clip-path: inset(0 100% 0 0);
+        }
+      }
+      @keyframes follow {
+        from {
+          translate: calc(var(--chars) * -1ch);
+        }
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg viewBox="0 0 480 480" fill="none" aria-hidden="true">
+        <path
+          d="M14 10H466V462H14V10Z"
+          pathLength="1"
+          stroke="currentColor"
+          stroke-width="20"
+          stroke-linecap="square"
+          style="--delay: 0.2s; --duration: 1s"
+        />
+        <path
+          d="M105 386V86H255"
+          pathLength="1"
+          stroke="currentColor"
+          stroke-width="60"
+          stroke-linecap="square"
+          style="--delay: 0.5s; --duration: 0.6s"
+        />
+        <path
+          d="M375 86V386H225"
+          pathLength="1"
+          stroke="currentColor"
+          stroke-width="60"
+          stroke-linecap="square"
+          style="--delay: 0.5s; --duration: 0.6s"
+        />
+      </svg>
+      <p class="terminal" aria-hidden="true">
+        <span class="prompt">❯</span>
+        <span class="command"
+          ><span class="program">ping</span>
+          <span class="host">ryck.dev</span></span
+        >
+        <span class="cursor"></span>
+      </p>
+      <h1>You're offline</h1>
+      <p>
+        This page needs an internet connection. It'll load as soon as you're
+        back online.
+      </p>
+      <button type="button">Try again</button>
+    </main>
+    <script>
+      document
+        .querySelector("button")
+        .addEventListener("click", () => location.reload())
+      addEventListener("online", () => location.reload())
+    </script>
+  </body>
+</html>

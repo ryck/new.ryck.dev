@@ -11,6 +11,7 @@ import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from "@vercel/speed-insights/react"
 import { getRequestHeader } from "@tanstack/react-start/server"
 import { detectPlatform } from "@tanstack/react-hotkeys"
+import { useEffect } from "react"
 
 import appCss from "../styles.css?url"
 import { ComingSoon } from "@/components/coming-soon"
@@ -21,6 +22,7 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import { site } from "@/content/site"
 import { themeScript } from "@/lib/theme"
 import { ogImageMeta } from "@/lib/og"
+import { registerServiceWorker } from "@/lib/service-worker"
 
 // Detect the platform from the request on the server so shortcut labels match after hydration
 const getPlatform = createIsomorphicFn()
@@ -77,6 +79,7 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   const { platform } = Route.useLoaderData()
+  useEffect(registerServiceWorker, [])
 
   return (
     // The theme script sets the "dark" class before React hydrates

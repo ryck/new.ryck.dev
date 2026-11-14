@@ -1,5 +1,5 @@
 import { resume } from "@/content/resume"
-import { site, socialLinks } from "@/content/site"
+import { profileUrls, site } from "@/content/site"
 import { toLondonDateTime } from "@/lib/dates"
 import type { PostMeta } from "@/lib/posts"
 
@@ -48,9 +48,7 @@ export function siteJsonLd() {
           addressCountry: "GB",
         },
         // Profiles elsewhere, so search engines can tie them to this site
-        sameAs: socialLinks
-          .map(({ href }) => href)
-          .filter((href) => href.startsWith("https://")),
+        sameAs: profileUrls,
       },
     ],
   })

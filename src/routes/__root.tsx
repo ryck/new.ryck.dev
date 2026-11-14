@@ -21,7 +21,7 @@ import { KeyboardShortcutsProvider } from "@/components/keyboard-shortcuts"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { TooltipProvider } from "@/components/ui/tooltip"
-import { site } from "@/content/site"
+import { profileUrls, site } from "@/content/site"
 import { themeScript } from "@/lib/theme"
 import { ogImageMeta } from "@/lib/og"
 import { registerServiceWorker } from "@/lib/service-worker"
@@ -91,6 +91,9 @@ export const Route = createRootRoute({
         title: site.name,
         href: "/rss",
       },
+      // rel="me" says these profiles are Rick's too, so sites such as Mastodon
+      // can verify ryck.dev when a profile links back to it
+      ...profileUrls.map((href) => ({ rel: "me", href })),
     ],
   }),
   notFoundComponent: NotFound,

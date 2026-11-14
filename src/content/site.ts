@@ -21,3 +21,8 @@ export const socialLinks = [
   { label: "Last.fm", href: "https://www.last.fm/user/Ryck" },
   { label: "RSS", href: "/rss" },
 ] as const
+
+/** Rick's profiles on other sites, leaving out email and the feed. */
+export const profileUrls = socialLinks
+  .map(({ href }) => href)
+  .filter((href) => href.startsWith("https://"))

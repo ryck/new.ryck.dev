@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as R404RouteImport } from './routes/404'
 import { Route as R500RouteImport } from './routes/500'
 import { Route as IconsRouteImport } from './routes/icons'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as OgRouteImport } from './routes/og'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ResumeRouteImport } from './routes/resume'
@@ -43,6 +44,11 @@ const R500Route = R500RouteImport.update({
 const IconsRoute = IconsRouteImport.update({
   id: '/icons',
   path: '/icons',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OgRoute = OgRouteImport.update({
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/404': typeof R404Route
   '/500': typeof R500Route
   '/icons': typeof IconsRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/og': typeof OgRoute
   '/projects': typeof ProjectsRoute
   '/resume': typeof ResumeRoute
@@ -123,6 +130,7 @@ export interface FileRoutesByTo {
   '/404': typeof R404Route
   '/500': typeof R500Route
   '/icons': typeof IconsRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/og': typeof OgRoute
   '/projects': typeof ProjectsRoute
   '/resume': typeof ResumeRoute
@@ -141,6 +149,7 @@ export interface FileRoutesById {
   '/404': typeof R404Route
   '/500': typeof R500Route
   '/icons': typeof IconsRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/og': typeof OgRoute
   '/projects': typeof ProjectsRoute
   '/resume': typeof ResumeRoute
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/404'
     | '/500'
     | '/icons'
+    | '/llms.txt'
     | '/og'
     | '/projects'
     | '/resume'
@@ -177,6 +187,7 @@ export interface FileRouteTypes {
     | '/404'
     | '/500'
     | '/icons'
+    | '/llms.txt'
     | '/og'
     | '/projects'
     | '/resume'
@@ -194,6 +205,7 @@ export interface FileRouteTypes {
     | '/404'
     | '/500'
     | '/icons'
+    | '/llms.txt'
     | '/og'
     | '/projects'
     | '/resume'
@@ -212,6 +224,7 @@ export interface RootRouteChildren {
   R404Route: typeof R404Route
   R500Route: typeof R500Route
   IconsRoute: typeof IconsRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   OgRoute: typeof OgRoute
   ProjectsRoute: typeof ProjectsRoute
   ResumeRoute: typeof ResumeRoute
@@ -253,6 +266,13 @@ declare module '@tanstack/react-router' {
       path: '/icons'
       fullPath: '/icons'
       preLoaderRoute: typeof IconsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/og': {
@@ -340,6 +360,7 @@ const rootRouteChildren: RootRouteChildren = {
   R404Route: R404Route,
   R500Route: R500Route,
   IconsRoute: IconsRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   OgRoute: OgRoute,
   ProjectsRoute: ProjectsRoute,
   ResumeRoute: ResumeRoute,

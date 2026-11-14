@@ -63,12 +63,8 @@ import {
 } from "@/components/ui/tooltip"
 import { Meter, MeterLabel, MeterValue } from "@/components/ui/meter"
 import { site } from "@/content/site"
-import {
-  NPM_PACKAGES,
-  getGitHubStats,
-  getNpmStats,
-  lifeStats,
-} from "@/lib/stats"
+import { lifeStats } from "@/lib/life"
+import { NPM_PACKAGES, getGitHubStats, getNpmStats } from "@/lib/stats"
 import type {
   Contributions as ContributionsData,
   GitHubStats,

@@ -34,9 +34,24 @@ export const Route = createFileRoute("/rss")({
           })
         }
 
-        return new Response(feed.rss2(), {
+        // Opened in a browser, the feed shows as a page (see public/rss.js).
+        // Feed readers skip the script, as it's in another namespace
+        const xml = feed
+          .rss2()
+          .replace(
+            "?>",
+            '?>\n<?xml-stylesheet type="text/css" href="/rss.css"?>'
+          )
+          .replace(
+            "</channel>",
+            '    <script xmlns="http://www.w3.org/1999/xhtml" src="/rss.js"></script>\n    </channel>'
+          )
+
+        return new Response(xml, {
           headers: {
-            "Content-Type": "application/rss+xml; charset=utf-8",
+            // Firefox downloads application/rss+xml instead of showing it;
+            // feed readers accept either
+            "Content-Type": "application/xml; charset=utf-8",
             "Cache-Control":
               "public, s-maxage=3600, stale-while-revalidate=86400",
           },

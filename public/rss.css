@@ -1,0 +1,235 @@
+/* Styles /rss in a browser: the page rss.js builds from the feed, and the
+   bare feed if that script can't run. Colours match the site's tokens. */
+
+:root {
+  color-scheme: light dark;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(0.97 0 0);
+  --primary: oklch(0.554 0.135 66.442);
+  --primary-foreground: oklch(0.987 0.026 102.212);
+  --muted-foreground: oklch(0.556 0 0);
+  --syntax-path: oklch(0.488 0.243 264.376);
+  --border: oklch(0.922 0 0);
+  --sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  background: var(--background);
+  color: var(--foreground);
+  font: 16px/1.6 var(--sans);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --primary: oklch(0.681 0.162 75.834);
+    --primary-foreground: oklch(0.286 0.066 53.813);
+    --muted-foreground: oklch(0.708 0 0);
+    --syntax-path: oklch(0.707 0.165 254.624);
+    --border: oklch(1 0 0 / 10%);
+  }
+}
+
+/* The bare feed, before or without rss.js: titles in a column, the rest hidden */
+rss {
+  display: block;
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 48px 16px;
+}
+channel > *,
+item > * {
+  display: none;
+}
+channel > title,
+channel > item,
+item > title {
+  display: block;
+}
+channel > title {
+  margin-bottom: 24px;
+  font-size: 2rem;
+  font-weight: 600;
+}
+channel > item {
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+/* The page rss.js builds */
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 48px 16px 96px;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--muted-foreground);
+  text-underline-offset: 3px;
+}
+a:hover {
+  color: var(--primary);
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 48px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 0.875rem;
+}
+.notice p {
+  flex: 1 1 20rem;
+  margin: 0;
+}
+
+button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: 500 0.875rem var(--sans);
+  cursor: pointer;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Same as the site's terminal headings (TerminalSection and styles.css) */
+.terminal {
+  --type-speed: 20ms;
+  display: flex;
+  align-items: center;
+  margin: 0 0 8px;
+  font: 0.875rem var(--mono);
+}
+.terminal .prompt {
+  margin-inline-end: 0.5rem;
+  color: var(--primary);
+}
+.terminal .program {
+  font-weight: 500;
+}
+.terminal .path {
+  color: var(--syntax-path);
+}
+.terminal .cursor {
+  display: inline-block;
+  width: 1ch;
+  height: 1.2em;
+  margin-inline-start: 2px;
+  background: var(--primary);
+}
+
+/* With reduced motion the command and cursor are shown as they are */
+@media (prefers-reduced-motion: no-preference) {
+  .terminal .command {
+    animation: terminal-type calc(var(--chars) * var(--type-speed))
+      steps(var(--chars)) both;
+  }
+
+  /* The cursor follows the typing, blinks a few times, then hides; hovering
+     the heading blinks it again */
+  .terminal .cursor {
+    opacity: 0;
+    animation:
+      terminal-cursor-follow calc(var(--chars) * var(--type-speed))
+        steps(var(--chars)) both,
+      terminal-blink 1s step-end 4;
+  }
+  .terminal:hover .cursor {
+    animation-iteration-count: 1, infinite;
+  }
+}
+
+@keyframes terminal-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@keyframes terminal-cursor-follow {
+  from {
+    translate: calc(var(--chars) * -1ch);
+  }
+}
+
+@keyframes terminal-blink {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+h1 {
+  margin: 0;
+  font-size: 2.25rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.description {
+  margin: 12px 0;
+  color: var(--muted-foreground);
+  font-size: 1.125rem;
+  text-wrap: pretty;
+}
+
+.site-link {
+  font-size: 0.875rem;
+}
+
+h2 {
+  margin: 48px 0 8px;
+  color: var(--muted-foreground);
+  font: 500 0.875rem var(--mono);
+}
+
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+time {
+  padding-top: 2px;
+  color: var(--muted-foreground);
+  font: 0.8125rem var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+li a {
+  font-weight: 500;
+  text-decoration: none;
+}
+
+li p {
+  margin: 4px 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}

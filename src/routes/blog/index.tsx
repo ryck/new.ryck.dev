@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router"
-import { SearchIcon, XIcon } from "lucide-react"
+import { SearchIcon, SearchXIcon, XIcon } from "lucide-react"
 import { useState } from "react"
 import { PostList } from "@/components/post-list"
 import { TerminalSection, revealStyle } from "@/components/terminal"
@@ -9,6 +9,7 @@ import {
   Empty,
   EmptyDescription,
   EmptyHeader,
+  EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
 import {
@@ -234,7 +235,16 @@ function BlogIndex() {
       {listed.length === 0 ? (
         <Empty className="py-16">
           <EmptyHeader>
-            <EmptyTitle>No posts found</EmptyTitle>
+            <EmptyMedia>
+              <SearchXIcon
+                aria-hidden="true"
+                className="size-12 text-muted-foreground"
+              />
+            </EmptyMedia>
+            {/* A heading, so screen readers can jump to the result */}
+            <EmptyTitle className="text-lg">
+              <h2>No posts found</h2>
+            </EmptyTitle>
             <EmptyDescription>
               Try a different word, language or category.
             </EmptyDescription>

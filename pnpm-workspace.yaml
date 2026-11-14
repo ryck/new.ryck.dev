@@ -14,3 +14,6 @@ minimumReleaseAgeExclude:
   - framer-motion@14.13.0
   - motion-dom@14.13.0
   - motion@14.13.0
+  - playwright-core@1.65.1
+  - playwright@1.65.1
+  - "@playwright/test@1.65.1"

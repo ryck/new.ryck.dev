@@ -197,7 +197,7 @@ function BlogIndex() {
               >
                 {name}
                 <span
-                  className={active ? "opacity-70" : "text-muted-foreground"}
+                  className={active ? "font-normal" : "text-muted-foreground"}
                 >
                   {count}
                 </span>

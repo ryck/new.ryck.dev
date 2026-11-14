@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, within } from "storybook/test"
+import { expect, userEvent, waitFor, within } from "storybook/test"
 import { CommandMenu } from "@/components/command-menu"
 
 const meta = {
@@ -18,9 +18,10 @@ export const Open: Story = {
     await userEvent.click(
       within(canvasElement).getByRole("button", { name: "Search" })
     )
-    // The dialog renders in a portal, outside the story's canvas
-    const dialog = within(document.body)
-    await expect(await dialog.findByRole("dialog")).toBeVisible()
+    // The dialog renders in a portal, outside the story's canvas, and fades
+    // in, so this waits for it to show
+    const dialog = await within(document.body).findByRole("dialog")
+    await waitFor(() => expect(dialog).toBeVisible())
   },
 }
 

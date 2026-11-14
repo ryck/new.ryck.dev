@@ -4,17 +4,9 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite"
 import { nitro } from "nitro/vite"
 import viteReact from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
-import mdx from "@mdx-js/rollup"
-import rehypeShiki from "@shikijs/rehype"
-import rehypeAutolinkHeadings from "rehype-autolink-headings"
-import rehypeSlug from "rehype-slug"
-import remarkFrontmatter from "remark-frontmatter"
-import remarkGfm from "remark-gfm"
-import remarkMdxFrontmatter from "remark-mdx-frontmatter"
-import type { ShikiTransformer } from "shiki"
 import { site } from "./src/content/site.ts"
+import { mdxPlugin } from "./src/lib/mdx/vite-plugin.ts"
 import { readPublishedPosts } from "./src/lib/mdx/post-files.ts"
-import { remarkReadingTime } from "./src/lib/mdx/remark-reading-time.ts"
 import { pages } from "./src/lib/pages.ts"
 
 /** Top-level pages and every published post, newest post date on the blog. */
@@ -34,14 +26,6 @@ function sitemapPages() {
   ]
 }
 
-// Lets the code block component label the language
-const languageAttribute: ShikiTransformer = {
-  name: "language-attribute",
-  pre(node) {
-    node.properties["data-language"] = this.options.lang
-  },
-}
-
 const config = defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: [
@@ -57,43 +41,7 @@ const config = defineConfig({
     devtools(),
     tailwindcss(),
     // Blog posts compile to modules at build time; must run before React's plugin
-    {
-      enforce: "pre",
-      ...mdx({
-        remarkPlugins: [
-          remarkFrontmatter,
-          remarkReadingTime,
-          remarkMdxFrontmatter,
-          remarkGfm,
-        ],
-        rehypePlugins: [
-          rehypeSlug,
-          [
-            rehypeAutolinkHeadings,
-            {
-              behavior: "append",
-              properties: {
-                className: ["heading-anchor"],
-                ariaHidden: true,
-                tabIndex: -1,
-              },
-              content: { type: "text", value: "#" },
-            },
-          ],
-          [
-            rehypeShiki,
-            {
-              // Colours come from CSS variables, switched by the .dark class in styles.css
-              themes: { light: "github-light", dark: "github-dark" },
-              defaultColor: false,
-              defaultLanguage: "text",
-              fallbackLanguage: "text",
-              transformers: [languageAttribute],
-            },
-          ],
-        ],
-      }),
-    },
+    mdxPlugin(),
     tanstackStart({
       // Writes a static sitemap.xml into the build from these pages
       sitemap: { enabled: true, host: site.url },

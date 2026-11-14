@@ -48,8 +48,8 @@ const preview: Preview = {
       matchers: { color: /(background|color)$/i, date: /Date$/i },
     },
     a11y: {
-      // Shown in the Accessibility panel; doesn't fail anything yet
-      test: "todo",
+      // Any violation fails the story's test (pnpm test:stories)
+      test: "error",
     },
   },
 }

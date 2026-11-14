@@ -454,26 +454,33 @@ function TopList({
       <CardContent className="px-1.5">
         <ItemGroup className="gap-0">
           {items.map((item, index) => (
-            <Item
-              key={item.key}
-              size="xs"
-              render={
-                <a href={item.url} target="_blank" rel="noopener noreferrer" />
-              }
-            >
-              <RankBadge rank={index + 1} playedAt={item.playedAt} />
-              <ItemMedia variant="image" className="size-8">
-                {item.image && <img src={item.image} alt="" />}
-              </ItemMedia>
-              <ItemContent className="min-w-0">
-                <ItemTitle className="w-full truncate">{item.title}</ItemTitle>
-                {item.description && (
-                  <ItemDescription className="truncate">
-                    {item.description}
-                  </ItemDescription>
-                )}
-              </ItemContent>
-            </Item>
+            <li key={item.key}>
+              <Item
+                size="xs"
+                render={
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                }
+              >
+                <RankBadge rank={index + 1} playedAt={item.playedAt} />
+                <ItemMedia variant="image" className="size-8">
+                  {item.image && <img src={item.image} alt="" />}
+                </ItemMedia>
+                <ItemContent className="min-w-0">
+                  <ItemTitle className="w-full truncate">
+                    {item.title}
+                  </ItemTitle>
+                  {item.description && (
+                    <ItemDescription className="truncate">
+                      {item.description}
+                    </ItemDescription>
+                  )}
+                </ItemContent>
+              </Item>
+            </li>
           ))}
         </ItemGroup>
       </CardContent>

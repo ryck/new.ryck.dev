@@ -136,6 +136,10 @@ function CommandSeparator({
   return (
     <CommandPrimitive.Separator
       data-slot="command-separator"
+      // Local change: the line is decoration, and a listbox may only hold
+      // options and groups, so it's left out of the accessibility tree.
+      // (cmdk overrides any role given, so this hides it instead)
+      aria-hidden="true"
       className={cn("-mx-1 my-1 h-px bg-border/50", className)}
       {...props}
     />

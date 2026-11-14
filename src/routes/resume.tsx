@@ -17,6 +17,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { experience, resume, skills } from "@/content/resume"
 import { site } from "@/content/site"
 import { shareMeta } from "@/lib/og"
+import { resumeJsonLd } from "@/lib/structured-data"
 
 // The most recent roles start expanded; older ones open on demand
 const OPEN_ROLES = 2
@@ -35,6 +36,7 @@ export const Route = createFileRoute("/resume")({
         name: "description",
         content: `${site.name}, ${resume.title} in ${resume.location}: experience and skills.`,
       },
+      resumeJsonLd(),
     ],
   }),
   component: Resume,

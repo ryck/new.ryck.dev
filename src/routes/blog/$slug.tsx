@@ -17,6 +17,7 @@ import { formatDate } from "@/lib/dates"
 import { getAdjacentPosts, getPost, loadPostContent } from "@/lib/posts"
 import type { PostMeta } from "@/lib/posts"
 import { ogImageMeta } from "@/lib/og"
+import { postJsonLd } from "@/lib/structured-data"
 
 // One component per post, kept for the session so its identity never changes.
 // The loader stores the loaded module, so client navigation renders it at once;
@@ -56,6 +57,11 @@ export const Route = createFileRoute("/blog/$slug")({
     const { post } = loaderData
     const url = `${site.url}/blog/${post.slug}`
     const description = post.summary ?? `${post.title}, a post by ${site.name}.`
+    const share = ogImageMeta({
+      title: post.title,
+      description: post.summary,
+      meta: `${formatDate(post.publishedAt, "full")} · ${post.readingTime} min read`,
+    })
     return {
       meta: [
         { title: `${post.title} - ${site.brand}` },
@@ -64,16 +70,13 @@ export const Route = createFileRoute("/blog/$slug")({
         { property: "og:title", content: post.title },
         { property: "og:description", content: description },
         { property: "og:url", content: url },
-        ...ogImageMeta({
-          title: post.title,
-          description: post.summary,
-          meta: `${formatDate(post.publishedAt, "full")} · ${post.readingTime} min read`,
-        }),
+        ...share,
         { property: "article:published_time", content: post.publishedAt },
         ...post.categories.map((category) => ({
           property: "article:tag",
           content: category,
         })),
+        postJsonLd(post, share[0].content),
       ],
       links: [{ rel: "canonical", href: url }],
     }

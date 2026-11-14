@@ -25,6 +25,7 @@ import { site } from "@/content/site"
 import { themeScript } from "@/lib/theme"
 import { ogImageMeta } from "@/lib/og"
 import { registerServiceWorker } from "@/lib/service-worker"
+import { siteJsonLd } from "@/lib/structured-data"
 
 // Detect the platform from the request on the server so shortcut labels match after hydration
 const getPlatform = createIsomorphicFn()
@@ -69,6 +70,7 @@ export const Route = createRootRoute({
       { name: "twitter:card", content: "summary_large_image" },
       ...ogImageMeta({ description: "Senior Software Engineer" }),
       { name: "twitter:creator", content: site.twitter },
+      siteJsonLd(),
     ],
     links: [
       { rel: "stylesheet", href: appCss },

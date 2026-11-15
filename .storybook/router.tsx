@@ -26,9 +26,6 @@ export function AppProviders({ children }: { children: ReactNode }) {
   )
 }
 
-/** What the real root route's loader returns (see src/routes/__root.tsx). */
-const rootLoader = () => ({ platform: "mac" as const })
-
 /** The page layout from src/routes/__root.tsx, without the document shell. */
 function SiteLayout() {
   return (
@@ -70,7 +67,7 @@ export const withRouter: Decorator = function WithRouter(
 ) {
   const [router] = useState(() =>
     createRouter({
-      routeTree: createRootRoute({ component: StoryRoot, loader: rootLoader }),
+      routeTree: createRootRoute({ component: StoryRoot }),
       history: createMemoryHistory({
         initialEntries: [(parameters.path as string | undefined) ?? "/"],
       }),
@@ -102,7 +99,6 @@ export function pageStory(
     const [router] = useState(() => {
       const root = createRootRoute({
         component: SiteLayout,
-        loader: rootLoader,
         notFoundComponent: NotFound,
         errorComponent: ServerError,
       })

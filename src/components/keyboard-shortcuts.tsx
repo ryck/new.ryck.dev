@@ -6,24 +6,40 @@ import {
   useHotkeys,
 } from "@tanstack/react-hotkeys"
 import type { HotkeyPlatform } from "@tanstack/react-hotkeys"
+import { createContext, useContext } from "react"
 import type { ReactNode } from "react"
+import { useDetectedPlatform } from "@/hooks/use-platform"
 import { appHotkeys } from "@/lib/app-hotkeys"
 import { pages } from "@/lib/pages"
 import { celebrate } from "@/lib/confetti"
 import { cycleTheme } from "@/lib/theme"
 
+const PlatformContext = createContext<HotkeyPlatform>("mac")
+
+/** The platform shortcut labels are shown for: ⌘ on Macs, Ctrl elsewhere. */
+export const usePlatform = () => useContext(PlatformContext)
+
 export function KeyboardShortcutsProvider({
   platform,
   children,
 }: {
-  platform: HotkeyPlatform
+  /** Detected in the browser unless set, as Storybook does */
+  platform?: HotkeyPlatform
   children: ReactNode
 }) {
+  const detected = useDetectedPlatform()
+  const current = platform ?? detected
+
   return (
-    <HotkeysProvider appHotkeys={appHotkeys} defaultOptions={{ platform }}>
-      <GlobalHotkeys />
-      {children}
-    </HotkeysProvider>
+    <PlatformContext value={current}>
+      <HotkeysProvider
+        appHotkeys={appHotkeys}
+        defaultOptions={{ platform: current }}
+      >
+        <GlobalHotkeys />
+        {children}
+      </HotkeysProvider>
+    </PlatformContext>
   )
 }
 

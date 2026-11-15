@@ -1,5 +1,5 @@
 import { useId, useState } from "react"
-import { useLoaderData, useNavigate } from "@tanstack/react-router"
+import { useNavigate } from "@tanstack/react-router"
 import {
   HotkeysProvider,
   useAppHotkeys,
@@ -32,7 +32,7 @@ import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import { ContactCardDialog } from "@/components/contact-card-dialog"
 import { ShortcutsDialog } from "@/components/shortcuts-dialog"
 import { socialIcons } from "@/components/social-icons"
-import { scrollToTop } from "@/components/keyboard-shortcuts"
+import { scrollToTop, usePlatform } from "@/components/keyboard-shortcuts"
 import { socialLinks } from "@/content/site"
 import { pages } from "@/lib/pages"
 import { getPosts, postYear } from "@/lib/posts"
@@ -47,8 +47,7 @@ export function CommandMenu() {
   const navigate = useNavigate()
   const hotkeys = useAppHotkeys()
   const format = useFormatForDisplay()
-  // Detected from the request on the server, so the label is right from the first paint
-  const isMac = useLoaderData({ from: "__root__" }).platform === "mac"
+  const isMac = usePlatform() === "mac"
 
   useHotkey(hotkeys["search.open"], () => setOpen(true))
   useHotkey(hotkeys["contact.open"], () => setContactOpen(true))

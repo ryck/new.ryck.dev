@@ -7,11 +7,8 @@ import {
 import type { AnyRouteMatch } from "@tanstack/react-router"
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
 import { TanStackDevtools } from "@tanstack/react-devtools"
-import { createIsomorphicFn } from "@tanstack/react-start"
 import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from "@vercel/speed-insights/react"
-import { getRequestHeader } from "@tanstack/react-start/server"
-import { detectPlatform } from "@tanstack/react-hotkeys"
 import { useEffect } from "react"
 
 import appCss from "../styles.css?url"
@@ -26,11 +23,6 @@ import { themeScript } from "@/lib/theme"
 import { ogImageMeta } from "@/lib/og"
 import { registerServiceWorker } from "@/lib/service-worker"
 import { siteJsonLd } from "@/lib/structured-data"
-
-// Detect the platform from the request on the server so shortcut labels match after hydration
-const getPlatform = createIsomorphicFn()
-  .server(() => detectPlatform(getRequestHeader("user-agent")))
-  .client(() => detectPlatform(navigator.userAgent))
 
 /**
  * The title for pages that don't set their own, including the error pages.
@@ -49,7 +41,6 @@ function titleFor(matches: Array<AnyRouteMatch>) {
 }
 
 export const Route = createRootRoute({
-  loader: () => ({ platform: getPlatform() }),
   head: ({ matches }) => ({
     meta: [
       {
@@ -102,7 +93,6 @@ export const Route = createRootRoute({
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
-  const { platform } = Route.useLoaderData()
   useEffect(registerServiceWorker, [])
 
   return (
@@ -124,7 +114,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         />
       </head>
       <body>
-        <KeyboardShortcutsProvider platform={platform}>
+        <KeyboardShortcutsProvider>
           <TooltipProvider>
             <div className="flex min-h-svh flex-col text-sm">
               <SiteHeader />

@@ -192,7 +192,9 @@ export const getHealthStats = createServerFn({ method: "GET" }).handler(
     )
     try {
       // Imported here so the Blob and file system code stays on the server
-      const { getToday } = await import("@/lib/health-store")
+      const { getToday, tagHealthResponse } = await import("@/lib/health-store")
+      // Pages showing these numbers are cleared from the CDN on each export
+      await tagHealthResponse()
       const today = await getToday()
       return today?.date === londonDay(new Date()) ? today : null
     } catch (error) {

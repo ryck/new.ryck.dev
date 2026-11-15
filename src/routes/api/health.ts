@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto"
 import { createFileRoute } from "@tanstack/react-router"
 import { parseHealthExport } from "@/lib/health"
-import { getToday, saveToday } from "@/lib/health-store"
+import { clearHealthCache, getToday, saveToday } from "@/lib/health-store"
 
 /**
  * Webhook for the Health Data Export iOS app. It POSTs JSON here on its
@@ -24,7 +24,10 @@ export const Route = createFileRoute("/api/health")({
 
         const today = parseHealthExport(body)
         // The app's test ping has no numbers; accept it without a write
-        if (today) await saveToday(today)
+        if (today) {
+          await saveToday(today)
+          await clearHealthCache()
+        }
         return new Response(null, { status: 204 })
       },
       GET: async ({ request }) => {

@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { get, put } from "@vercel/blob"
+import { addCacheTag, dangerouslyDeleteByTag } from "@vercel/functions"
 import type { HealthToday } from "@/lib/health"
 
 // Server only: where the webhook keeps the latest day's numbers. Private, so
@@ -12,6 +13,18 @@ const savesToFile = () =>
   import.meta.env.DEV &&
   !process.env.BLOB_READ_WRITE_TOKEN &&
   !process.env.BLOB_STORE_ID
+
+// Tags every cached response with health numbers, so a new export can clear them
+const CACHE_TAG = "health"
+
+/** Marks the current response as showing health numbers. */
+export const tagHealthResponse = () => addCacheTag(CACHE_TAG)
+
+/**
+ * Drops cached pages with health numbers, so the next visitor gets a fresh
+ * render rather than the stale copy that invalidating would still serve once.
+ */
+export const clearHealthCache = () => dangerouslyDeleteByTag(CACHE_TAG)
 
 /** One write per delivery: an hourly export stays inside Blob's free tier. */
 export async function saveToday(today: HealthToday) {

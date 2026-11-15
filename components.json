@@ -26,6 +26,7 @@
     "@diceui": "https://diceui.com/r/{style}/{name}.json",
     "@smoothui": "https://smoothui.dev/r/{name}.json",
     "@canvas-ui": "https://canvasui.dev/r/{name}.json",
-    "@ncdai": "https://chanhdai.com/r/{name}.json"
+    "@ncdai": "https://chanhdai.com/r/{name}.json",
+    "@drift-ui": "https://drift-ui.dev/r/{style}/{name}.json"
   }
 }

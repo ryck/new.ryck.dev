@@ -7,6 +7,24 @@ import type { GitHubStats, NpmStats } from "../src/lib/stats"
 
 const art = "/avatar.jpg"
 
+/** A made-up but stable day-by-day contribution history between two dates. */
+function sampleDays(from: string, to: string) {
+  const days: Array<{ date: string; count: number }> = []
+  for (
+    let day = new Date(from), i = 0;
+    day <= new Date(to);
+    day.setUTCDate(day.getUTCDate() + 1), i++
+  ) {
+    const weekend = day.getUTCDay() % 6 === 0
+    const count = (i * 7919) % 13
+    days.push({
+      date: day.toISOString().slice(0, 10),
+      count: weekend ? count % 3 : count > 3 ? count : 0,
+    })
+  }
+  return days
+}
+
 export const nowPlaying: NowPlaying = {
   title: "Everything In Its Right Place",
   artists: "Radiohead",
@@ -36,6 +54,7 @@ export const gitHubStats: GitHubStats = {
     year: 2026,
     streaks: { current: 6, longest: 23 },
     busiestDay: { date: "2026-03-12", count: 41 },
+    days: sampleDays("2025-11-16", "2026-11-15"),
   },
 }
 

@@ -84,6 +84,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item"
+import { ActivityHeatmap } from "@/components/ui/activity-heatmap"
 import { Badge } from "@/components/ui/badge"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
@@ -254,6 +255,38 @@ function Languages({
 }
 
 const days = (count: number) => (count === 1 ? "day" : "days")
+
+/** The last 12 months of contributions, day by day. Too wide for phones. */
+function Activity({ contributions }: { contributions: ContributionsData }) {
+  const { days: activity } = contributions
+
+  return (
+    <Card data-reveal className="max-lg:hidden">
+      <CardHeader>
+        <CardDescription className="flex items-center gap-1.5">
+          <CalendarDaysIcon aria-hidden="true" className="size-3.5" />
+          Contributions
+        </CardDescription>
+        <CardAction>
+          <Badge>Last 12 months</Badge>
+        </CardAction>
+      </CardHeader>
+      <CardContent>
+        <ActivityHeatmap
+          data={activity}
+          startDate={activity.at(0)?.date}
+          endDate={activity.at(-1)?.date}
+          weekStartsOn={1}
+          summary={(total) =>
+            `${total.toLocaleString()} contributions in the last 12 months`
+          }
+          aria-label="GitHub contributions in the last 12 months"
+          className="[&_table]:mx-auto"
+        />
+      </CardContent>
+    </Card>
+  )
+}
 
 /** Streak cards, placed in the parent's grid after the other GitHub stats. */
 function Streaks({ contributions }: { contributions: ContributionsData }) {
@@ -909,6 +942,9 @@ function Stats() {
                 <Streaks contributions={github.contributions} />
               )}
             </div>
+            {github.contributions && (
+              <Activity contributions={github.contributions} />
+            )}
             <div className="grid gap-3 sm:grid-cols-2">
               {github.languages.length > 0 && (
                 <Languages languages={github.languages} />

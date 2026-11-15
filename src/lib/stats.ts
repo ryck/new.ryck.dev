@@ -18,6 +18,8 @@ export type Contributions = {
   /** Runs of days with at least one contribution, this year only. */
   streaks: { current: number; longest: number }
   busiestDay: { date: string; count: number } | null
+  /** Every day of the last 12 months, for the activity heatmap. */
+  days: Array<{ date: string; count: number }>
 }
 
 /**
@@ -79,7 +81,7 @@ type ContributionCalendar = {
   }>
 }
 
-/** Streaks and the busiest day so far this year. Only GitHub's GraphQL API has them, and it needs a token. */
+/** Daily counts for the last 12 months, plus streaks and the busiest day so far this year. Only GitHub's GraphQL API has them, and it needs a token. */
 async function getContributions(now: Date): Promise<Contributions | null> {
   const token = process.env.GITHUB_TOKEN
   if (!token) return null
@@ -98,7 +100,10 @@ async function getContributions(now: Date): Promise<Contributions | null> {
         }
       }`,
       variables: {
-        from: new Date(Date.UTC(year, 0, 1)).toISOString(),
+        // A day short of a year back, so the calendar holds exactly 12 months
+        from: new Date(
+          Date.UTC(year - 1, now.getUTCMonth(), now.getUTCDate() + 1)
+        ).toISOString(),
         to: now.toISOString(),
       },
     }),
@@ -122,14 +127,16 @@ async function getContributions(now: Date): Promise<Contributions | null> {
       }))
     )
     .filter((day) => day.date <= today)
-  const busiest = days.reduce<(typeof days)[number] | null>(
+  const thisYear = days.filter((day) => day.date >= `${year}-01-01`)
+  const busiest = thisYear.reduce<(typeof days)[number] | null>(
     (max, day) => (day.count > (max?.count ?? 0) ? day : max),
     null
   )
   return {
     year,
-    streaks: countStreaks(days),
+    streaks: countStreaks(thisYear),
     busiestDay: busiest && { date: busiest.date, count: busiest.count },
+    days,
   }
 }
 

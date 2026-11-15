@@ -28,10 +28,12 @@ export type PostMeta = {
   wordCount: number
 }
 
-// Frontmatter only: the post bodies are tree-shaken out of anything that just lists posts
+// Frontmatter only, from its own module per post (see src/lib/mdx/vite-plugin.ts),
+// so listing posts never loads their bodies
 const frontmatters = import.meta.glob<Frontmatter>("/src/content/posts/*.mdx", {
   eager: true,
-  import: "frontmatter",
+  query: "?frontmatter",
+  import: "default",
 })
 
 // Bodies load on demand, one chunk per post

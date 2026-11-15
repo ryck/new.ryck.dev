@@ -17,7 +17,8 @@
     "test:stories": "vitest run --project storybook",
     "test:e2e": "playwright test",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "ncu": "pnpm dlx npm-check-updates --interactive --format group --cooldown 1d"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -39,7 +40,7 @@
     "@tanstack/react-start": "^1.169.5",
     "@vercel/analytics": "^2.0.1",
     "@vercel/blob": "^2.9.0",
-    "@vercel/functions": "^3.10.5",
+    "@vercel/functions": "^3.11.3",
     "@vercel/speed-insights": "^2.1.0",
     "canvas-confetti": "^1.9.4",
     "class-variance-authority": "^0.7.1",

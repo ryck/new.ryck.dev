@@ -1,4 +1,5 @@
-import { socialIcons } from "@/components/social-icons"
+import type { CSSProperties } from "react"
+import { socialColors, socialIcons } from "@/components/social-icons"
 import { Button } from "@/components/ui/button"
 import {
   Tooltip,
@@ -27,6 +28,11 @@ export function SiteFooter() {
                       size="icon"
                       nativeButton={false}
                       aria-label={label}
+                      // Fades to the brand's colour over a faint tint of it
+                      style={
+                        { "--brand": socialColors[label] } as CSSProperties
+                      }
+                      className="duration-200 hover:bg-(--brand)/10 hover:text-(--brand) focus-visible:text-(--brand) dark:hover:bg-(--brand)/15 [&_svg]:transition-transform [&_svg]:duration-200 motion-safe:hover:[&_svg]:scale-110"
                       render={
                         <a
                           href={href}

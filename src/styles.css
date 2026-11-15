@@ -88,6 +88,13 @@
      4.5:1, and deeper again on hover. The same in both themes */
   --bluesky: #0870e0;
   --bluesky-hover: #0066d6;
+  /* Social links take these on hover: each brand's colour, nudged to stay at
+     3:1 or more against the page, and lighter in the dark theme */
+  --brand-linkedin: #0a66c2;
+  --brand-bluesky: var(--bluesky);
+  --brand-instagram: #d6246e;
+  --brand-lastfm: #d51007;
+  --brand-rss: #e8590c;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -150,6 +157,11 @@
 @media screen {
   .dark {
     color-scheme: dark;
+    --brand-linkedin: #4a9fe8;
+    --brand-bluesky: #1185fe;
+    --brand-instagram: #f0568a;
+    --brand-lastfm: #f2453a;
+    --brand-rss: #f5803e;
     --background: oklch(0.145 0 0);
     --foreground: oklch(0.985 0 0);
     --card: oklch(0.205 0 0);

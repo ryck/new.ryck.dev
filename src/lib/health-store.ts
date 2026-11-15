@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { get, put } from "@vercel/blob"
 import { addCacheTag, dangerouslyDeleteByTag } from "@vercel/functions"
+import { londonDay } from "@/lib/health"
 import type { HealthToday } from "@/lib/health"
 
 // Server only: where the webhook keeps the latest day's numbers. Private, so
@@ -51,4 +52,10 @@ export async function getToday(): Promise<HealthToday | null> {
   const result = await get(TODAY, { access: "private", useCache: false })
   if (!result || result.statusCode !== 200) return null
   return (await new Response(result.stream).json()) as HealthToday
+}
+
+/** Today's numbers, or null before the phone has sent any today. */
+export async function getCurrentToday() {
+  const today = await getToday()
+  return today?.date === londonDay(new Date()) ? today : null
 }

@@ -1,12 +1,17 @@
 import { createHash, timingSafeEqual } from "node:crypto"
 import { createFileRoute } from "@tanstack/react-router"
 import { parseHealthExport } from "@/lib/health"
-import { clearHealthCache, getToday, saveToday } from "@/lib/health-store"
+import {
+  clearHealthCache,
+  getCurrentToday,
+  saveToday,
+  tagHealthResponse,
+} from "@/lib/health-store"
 
 /**
  * Webhook for the Health Data Export iOS app. It POSTs JSON here on its
- * schedule with the bearer token set in the app. Only today's numbers are
- * kept, and the same token reads them back with a GET.
+ * schedule with the bearer token set in the app, and only today's numbers are
+ * kept. Anyone can GET them: they're what /stats already shows.
  */
 export const Route = createFileRoute("/api/health")({
   server: {
@@ -30,12 +35,15 @@ export const Route = createFileRoute("/api/health")({
         }
         return new Response(null, { status: 204 })
       },
-      GET: async ({ request }) => {
-        const denied = checkToken(request)
-        if (denied) return denied
-
-        return Response.json(await getToday(), {
-          headers: { "Cache-Control": "no-store" },
+      GET: async () => {
+        // Cached like the page and cleared on each export, so requests don't
+        // each read from Blob, whose free tier caps reads
+        await tagHealthResponse()
+        return Response.json(await getCurrentToday(), {
+          headers: {
+            "Cache-Control": "public, s-maxage=300, stale-while-revalidate=300",
+            "Access-Control-Allow-Origin": "*",
+          },
         })
       },
     },

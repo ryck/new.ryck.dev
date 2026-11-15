@@ -3,8 +3,6 @@
  * where `pnpm dev` reads them, as the phone can't reach the dev server.
  *
  *   pnpm health:pull
- *
- * Needs HEALTH_WEBHOOK_TOKEN in .env.local, the same token the phone sends.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { site } from "../src/content/site.ts"
@@ -12,15 +10,8 @@ import type { HealthToday } from "../src/lib/health.ts"
 
 const FILE = ".health/today.json"
 
-const token = process.env.HEALTH_WEBHOOK_TOKEN
-if (!token) {
-  console.error("Set HEALTH_WEBHOOK_TOKEN in .env.local first.")
-  process.exit(1)
-}
-
-const response = await fetch(`${site.url}/api/health`, {
-  headers: { Authorization: `Bearer ${token}` },
-})
+// Public, and cached for up to 5 minutes unless a new export cleared it
+const response = await fetch(`${site.url}/api/health`)
 if (!response.ok) {
   console.error(`${site.url}/api/health: ${response.status}`)
   process.exit(1)
@@ -28,7 +19,7 @@ if (!response.ok) {
 
 const today = (await response.json()) as HealthToday | null
 if (!today?.date) {
-  console.log("Nothing to pull: the phone hasn't sent any numbers yet.")
+  console.log("Nothing to pull: the phone hasn't sent any numbers today.")
   process.exit(0)
 }
 
@@ -61,22 +52,11 @@ function ago(date: string) {
   return relative.format(Math.round(hours / 24), "day")
 }
 
-// en-CA writes dates as YYYY-MM-DD, like the summary's date
-const todayInLondon = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Europe/London",
-}).format(new Date())
 const metrics = Object.keys(today.metrics)
 const { sleep } = today
 
 const rows: Array<[string, string]> = [
-  [
-    "Day",
-    `${day.format(new Date(`${today.date}T12:00:00Z`))}${
-      today.date === todayInLondon
-        ? " (today)"
-        : " (not today, so /stats hides it until the next export)"
-    }`,
-  ],
+  ["Day", day.format(new Date(`${today.date}T12:00:00Z`))],
   [
     "Exported",
     `${time.format(new Date(today.updatedAt))} London, ${ago(today.updatedAt)}`,

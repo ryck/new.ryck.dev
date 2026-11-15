@@ -18,6 +18,7 @@ import { KeyboardShortcutsProvider } from "@/components/keyboard-shortcuts"
 import { NavigationProgress } from "@/components/navigation-progress"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
+import { Toaster } from "@/components/ui/toast"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { profileUrls, site } from "@/content/site"
 import { themeScript } from "@/lib/theme"
@@ -117,12 +118,14 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <body>
         <KeyboardShortcutsProvider>
           <TooltipProvider>
-            <NavigationProgress />
-            <div className="flex min-h-svh flex-col text-sm">
-              <SiteHeader />
-              <div className="flex-1">{children}</div>
-              <SiteFooter />
-            </div>
+            <Toaster>
+              <NavigationProgress />
+              <div className="flex min-h-svh flex-col text-sm">
+                <SiteHeader />
+                <div className="flex-1">{children}</div>
+                <SiteFooter />
+              </div>
+            </Toaster>
           </TooltipProvider>
         </KeyboardShortcutsProvider>
         <TanStackDevtools

@@ -1,10 +1,12 @@
-import { Suspense, lazy } from "react"
+import { Suspense, lazy, useEffect, useRef, useState } from "react"
 import { Link, createFileRoute, notFound } from "@tanstack/react-router"
 import { cn } from "cn"
 import type { MDXContent } from "mdx/types"
 import { BlueskyComments } from "@/components/bluesky-comments"
 import { mdxComponents } from "@/components/mdx/mdx-components"
+import { ShareMenu } from "@/components/share-menu"
 import { Badge } from "@/components/ui/badge"
+import { BadgeOverflow } from "@/components/ui/badge-overflow"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -135,22 +137,20 @@ function Post() {
               lang="en"
               className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground"
             >
-              <span className="font-mono text-xs">
+              {/* Its own line on phones; tags and the share menu share the next */}
+              <span className="basis-full font-mono text-xs sm:basis-auto">
                 <time dateTime={post.publishedAt}>
                   {formatDate(post.publishedAt, "full")}
                 </time>{" "}
                 · {post.readingTime} min read
               </span>
-              <span className="flex flex-wrap gap-1.5">
-                {post.categories.map((name) => (
-                  <Badge
-                    key={name}
-                    variant="secondary"
-                    render={<Link to="/blog" search={{ category: name }} />}
-                  >
-                    {name}
-                  </Badge>
-                ))}
+              <PostTags key={post.slug} post={post} />
+              {/* Stays level with the first line when the tags wrap */}
+              <span className="ms-auto shrink-0 self-start">
+                <ShareMenu
+                  title={post.title}
+                  url={`${site.url}/blog/${post.slug}`}
+                />
               </span>
             </div>
           </header>
@@ -175,6 +175,79 @@ function Post() {
         )}
       </main>
     </>
+  )
+}
+
+type PostTag = { kind: "category" | "tag"; name: string }
+
+/**
+ * The post's categories, then its tags, on one line; a "+3" badge stands in
+ * for the ones that don't fit and shows them all when pressed.
+ */
+function PostTags({ post }: { post: PostMeta }) {
+  const [expanded, setExpanded] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  const firstHidden = useRef(0)
+  const items: Array<PostTag> = [
+    ...post.categories.map((name) => ({ kind: "category" as const, name })),
+    ...post.tags.map((name) => ({ kind: "tag" as const, name })),
+  ]
+
+  // The "+3" badge goes away when pressed, so focus moves to the first badge
+  // it was standing in for rather than dropping to the page
+  useEffect(() => {
+    if (!expanded) return
+    const badges = root.current?.lastElementChild?.children
+    const badge = badges?.[firstHidden.current]
+    if (badge instanceof HTMLElement) badge.focus()
+  }, [expanded])
+
+  return (
+    // Positioned, so the hidden copy it measures badges with stays inside
+    <div ref={root} className="relative min-w-0 flex-1">
+      <BadgeOverflow
+        items={items}
+        // Each badge's width is looked up by its label, so they must differ
+        getBadgeLabel={({ kind, name }) => `${kind}:${name}`}
+        lineCount={expanded ? items.length : 1}
+        className="gap-1.5"
+        renderBadge={({ kind, name }) =>
+          kind === "category" ? (
+            <Badge
+              variant="secondary"
+              render={<Link to="/blog" search={{ category: name }} />}
+            >
+              {name}
+            </Badge>
+          ) : (
+            <Badge
+              variant="outline"
+              lang={post.lang}
+              render={<Link to="/blog" search={{ q: name }} />}
+            >
+              #{name}
+            </Badge>
+          )
+        }
+        renderOverflow={(count) => (
+          <Badge
+            variant="outline"
+            aria-label={`Show ${count} more tags`}
+            render={
+              <button
+                type="button"
+                onClick={() => {
+                  firstHidden.current = items.length - count
+                  setExpanded(true)
+                }}
+              />
+            }
+          >
+            +{count}
+          </Badge>
+        )}
+      />
+    </div>
   )
 }
 

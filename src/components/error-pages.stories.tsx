@@ -45,10 +45,19 @@ export const NotFoundWithoutSuggestions: Story = {
   render: () => <NotFound />,
 }
 
+// A fixed stack, like one from the live site. A real one would point into
+// Storybook's own files and change from run to run
+const databaseError = Object.assign(new Error("Couldn't reach the database"), {
+  stack: `Error: Couldn't reach the database
+    at getStats (https://ryck.dev/assets/stats-DfYnjwlK.js:1:2048)
+    at async loader (https://ryck.dev/assets/stats-DfYnjwlK.js:1:4096)
+    at async loadRouteMatch (https://ryck.dev/assets/index-DulOAOP7.js:12:8192)`,
+})
+
 export const ServerErrorPage: Story = {
   render: () => (
     <ServerError
-      error={new Error("Couldn't reach the database")}
+      error={databaseError}
       reset={() => {}}
       info={{ componentStack: "" }}
     />

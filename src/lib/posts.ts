@@ -87,9 +87,19 @@ export function getPost(slug: string) {
   return candidates.find((post) => post.slug === slug)
 }
 
+// Bodies already loaded this session, by slug
+const loadedContents = new Map<string, MDXContent>()
+
 /** The post's MDX component, loaded on demand. */
-export function loadPostContent(slug: string) {
-  return contents[pathFromSlug(slug)]?.()
+export async function loadPostContent(slug: string) {
+  const content = await contents[pathFromSlug(slug)]?.()
+  if (content) loadedContents.set(slug, content)
+  return content
+}
+
+/** The post's MDX component if it has loaded already (see src/client.tsx). */
+export function getLoadedPostContent(slug: string) {
+  return loadedContents.get(slug)
 }
 
 /** Newer and older neighbours of a post, in date order. */

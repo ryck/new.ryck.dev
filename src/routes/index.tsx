@@ -24,7 +24,7 @@ const latestPosts = getPosts()
 
 // Hero elements fade up one after another on load
 const enter =
-  "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-700 motion-safe:ease-out motion-safe:fill-mode-both"
+  "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out motion-safe:fill-mode-both"
 
 function Home() {
   return (
@@ -36,7 +36,7 @@ function Home() {
         <p
           className={cn(
             enter,
-            "max-w-xl text-lg text-muted-foreground [animation-delay:80ms]"
+            "max-w-xl text-lg text-muted-foreground [animation-delay:40ms]"
           )}
         >
           Senior Software Engineer / Manager. I have a passion for building

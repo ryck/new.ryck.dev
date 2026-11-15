@@ -14,23 +14,30 @@ import {
 } from "@/components/ui/breadcrumb"
 import { site } from "@/content/site"
 import { formatDate } from "@/lib/dates"
-import { getAdjacentPosts, getPost, loadPostContent } from "@/lib/posts"
+import {
+  getAdjacentPosts,
+  getLoadedPostContent,
+  getPost,
+  loadPostContent,
+} from "@/lib/posts"
 import type { PostMeta } from "@/lib/posts"
 import { ogImageMeta } from "@/lib/og"
 import { postJsonLd } from "@/lib/structured-data"
 
 // One component per post, kept for the session so its identity never changes.
-// The loader stores the loaded module, so client navigation renders it at once;
-// on first load (server-rendered, loader not run in the browser) a lazy wrapper
-// loads it during hydration.
+// The loader stores the loaded module, so client navigation renders it at once.
+// On first load the loader doesn't run in the browser, but src/client.tsx loads
+// the body before hydrating; the lazy wrapper is only a fallback for that.
 const postComponents = new Map<string, MDXContent>()
 
 function getPostComponent(slug: string) {
   let component = postComponents.get(slug)
   if (!component) {
-    component = lazy(async () => ({
-      default: (await loadPostContent(slug))!,
-    })) as MDXContent
+    component =
+      getLoadedPostContent(slug) ??
+      (lazy(async () => ({
+        default: (await loadPostContent(slug))!,
+      })) as MDXContent)
     postComponents.set(slug, component)
   }
   return component

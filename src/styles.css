@@ -359,7 +359,9 @@
   @media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
     /* Kept quick so the cards are in place before their numbers count up */
     .terminal {
-      --type-speed: 20ms;
+      --type-speed: 12ms;
+      /* Rows start fading in while long commands are still typing */
+      --reveal-after: min(calc(var(--chars) * var(--type-speed)), 150ms);
     }
 
     .terminal-cursor {
@@ -392,26 +394,31 @@
       animation-iteration-count: 1, infinite;
     }
 
-    /* Rows fade up one after another once the heading has typed out */
+    /* Rows fade up one after another as the heading types out */
     .terminal [data-reveal] {
-      --stagger: 40ms;
+      --stagger: 25ms;
       transition:
-        opacity 250ms ease-out,
-        translate 250ms ease-out;
-      /* Capped so long lists (a year of posts) don't keep fading in for seconds */
+        opacity 150ms ease-out,
+        translate 150ms ease-out;
+      /* Capped so long lists (a year of posts) don't keep fading in */
       transition-delay: calc(
-        var(--chars) * var(--type-speed) +
-          min(var(--i, 0) * var(--stagger), 300ms)
+        var(--reveal-after) + min(var(--i, 0) * var(--stagger), 150ms)
       );
       transition-delay: calc(
-        var(--chars) * var(--type-speed) +
-          min((sibling-index() - 1) * var(--stagger), 300ms)
+        var(--reveal-after) + min((sibling-index() - 1) * var(--stagger), 150ms)
       );
     }
 
     .terminal[data-state="waiting"] [data-reveal] {
       opacity: 0;
-      translate: 0 0.375rem;
+      translate: 0 0.25rem;
+    }
+
+    /* Page changes cross-fade quicker than the browser's 250ms */
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation-duration: 150ms;
     }
   }
 }

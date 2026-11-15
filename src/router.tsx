@@ -6,6 +6,8 @@ export function getRouter() {
     routeTree,
 
     scrollRestoration: true,
+    // Page changes jump; only in-page links scroll smoothly (see styles.css)
+    scrollRestorationBehavior: "instant",
     defaultViewTransition: true,
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,

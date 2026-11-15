@@ -82,6 +82,8 @@
 }
 
 :root {
+  /* The sticky site header: a 4rem row plus its bottom border */
+  --header-height: calc(4rem + 1px);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -427,6 +429,12 @@
   }
   html {
     @apply font-sans;
+    /* Jumps to a section, and focus moves, land below the sticky header */
+    scroll-padding-top: calc(var(--header-height) + 1rem);
+
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
   }
 
   /* Printed pages: a little smaller text and A4-friendly margins */

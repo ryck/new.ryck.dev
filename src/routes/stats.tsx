@@ -66,7 +66,7 @@ import { useState } from "react"
 import type { ReactNode } from "react"
 import type { Format } from "@number-flow/react"
 import { AnimatedNumber } from "@/components/animated-number"
-import { TerminalSection, revealStyle } from "@/components/terminal"
+import { TerminalSection, revealStyle, slug } from "@/components/terminal"
 import {
   Card,
   CardAction,
@@ -106,6 +106,9 @@ import { getBlogStats } from "@/lib/posts"
 import { SPOTIFY_RANGES, getSpotifyStats } from "@/lib/spotify"
 import type { SpotifyRange, SpotifyStats } from "@/lib/spotify"
 
+const description =
+  "A few numbers about me: age, health, blog, GitHub, npm, Spotify and my trip through space."
+
 export const Route = createFileRoute("/stats")({
   // Computed in the loader so server and client show the same numbers
   loader: async () => {
@@ -129,17 +132,12 @@ export const Route = createFileRoute("/stats")({
     meta: [
       ...shareMeta({
         title: "Stats",
-        description:
-          "A few numbers about me: age, health, blog, GitHub, npm, Spotify and my trip through space.",
+        description,
         meta: "ryck.dev/stats",
         path: "/stats",
       }),
       { title: `Stats - ${site.brand}` },
-      {
-        name: "description",
-        content:
-          "A few numbers about me: age, health, blog, GitHub, npm, Spotify and my trip through space.",
-      },
+      { name: "description", content: description },
     ],
   }),
   headers: () => ({
@@ -556,7 +554,6 @@ function Health({ health }: { health: HealthToday }) {
       className="pt-12"
       action={
         <Badge
-          variant="outline"
           render={<time dateTime={health.updatedAt} />}
           className="tabular-nums"
         >
@@ -566,7 +563,11 @@ function Health({ health }: { health: HealthToday }) {
     >
       <div className="flex flex-col gap-6">
         {healthGroups(health).map((group) => (
-          <section key={group.title} className="flex flex-col gap-3">
+          <section
+            key={group.title}
+            id={`health-${slug(group.title)}`}
+            className="flex flex-col gap-3"
+          >
             <h3 className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <group.icon aria-hidden="true" className="size-4" />
               {group.title}

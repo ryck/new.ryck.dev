@@ -12,8 +12,9 @@ const navItems = [
 
 export function SiteHeader() {
   return (
-    <header className="site-header border-b print:hidden">
-      <div className="mx-auto grid max-w-page grid-cols-[auto_1fr_auto] items-center gap-4 px-6 py-4">
+    // Sticks to the top; --header-height keeps section links clear of it
+    <header className="site-header sticky top-0 z-30 border-b bg-background/85 backdrop-blur-md print:hidden">
+      <div className="mx-auto grid h-16 max-w-page grid-cols-[auto_1fr_auto] items-center gap-4 px-6">
         <Link
           to="/"
           className="flex items-center gap-2.5 font-mono text-sm font-medium"

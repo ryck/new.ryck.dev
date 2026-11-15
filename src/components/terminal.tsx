@@ -39,6 +39,7 @@ function tokenize(command: string) {
  */
 export function TerminalSection({
   label,
+  id = slug(label),
   command,
   action,
   children,
@@ -46,6 +47,8 @@ export function TerminalSection({
 }: {
   /** Accessible heading text, such as "Projects" */
   label: string
+  /** For linking to the section; defaults to the label, like "now-playing" */
+  id?: string
   command: string
   action?: ReactNode
   children: ReactNode
@@ -60,7 +63,12 @@ export function TerminalSection({
       style={{ "--chars": command.length } as CSSProperties}
       className={cn("terminal group/terminal flex flex-col gap-4", className)}
     >
-      <div className="flex items-baseline justify-between gap-3 print:break-after-avoid">
+      {/* The link target is the heading, not the section, so a jump lands on
+          the prompt rather than on the section's top padding */}
+      <div
+        id={id}
+        className="flex items-baseline justify-between gap-3 print:break-after-avoid"
+      >
         <h2 aria-label={label} className="flex items-center font-mono text-xs">
           <span aria-hidden="true" className="text-primary">
             ❯
@@ -79,6 +87,14 @@ export function TerminalSection({
       {children}
     </section>
   )
+}
+
+/** "MagicMirror² modules" → "magicmirror-modules" */
+export function slug(text: string) {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
 }
 
 /** Stagger index for browsers without CSS `sibling-index()`. */

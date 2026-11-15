@@ -1,6 +1,6 @@
 import { BriefcaseBusinessIcon, CodeIcon, InfinityIcon } from "lucide-react"
 import { cn } from "cn"
-import { revealStyle } from "@/components/terminal"
+import { revealStyle, slug } from "@/components/terminal"
 import { Badge } from "@/components/ui/badge"
 import {
   Collapsible,
@@ -56,7 +56,8 @@ export function WorkExperience({
                 <span className="flex size-2 rounded-full bg-muted-foreground/40" />
               )}
             </div>
-            <h3 className="text-lg/snug font-semibold">
+            {/* Linkable, like /resume#pwc */}
+            <h3 id={slug(company.name)} className="text-lg/snug font-semibold">
               {company.url ? (
                 <a
                   href={company.url}

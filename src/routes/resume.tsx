@@ -9,7 +9,7 @@ import {
 import { cn } from "cn"
 import { CopyButton } from "@/components/copy-button"
 import { LocalTime } from "@/components/local-time"
-import { TerminalSection, revealStyle } from "@/components/terminal"
+import { TerminalSection, revealStyle, slug } from "@/components/terminal"
 import { WorkExperience } from "@/components/work-experience"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -83,7 +83,9 @@ function Resume() {
               style={revealStyle(index)}
               className={cn("flex flex-col gap-2", wide && "sm:col-span-2")}
             >
-              <h3 className="text-sm font-semibold">{name}</h3>
+              <h3 id={`skills-${slug(name)}`} className="text-sm font-semibold">
+                {name}
+              </h3>
               <div className="flex flex-wrap gap-1.5">
                 {items.map((item) => (
                   <Badge key={item} variant="secondary" className="p-skill">

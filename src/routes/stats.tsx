@@ -757,7 +757,8 @@ function TopList({
               >
                 <RankBadge rank={index + 1} playedAt={item.playedAt} />
                 <ItemMedia variant="image" className="size-8">
-                  {item.image && <img src={item.image} alt="" />}
+                  {/* Far down the page, so fetched only as it nears the screen */}
+                  {item.image && <img src={item.image} alt="" loading="lazy" />}
                 </ItemMedia>
                 <ItemContent className="min-w-0">
                   <ItemTitle className="w-full truncate">

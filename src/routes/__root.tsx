@@ -15,6 +15,7 @@ import appCss from "../styles.css?url"
 import { NotFound } from "@/components/404"
 import { ServerError } from "@/components/500"
 import { KeyboardShortcutsProvider } from "@/components/keyboard-shortcuts"
+import { NavigationProgress } from "@/components/navigation-progress"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -116,6 +117,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <body>
         <KeyboardShortcutsProvider>
           <TooltipProvider>
+            <NavigationProgress />
             <div className="flex min-h-svh flex-col text-sm">
               <SiteHeader />
               <div className="flex-1">{children}</div>

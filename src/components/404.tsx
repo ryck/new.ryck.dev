@@ -6,6 +6,26 @@ import { TerminalSection } from "@/components/terminal"
 import { Button } from "@/components/ui/button"
 import { suggestPosts } from "@/lib/posts"
 
+// The heading's command can't wrap, so on a phone it fits about this many
+// characters; further words are left out of it, though still searched for
+const MAX_COMMAND = 44
+
+const grep = (words: Array<string>) =>
+  `grep -ilE '${words.join("|")}' ~/writing`
+
+/**
+ * The search the suggestions came from, as a grep for the URL's words that
+ * matched: "grep -ilE 'unifi|sky' ~/writing".
+ */
+function grepCommand(words: Array<string>) {
+  let shown = words.slice(0, 1)
+  for (const word of words.slice(1)) {
+    if (grep([...shown, word]).length > MAX_COMMAND) break
+    shown = [...shown, word]
+  }
+  return grep(shown)
+}
+
 /** The 404 page, suggesting posts that match the missing URL. */
 export function NotFound() {
   const { pathname } = useLocation()
@@ -26,13 +46,13 @@ export function NotFound() {
         Back home
       </Button>
 
-      {suggestions.length > 0 && (
+      {suggestions.posts.length > 0 && (
         <TerminalSection
           label="Were you looking for"
-          command="grep -il ~/writing"
+          command={grepCommand(suggestions.words)}
           className="pt-14"
         >
-          <PostList posts={suggestions} />
+          <PostList posts={suggestions.posts} />
         </TerminalSection>
       )}
     </main>

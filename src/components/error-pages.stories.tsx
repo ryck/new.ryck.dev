@@ -29,6 +29,17 @@ export const NotFoundWithSuggestions: Story = {
   render: () => <NotFound />,
 }
 
+/**
+ * An old link with many words. The heading's grep lists the ones that matched
+ * a post, as many as fit on a phone; the rest are still searched for.
+ */
+export const NotFoundWithLongPath: Story = {
+  parameters: {
+    path: "/2008/04/wordpress-plugin-twitter-lastfm-delicious-iphone-review",
+  },
+  render: () => <NotFound />,
+}
+
 export const NotFoundWithoutSuggestions: Story = {
   parameters: { path: "/xyz" },
   render: () => <NotFound />,

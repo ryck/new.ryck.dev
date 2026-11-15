@@ -169,7 +169,10 @@ function words(text: string) {
     )
 }
 
-/** Posts sharing the most words with a URL path, best match first. */
+/**
+ * Posts sharing the most words with a URL path, best match first, and the
+ * path's words that they matched on, in the path's order.
+ */
 export function suggestPosts(path: string, limit = 3) {
   let decoded = path
   try {
@@ -178,20 +181,26 @@ export function suggestPosts(path: string, limit = 3) {
     // Malformed escapes; the raw path still has words in it
   }
   const wanted = new Set(words(decoded))
-  if (wanted.size === 0) return []
 
-  return (
-    posts
-      .map((post) => ({
-        post,
-        score: [...new Set([...words(post.slug), ...words(post.title)])].filter(
-          (word) => wanted.has(word)
-        ).length,
-      }))
-      .filter(({ score }) => score > 0)
-      // Stable sort, so equal scores stay newest first
-      .toSorted((a, b) => b.score - a.score)
-      .slice(0, limit)
-      .map(({ post }) => post)
+  const suggestions = posts
+    .map((post) => {
+      const matched = new Set(
+        [...words(post.slug), ...words(post.title)].filter((word) =>
+          wanted.has(word)
+        )
+      )
+      return { post, matched }
+    })
+    .filter(({ matched }) => matched.size > 0)
+    // Stable sort, so equal scores stay newest first
+    .toSorted((a, b) => b.matched.size - a.matched.size)
+    .slice(0, limit)
+
+  const matched = new Set(
+    suggestions.flatMap((suggestion) => [...suggestion.matched])
   )
+  return {
+    posts: suggestions.map(({ post }) => post),
+    words: [...wanted].filter((word) => matched.has(word)),
+  }
 }

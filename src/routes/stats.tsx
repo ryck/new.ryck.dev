@@ -1,34 +1,64 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { cn } from "cn"
 import {
+  ActivityIcon,
+  AlarmClockIcon,
+  AnchorIcon,
+  ArmchairIcon,
+  AudioWaveformIcon,
+  BatteryIcon,
+  BedIcon,
   BookMarkedIcon,
+  BrainIcon,
   CakeIcon,
   CalendarDaysIcon,
   CalendarIcon,
-  CodeIcon,
   ClockIcon,
+  CloudMoonIcon,
+  CloudSunIcon,
+  CodeIcon,
   DownloadIcon,
+  DropletIcon,
+  DumbbellIcon,
   EarthIcon,
-  FileTextIcon,
   ExternalLinkIcon,
+  EyeIcon,
+  FileTextIcon,
   FlameIcon,
+  FlameKindlingIcon,
+  FootprintsIcon,
+  GaugeIcon,
   GitCommitHorizontalIcon,
   GitForkIcon,
+  HeartIcon,
   HeartPulseIcon,
   HistoryIcon,
   LetterTextIcon,
   ListMusicIcon,
   MicVocalIcon,
   MoonIcon,
+  MoonStarIcon,
+  MountainIcon,
+  MoveHorizontalIcon,
   OrbitIcon,
   PartyPopperIcon,
+  PersonStandingIcon,
+  RouteIcon,
   RulerIcon,
+  ScaleIcon,
+  SigmaIcon,
+  SquareActivityIcon,
   StarIcon,
+  StethoscopeIcon,
   SunIcon,
   TagIcon,
+  ThermometerIcon,
+  TimerIcon,
   TrendingUpIcon,
   TrophyIcon,
   UsersIcon,
+  WavesIcon,
+  WindIcon,
   ZapIcon,
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
@@ -63,6 +93,8 @@ import {
 } from "@/components/ui/tooltip"
 import { Meter, MeterLabel, MeterValue } from "@/components/ui/meter"
 import { site } from "@/content/site"
+import { getHealthStats } from "@/lib/health"
+import type { HealthToday } from "@/lib/health"
 import { lifeStats } from "@/lib/life"
 import { NPM_PACKAGES, getGitHubStats, getNpmStats } from "@/lib/stats"
 import type {
@@ -77,10 +109,11 @@ import type { SpotifyRange, SpotifyStats } from "@/lib/spotify"
 export const Route = createFileRoute("/stats")({
   // Computed in the loader so server and client show the same numbers
   loader: async () => {
-    const [github, spotify, npm] = await Promise.all([
+    const [github, spotify, npm, health] = await Promise.all([
       getGitHubStats(),
       getSpotifyStats(),
       getNpmStats(),
+      getHealthStats(),
     ])
     const now = new Date()
     return {
@@ -89,6 +122,7 @@ export const Route = createFileRoute("/stats")({
       github,
       spotify,
       npm,
+      health,
     }
   },
   head: () => ({
@@ -96,7 +130,7 @@ export const Route = createFileRoute("/stats")({
       ...shareMeta({
         title: "Stats",
         description:
-          "A few numbers about me: age, blog, GitHub, npm, Spotify and my trip through space.",
+          "A few numbers about me: age, health, blog, GitHub, npm, Spotify and my trip through space.",
         meta: "ryck.dev/stats",
         path: "/stats",
       }),
@@ -104,7 +138,7 @@ export const Route = createFileRoute("/stats")({
       {
         name: "description",
         content:
-          "A few numbers about me: age, blog, GitHub, npm, Spotify and my trip through space.",
+          "A few numbers about me: age, health, blog, GitHub, npm, Spotify and my trip through space.",
       },
     ],
   }),
@@ -125,6 +159,13 @@ const fullDate = new Intl.DateTimeFormat("en-GB", {
 const playedAt = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Europe/London",
+})
+
+// Times of day in London, like "07:15"
+const clock = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
   minute: "2-digit",
   timeZone: "Europe/London",
@@ -291,6 +332,254 @@ function TopRepos({ repos }: { repos: GitHubStats["topRepos"] }) {
         </ItemGroup>
       </CardContent>
     </Card>
+  )
+}
+
+const whole: Format = { maximumFractionDigits: 0 }
+const oneDecimal: Format = { maximumFractionDigits: 1 }
+
+type HealthStat = {
+  label: string
+  icon: LucideIcon
+  value: number | null | undefined
+  format?: Format
+  unit?: string
+  note?: string
+}
+
+/** Everything the phone sends, grouped; anything not measured today is left out. */
+function healthGroups({ metrics, sleep }: HealthToday) {
+  const groups: Array<{
+    title: string
+    icon: LucideIcon
+    stats: Array<HealthStat>
+  }> = [
+    {
+      title: "Activity",
+      icon: DumbbellIcon,
+      stats: [
+        { label: "Steps", icon: FootprintsIcon, value: metrics.steps },
+        {
+          label: "Distance",
+          icon: RouteIcon,
+          value: metrics.distanceKm,
+          format: oneDecimal,
+          unit: "km",
+        },
+        {
+          label: "Active energy",
+          icon: FlameKindlingIcon,
+          value: metrics.activeEnergyKcal,
+          unit: "kcal",
+        },
+        {
+          label: "Resting energy",
+          icon: BatteryIcon,
+          value: metrics.basalEnergyKcal,
+          unit: "kcal",
+        },
+        {
+          label: "Total energy",
+          icon: SigmaIcon,
+          value: metrics.totalEnergyKcal,
+          unit: "kcal",
+        },
+        {
+          label: "Exercise",
+          icon: TimerIcon,
+          value: metrics.exerciseMinutes,
+          unit: "min",
+        },
+        {
+          label: "Flights climbed",
+          icon: MountainIcon,
+          value: metrics.flightsClimbed,
+        },
+        {
+          label: "Daylight",
+          icon: CloudSunIcon,
+          value: metrics.daylightMinutes,
+          unit: "min",
+        },
+      ],
+    },
+    {
+      title: "Walking",
+      icon: PersonStandingIcon,
+      stats: [
+        {
+          label: "Walking speed",
+          icon: GaugeIcon,
+          value: metrics.walkingSpeedKmh,
+          format: oneDecimal,
+          unit: "km/h",
+        },
+        {
+          label: "Step length",
+          icon: MoveHorizontalIcon,
+          value: metrics.stepLengthCm,
+          unit: "cm",
+        },
+        {
+          label: "Walking asymmetry",
+          icon: ScaleIcon,
+          value: metrics.walkingAsymmetryPercent,
+          format: oneDecimal,
+          unit: "%",
+        },
+      ],
+    },
+    {
+      title: "Heart",
+      icon: HeartIcon,
+      stats: [
+        {
+          label: "Average heart rate",
+          icon: SquareActivityIcon,
+          value: metrics.heartRate,
+          unit: "bpm",
+        },
+        {
+          label: "Resting heart rate",
+          icon: ArmchairIcon,
+          value: metrics.restingHeartRate,
+          unit: "bpm",
+        },
+        {
+          label: "Walking heart rate",
+          icon: ActivityIcon,
+          value: metrics.walkingHeartRate,
+          unit: "bpm",
+        },
+        {
+          label: "Heart rate variability",
+          icon: AudioWaveformIcon,
+          value: metrics.heartRateVariability,
+          unit: "ms",
+        },
+      ],
+    },
+    {
+      title: "Vitals",
+      icon: StethoscopeIcon,
+      stats: [
+        {
+          label: "Blood oxygen",
+          icon: DropletIcon,
+          value: metrics.bloodOxygenPercent,
+          unit: "%",
+        },
+      ],
+    },
+    {
+      title: "Sleep",
+      icon: BedIcon,
+      stats: sleep
+        ? [
+            {
+              label: "Asleep",
+              icon: AlarmClockIcon,
+              value: sleep.minutes / 60,
+              format: oneDecimal,
+              unit: "h",
+              note: `${clock.format(new Date(sleep.start))} → ${clock.format(new Date(sleep.end))}`,
+            },
+            {
+              label: "Deep",
+              icon: AnchorIcon,
+              value: sleep.deepMinutes,
+              unit: "min",
+            },
+            {
+              label: "REM",
+              icon: BrainIcon,
+              value: sleep.remMinutes,
+              unit: "min",
+            },
+            {
+              label: "Core",
+              icon: CloudMoonIcon,
+              value: sleep.coreMinutes,
+              unit: "min",
+            },
+            {
+              label: "Awake",
+              icon: EyeIcon,
+              value: sleep.awakeMinutes,
+              unit: "min",
+            },
+            {
+              label: "Sleeping heart rate",
+              icon: MoonStarIcon,
+              value: sleep.heartRate,
+              unit: "bpm",
+            },
+            {
+              label: "Respiratory rate",
+              icon: WindIcon,
+              value: sleep.metrics.respiratoryRate,
+              format: oneDecimal,
+              unit: "breaths/min",
+            },
+            {
+              label: "Wrist temperature",
+              icon: ThermometerIcon,
+              value: sleep.metrics.wristTemperature,
+              format: oneDecimal,
+              unit: "°C",
+            },
+            {
+              label: "Breathing disturbances",
+              icon: WavesIcon,
+              value: sleep.metrics.breathingDisturbances,
+              format: oneDecimal,
+            },
+          ]
+        : [],
+    },
+  ]
+  return groups
+    .map((group) => ({
+      ...group,
+      stats: group.stats.filter(
+        (stat): stat is HealthStat & { value: number } => stat.value != null
+      ),
+    }))
+    .filter((group) => group.stats.length > 0)
+}
+
+function Health({ health }: { health: HealthToday }) {
+  return (
+    <TerminalSection
+      label="Health"
+      command="health-export --today"
+      className="pt-12"
+      action={
+        <Badge
+          variant="outline"
+          render={<time dateTime={health.updatedAt} />}
+          className="tabular-nums"
+        >
+          Updated {clock.format(new Date(health.updatedAt))}
+        </Badge>
+      }
+    >
+      <div className="flex flex-col gap-6">
+        {healthGroups(health).map((group) => (
+          <section key={group.title} className="flex flex-col gap-3">
+            <h3 className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              <group.icon aria-hidden="true" className="size-4" />
+              {group.title}
+            </h3>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              {group.stats.map((stat, index) => (
+                <Stat key={stat.label} index={index} format={whole} {...stat} />
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </TerminalSection>
   )
 }
 
@@ -489,7 +778,7 @@ function TopList({
 }
 
 function Stats() {
-  const { life, blog, github, spotify, npm } = Route.useLoaderData()
+  const { life, blog, github, spotify, npm, health } = Route.useLoaderData()
 
   return (
     <main className="mx-auto flex max-w-page flex-col px-6 pb-24">
@@ -523,6 +812,8 @@ function Stats() {
           />
         </div>
       </TerminalSection>
+
+      {health && <Health health={health} />}
 
       <TerminalSection
         label="Blog"

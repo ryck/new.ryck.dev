@@ -1,11 +1,12 @@
 import { createHash, timingSafeEqual } from "node:crypto"
 import { createFileRoute } from "@tanstack/react-router"
-import { getLastDelivery, saveDelivery } from "@/lib/health"
+import { parseHealthExport } from "@/lib/health"
+import { getToday, saveToday } from "@/lib/health-store"
 
 /**
  * Webhook for the Health Data Export iOS app. It POSTs JSON here on its
- * schedule with the bearer token set in the app; the same token reads the
- * latest delivery back with a GET.
+ * schedule with the bearer token set in the app. Only today's numbers are
+ * kept, and the same token reads them back with a GET.
  */
 export const Route = createFileRoute("/api/health")({
   server: {
@@ -21,18 +22,16 @@ export const Route = createFileRoute("/api/health")({
           return new Response("Expected a JSON body", { status: 400 })
         }
 
-        await saveDelivery({
-          receivedAt: new Date().toISOString(),
-          userAgent: request.headers.get("user-agent"),
-          body,
-        })
+        const today = parseHealthExport(body)
+        // The app's test ping has no numbers; accept it without a write
+        if (today) await saveToday(today)
         return new Response(null, { status: 204 })
       },
       GET: async ({ request }) => {
         const denied = checkToken(request)
         if (denied) return denied
 
-        return Response.json(await getLastDelivery(), {
+        return Response.json(await getToday(), {
           headers: { "Cache-Control": "no-store" },
         })
       },

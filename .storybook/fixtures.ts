@@ -1,3 +1,4 @@
+import type { HealthToday } from "../src/lib/health"
 import type { NowPlaying, SpotifyStats } from "../src/lib/spotify"
 import type { GitHubStats, NpmStats } from "../src/lib/stats"
 
@@ -69,4 +70,42 @@ export const spotifyStats: SpotifyStats = {
     ...track,
     playedAt: new Date(Date.UTC(2026, 10, 14, 18 - index)).toISOString(),
   })),
+}
+
+export const healthToday: HealthToday = {
+  date: "2026-11-15",
+  updatedAt: "2026-11-15T12:08:37Z",
+  metrics: {
+    steps: 6214,
+    distanceKm: 4.6,
+    activeEnergyKcal: 412,
+    basalEnergyKcal: 1610,
+    totalEnergyKcal: 2022,
+    exerciseMinutes: 24,
+    flightsClimbed: 7,
+    daylightMinutes: 38,
+    walkingSpeedKmh: 4.8,
+    stepLengthCm: 71,
+    walkingAsymmetryPercent: 0.8,
+    heartRate: 74,
+    restingHeartRate: 61,
+    walkingHeartRate: 96,
+    heartRateVariability: 43,
+    bloodOxygenPercent: 97.5,
+  },
+  sleep: {
+    start: "2026-11-14T23:12:00Z",
+    end: "2026-11-15T06:58:00Z",
+    minutes: 446,
+    deepMinutes: 52,
+    remMinutes: 98,
+    coreMinutes: 296,
+    awakeMinutes: 20,
+    heartRate: 58,
+    metrics: {
+      respiratoryRate: 14.2,
+      wristTemperature: 35.6,
+      breathingDisturbances: 3.1,
+    },
+  },
 }

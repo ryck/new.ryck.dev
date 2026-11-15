@@ -9,8 +9,15 @@ import { mdxPlugin } from "./src/lib/mdx/vite-plugin.ts"
 import { readPublishedPosts } from "./src/lib/mdx/post-files.ts"
 import { pages } from "./src/lib/pages.ts"
 
-/** Top-level pages and every published post, newest post date on the blog. */
-function sitemapPages() {
+// Rendered on each request (and cached), not at build time: /stats shows live
+// numbers, and /blog filters by its query string, which a static file ignores
+const serverRendered = new Set(["/stats", "/blog"])
+
+/**
+ * Top-level pages and every published post, for the sitemap (newest post date
+ * on the blog) and for prerendering to static HTML at build time.
+ */
+function sitePages() {
   const posts = readPublishedPosts().toSorted((a, b) =>
     (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "")
   )
@@ -18,11 +25,14 @@ function sitemapPages() {
     ...pages.map(({ to }) => ({
       path: to,
       sitemap: to === "/blog" ? { lastmod: posts[0]?.publishedAt } : undefined,
+      prerender: serverRendered.has(to) ? { enabled: false } : undefined,
     })),
     ...posts.map((post) => ({
       path: `/blog/${post.slug}`,
       sitemap: { lastmod: post.publishedAt },
     })),
+    // Prerendered, but not linked from the nav, so left out of the sitemap
+    { path: "/snowfall", sitemap: { exclude: true } },
   ]
 }
 
@@ -45,7 +55,15 @@ const config = defineConfig({
     tanstackStart({
       // Writes a static sitemap.xml into the build from these pages
       sitemap: { enabled: true, host: site.url },
-      pages: sitemapPages(),
+      pages: sitePages(),
+      // Renders the pages above to HTML at build time, served as static files.
+      // Only the listed pages: no following links or guessing routes, which
+      // would also try the 404 and 500 pages
+      prerender: {
+        enabled: true,
+        crawlLinks: false,
+        autoStaticPathsDiscovery: false,
+      },
     }),
     // nitro() builds the server for the host it detects, such as Vercel
     nitro({

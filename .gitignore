@@ -24,3 +24,6 @@ todos.json
 # storybook
 /storybook-static
 *storybook.log
+
+# Health webhook deliveries saved in dev
+.health

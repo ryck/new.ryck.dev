@@ -20,6 +20,7 @@ import { Route as ResumeRouteImport } from './routes/resume'
 import { Route as RssRouteImport } from './routes/rss'
 import { Route as SnowfallRouteImport } from './routes/snowfall'
 import { Route as StatsRouteImport } from './routes/stats'
+import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as ApiSpotifyCallbackRouteImport } from './routes/api/spotify/callback'
@@ -81,6 +82,11 @@ const StatsRoute = StatsRouteImport.update({
   path: '/stats',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
@@ -119,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/rss': typeof RssRoute
   '/snowfall': typeof SnowfallRoute
   '/stats': typeof StatsRoute
+  '/api/health': typeof ApiHealthRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/api/spotify/callback': typeof ApiSpotifyCallbackRoute
@@ -137,6 +144,7 @@ export interface FileRoutesByTo {
   '/rss': typeof RssRoute
   '/snowfall': typeof SnowfallRoute
   '/stats': typeof StatsRoute
+  '/api/health': typeof ApiHealthRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog': typeof BlogIndexRoute
   '/api/spotify/callback': typeof ApiSpotifyCallbackRoute
@@ -156,6 +164,7 @@ export interface FileRoutesById {
   '/rss': typeof RssRoute
   '/snowfall': typeof SnowfallRoute
   '/stats': typeof StatsRoute
+  '/api/health': typeof ApiHealthRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/api/spotify/callback': typeof ApiSpotifyCallbackRoute
@@ -176,6 +185,7 @@ export interface FileRouteTypes {
     | '/rss'
     | '/snowfall'
     | '/stats'
+    | '/api/health'
     | '/blog/$slug'
     | '/blog/'
     | '/api/spotify/callback'
@@ -194,6 +204,7 @@ export interface FileRouteTypes {
     | '/rss'
     | '/snowfall'
     | '/stats'
+    | '/api/health'
     | '/blog/$slug'
     | '/blog'
     | '/api/spotify/callback'
@@ -212,6 +223,7 @@ export interface FileRouteTypes {
     | '/rss'
     | '/snowfall'
     | '/stats'
+    | '/api/health'
     | '/blog/$slug'
     | '/blog/'
     | '/api/spotify/callback'
@@ -231,6 +243,7 @@ export interface RootRouteChildren {
   RssRoute: typeof RssRoute
   SnowfallRoute: typeof SnowfallRoute
   StatsRoute: typeof StatsRoute
+  ApiHealthRoute: typeof ApiHealthRoute
   BlogSlugRoute: typeof BlogSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
   ApiSpotifyCallbackRoute: typeof ApiSpotifyCallbackRoute
@@ -317,6 +330,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StatsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/': {
       id: '/blog/'
       path: '/blog'
@@ -367,6 +387,7 @@ const rootRouteChildren: RootRouteChildren = {
   RssRoute: RssRoute,
   SnowfallRoute: SnowfallRoute,
   StatsRoute: StatsRoute,
+  ApiHealthRoute: ApiHealthRoute,
   BlogSlugRoute: BlogSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
   ApiSpotifyCallbackRoute: ApiSpotifyCallbackRoute,

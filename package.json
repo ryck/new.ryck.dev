@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite dev --port 3000 --host",
     "generate-routes": "tsr generate",
+    "health:pull": "node --env-file-if-exists=.env.local scripts/health-pull.ts",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "oxlint",

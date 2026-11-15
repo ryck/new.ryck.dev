@@ -84,6 +84,10 @@
 :root {
   /* The sticky site header: a 4rem row plus its bottom border */
   --header-height: calc(4rem + 1px);
+  /* Bluesky's blue, a shade deeper than its #1185fe so white text reads at
+     4.5:1, and deeper again on hover. The same in both themes */
+  --bluesky: #0870e0;
+  --bluesky-hover: #0066d6;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -215,6 +219,19 @@
 @keyframes reading-progress {
   from {
     scale: 0 1;
+  }
+}
+
+/* The butterfly's wings beat: it narrows and opens out again */
+@keyframes butterfly-flutter {
+  25% {
+    scale: 0.55 1;
+  }
+  50% {
+    scale: 1 1;
+  }
+  75% {
+    scale: 0.7 1;
   }
 }
 
@@ -407,6 +424,11 @@
       transition-delay: calc(
         var(--reveal-after) + min((sibling-index() - 1) * var(--stagger), 150ms)
       );
+    }
+
+    /* The Bluesky logo flutters while its link is hovered or focused */
+    :is(:hover, :focus-visible) > .bluesky-butterfly {
+      animation: butterfly-flutter 450ms ease-in-out 2;
     }
 
     .terminal[data-state="waiting"] [data-reveal] {

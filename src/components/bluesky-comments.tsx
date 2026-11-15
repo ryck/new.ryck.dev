@@ -41,41 +41,46 @@ export function BlueskyComments({ url }: { url: string }) {
       command="bsky replies"
       className="mt-14 border-t pt-8"
       action={
-        <Button
-          variant="outline"
-          size="sm"
-          nativeButton={false}
-          render={
-            <a
-              href={thread?.url ?? url}
-              target="_blank"
-              rel="noopener noreferrer"
+        // The thread's numbers sit beside the button, in the prompt's row
+        <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+          {thread && (
+            <p className="flex gap-3 font-mono text-xs text-muted-foreground">
+              <Count icon={HeartIcon} value={thread.likeCount} label="likes" />
+              <Count
+                icon={Repeat2Icon}
+                value={thread.repostCount}
+                label="reposts"
+              />
+              <Count
+                icon={MessageCircleIcon}
+                value={thread.replyCount}
+                label="replies"
+              />
+            </p>
+          )}
+          <Button
+            size="sm"
+            nativeButton={false}
+            className="bg-(--bluesky) text-white hover:bg-(--bluesky-hover)"
+            render={
+              <a
+                href={thread?.url ?? url}
+                target="_blank"
+                rel="noopener noreferrer"
+              />
+            }
+          >
+            <IconBrandBluesky
+              data-icon="inline-start"
+              className="bluesky-butterfly"
             />
-          }
-        >
-          <IconBrandBluesky data-icon="inline-start" />
-          Reply on Bluesky
-        </Button>
+            Reply on Bluesky
+          </Button>
+        </div>
       }
     >
       {thread ? (
         <>
-          <p
-            data-reveal
-            className="flex gap-4 font-mono text-xs text-muted-foreground"
-          >
-            <Count icon={HeartIcon} value={thread.likeCount} label="likes" />
-            <Count
-              icon={Repeat2Icon}
-              value={thread.repostCount}
-              label="reposts"
-            />
-            <Count
-              icon={MessageCircleIcon}
-              value={thread.replyCount}
-              label="replies"
-            />
-          </p>
           {thread.replies.length > 0 ? (
             <ReplyList replies={thread.replies} />
           ) : (

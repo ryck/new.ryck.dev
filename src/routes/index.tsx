@@ -22,9 +22,11 @@ const latestPosts = getPosts()
   .filter((post) => post.lang === "en")
   .slice(0, 3)
 
-// Hero elements fade up one after another on load
+// Hero elements fade up one after another on load. The fade starts at half
+// opacity, not zero: Chrome doesn't count invisible text as painted, which held
+// back the page's Largest Contentful Paint
 const enter =
-  "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out motion-safe:fill-mode-both"
+  "motion-safe:animate-in motion-safe:fade-in-50 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out motion-safe:fill-mode-both"
 
 function Home() {
   return (

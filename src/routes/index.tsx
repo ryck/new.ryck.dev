@@ -1,10 +1,12 @@
 import { Link, createFileRoute } from "@tanstack/react-router"
 import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react"
 import { cn } from "cn"
+import { useState } from "react"
 import type { ReactNode } from "react"
 import { NowPlaying } from "@/components/now-playing"
 import { PostList } from "@/components/post-list"
 import { TerminalSection, revealStyle } from "@/components/terminal"
+import { TypingHeadline } from "@/components/typing-headline"
 import { Badge } from "@/components/ui/badge"
 import {
   Card,
@@ -28,12 +30,59 @@ const latestPosts = getPosts()
 const enter =
   "motion-safe:animate-in motion-safe:fade-in-50 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out motion-safe:fill-mode-both"
 
+// "Hello" in a few languages, typed in turn in the hero, once round and back
+// to Hola. Hola is also the only one shown when motion is reduced
+const greetings = (
+  [
+    ["Hola", "es", "🇪🇸", "Spanish"],
+    ["Hello", "en-GB", "🇬🇧", "English"],
+    ["Bonjour", "fr", "🇫🇷", "French"],
+    ["Ciao", "it", "🇮🇹", "Italian"],
+    ["Olá", "pt", "🇵🇹", "Portuguese"],
+    ["Hallo", "de", "🇩🇪", "German"],
+    ["Hej", "sv", "🇸🇪", "Swedish"],
+    ["Γεια σου", "el", "🇬🇷", "Greek"],
+    ["Merhaba", "tr", "🇹🇷", "Turkish"],
+    ["こんにちは", "ja", "🇯🇵", "Japanese"],
+    // And a few from fiction, with an emoji where there's no flag
+    ["nuqneH", "tlh", "🖖", "Klingon"],
+    ["Mae govannen", "sjn", "🧝", "Sindarin"],
+    ["Kaltxì", undefined, "💙", "Na'vi"],
+  ] satisfies Array<[string, string | undefined, string, string]>
+).map(([text, lang, flag, language]) => ({
+  text,
+  lang,
+  hint: (
+    <>
+      <span aria-hidden="true">{flag}</span>
+      {language}
+    </>
+  ),
+}))
+
 function Home() {
+  // Hovering the hero stops the typing, so the word can be read and hovered
+  const [paused, setPaused] = useState(false)
+
   return (
-    <main className="mx-auto flex max-w-page flex-col px-6 pb-24">
-      <section className="flex flex-col items-start gap-5 pt-16 pb-16">
-        <h1 className={cn(enter, "text-5xl font-semibold tracking-tight")}>
-          Hola, I&apos;m Rick.
+    <main className="mx-auto flex max-w-page flex-col px-6 pb-20">
+      <section
+        className="flex flex-col items-start gap-5 pt-16 pb-16"
+        onPointerEnter={() => setPaused(true)}
+        onPointerLeave={() => setPaused(false)}
+      >
+        {/* Labelled, so screen readers hear the whole greeting, not a half-typed word */}
+        <h1
+          aria-label="Hola, I'm Rick."
+          className={cn(enter, "text-5xl font-semibold tracking-tight")}
+        >
+          <TypingHeadline
+            words={greetings}
+            paused={paused}
+            holdMs={7000}
+            loop={false}
+          />
+          , I&apos;m Rick.
         </h1>
         <p
           className={cn(

@@ -1,11 +1,17 @@
 import { Suspense, lazy, useEffect, useRef, useState } from "react"
 import { Link, createFileRoute, notFound } from "@tanstack/react-router"
 import { cn } from "cn"
-import { ShuffleIcon } from "lucide-react"
+import { HistoryIcon, ShuffleIcon } from "lucide-react"
 import type { MDXContent } from "mdx/types"
 import { BlueskyComments } from "@/components/bluesky-comments"
 import { mdxComponents } from "@/components/mdx/mdx-components"
 import { ShareMenu } from "@/components/share-menu"
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { BadgeOverflow } from "@/components/ui/badge-overflow"
 import {
@@ -16,7 +22,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
 import { site } from "@/content/site"
-import { formatDate } from "@/lib/dates"
+import { formatDate, londonToday } from "@/lib/dates"
 import {
   getAdjacentPosts,
   getLoadedPostContent,
@@ -26,6 +32,9 @@ import {
 import type { PostMeta } from "@/lib/posts"
 import { ogImageMeta } from "@/lib/og"
 import { postJsonLd } from "@/lib/structured-data"
+
+// Posts at least this many years old get a note that they may be out of date
+const OLD_AFTER_YEARS = 5
 
 // One component per post, kept for the session so its identity never changes.
 // The loader stores the loaded module, so client navigation renders it at once.
@@ -60,7 +69,10 @@ export const Route = createFileRoute("/blog/$slug")({
     if (content && !postComponents.has(post.slug)) {
       postComponents.set(post.slug, content)
     }
-    return { post, ...getAdjacentPosts(post.slug) }
+    // Counted here, so the prerendered page and the browser agree on it
+    const age =
+      Number(londonToday().slice(0, 4)) - Number(post.publishedAt.slice(0, 4))
+    return { post, age, ...getAdjacentPosts(post.slug) }
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {}
@@ -98,7 +110,7 @@ export const Route = createFileRoute("/blog/$slug")({
 })
 
 function Post() {
-  const { post, newer, older } = Route.useLoaderData()
+  const { post, age, newer, older } = Route.useLoaderData()
   const [category] = post.categories
 
   return (
@@ -155,6 +167,20 @@ function Post() {
               </span>
             </div>
           </header>
+
+          {age >= OLD_AFTER_YEARS && (
+            // A note, not an alert: nothing to announce the moment it loads
+            <Alert role="note" lang="en" className="mt-8 mb-4">
+              <HistoryIcon aria-hidden="true" />
+              <AlertTitle>Written in {post.publishedAt.slice(0, 4)}</AlertTitle>
+              <AlertDescription>
+                Links, prices and advice in it may be out of date.
+              </AlertDescription>
+              <AlertAction>
+                <Badge>{age} years ago</Badge>
+              </AlertAction>
+            </Alert>
+          )}
 
           <div className="typeset typeset-post pt-2">
             <Suspense>

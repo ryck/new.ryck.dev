@@ -21,6 +21,13 @@ import {
   AlertTitle,
 } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { BadgeOverflow } from "@/components/ui/badge-overflow"
 import {
   Breadcrumb,
@@ -246,10 +253,18 @@ function Post() {
             search={{ from: post.slug }}
             // A new pick on every click, never one kept from hovering
             preload={false}
-            className="flex items-center justify-center gap-2 rounded-xl border p-4 text-sm font-medium transition-colors hover:bg-muted"
+            className="group/nav"
           >
-            <ShuffleIcon aria-hidden="true" className="size-4" />
-            Random post
+            <Card className="h-full justify-center transition-colors group-hover/nav:bg-muted">
+              {/* Content, not a header: headers are size containers, which
+                  would give the middle column no width to fit */}
+              <CardContent>
+                <CardTitle className="flex items-center justify-center gap-2 whitespace-nowrap">
+                  <ShuffleIcon aria-hidden="true" className="size-4" />
+                  Random post
+                </CardTitle>
+              </CardContent>
+            </Card>
           </Link>
           {newer ? (
             <AdjacentPost post={newer} label="Newer →" alignEnd />
@@ -345,18 +360,13 @@ function AdjacentPost({
   alignEnd?: boolean
 }) {
   return (
-    <Link
-      to="/blog/$slug"
-      params={{ slug: post.slug }}
-      className={cn(
-        "flex flex-col gap-1 rounded-xl border p-4 transition-colors hover:bg-muted",
-        alignEnd && "text-end"
-      )}
-    >
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <span lang={post.lang} className="font-medium">
-        {post.title}
-      </span>
+    <Link to="/blog/$slug" params={{ slug: post.slug }} className="group/nav">
+      <Card className="h-full transition-colors group-hover/nav:bg-muted">
+        <CardHeader className={cn(alignEnd && "text-end")}>
+          <CardDescription>{label}</CardDescription>
+          <CardTitle lang={post.lang}>{post.title}</CardTitle>
+        </CardHeader>
+      </Card>
     </Link>
   )
 }

@@ -7,7 +7,6 @@ import {
   ImageIcon,
   PauseIcon,
   PlayIcon,
-  StarIcon,
 } from "lucide-react"
 import { cn } from "cn"
 import type { MDXComponents } from "mdx/types"
@@ -37,6 +36,15 @@ import {
   CodeBlockLine,
   CodeBlockTitle,
 } from "@/components/ui/code-block"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { Rating as RatingRoot, RatingItem } from "@/components/ui/rating"
 import { PostVideo } from "@/components/mdx/post-video"
 
 /*
@@ -109,14 +117,6 @@ function PostCodeBlock({
   )
 }
 
-function Table(props: ComponentProps<"table">) {
-  return (
-    <div className="typeset-scroll">
-      <table {...props} />
-    </div>
-  )
-}
-
 function PostImage({ alt = "", className, ...props }: ComponentProps<"img">) {
   // Some old posts hotlink images that no longer exist; drop those quietly
   const [failed, setFailed] = useState(false)
@@ -133,20 +133,21 @@ function PostImage({ alt = "", className, ...props }: ComponentProps<"img">) {
   )
 }
 
+/**
+ * A review's score out of five, for reading only. The stars are an input
+ * underneath, so they're inert: no tab stop, and screen readers get the text.
+ */
 function Rating({ rating = 0 }: { rating?: number }) {
   return (
-    <span
-      data-slot="rating"
-      className="mt-(--typeset-flow) flex gap-1 text-primary"
-    >
+    <span data-slot="rating" className="mt-(--typeset-flow) block">
       <span className="sr-only">{`${rating} of 5 stars`}</span>
-      {Array.from({ length: 5 }, (_, index) => (
-        <StarIcon
-          key={index}
-          aria-hidden="true"
-          className={cn("size-5", index < rating && "fill-current")}
-        />
-      ))}
+      <span inert>
+        <RatingRoot value={rating} max={5} readOnly>
+          {Array.from({ length: 5 }, (_, index) => (
+            <RatingItem key={index} />
+          ))}
+        </RatingRoot>
+      </span>
     </span>
   )
 }
@@ -247,7 +248,13 @@ export const mdxComponents: MDXComponents = {
   Audio: PostAudio,
   File: PostFile,
   pre: PostCodeBlock,
+  // Markdown tables, as shadcn tables, which scroll sideways when too wide
   table: Table,
+  thead: TableHeader,
+  tbody: TableBody,
+  tr: TableRow,
+  th: TableHead,
+  td: TableCell,
   img: PostImage,
   Embed,
   Image: PostImage,

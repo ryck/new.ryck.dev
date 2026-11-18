@@ -5,6 +5,7 @@ import { PostList } from "@/components/post-list"
 import { TerminalSection, revealStyle } from "@/components/terminal"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Separator } from "@/components/ui/separator"
 import {
   Empty,
   EmptyDescription,
@@ -162,10 +163,7 @@ function BlogIndex() {
         </p>
       </section>
 
-      <section
-        aria-label="Filters"
-        className="flex flex-col gap-3 border-b pb-6"
-      >
+      <section aria-label="Filters" className="flex flex-col gap-3 pb-6">
         <div className="flex flex-wrap items-center gap-2">
           <InputGroup className="h-9 min-w-60 flex-1">
             <InputGroupAddon>
@@ -257,6 +255,7 @@ function BlogIndex() {
           </div>
         )}
       </section>
+      <Separator />
 
       {listed.length === 0 ? (
         <Empty className="py-16">

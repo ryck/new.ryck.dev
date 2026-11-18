@@ -5,6 +5,8 @@ import { TerminalSection, revealStyle } from "@/components/terminal"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Separator } from "@/components/ui/separator"
+import { Skeleton } from "@/components/ui/skeleton"
 import { formatDate } from "@/lib/dates"
 import { getBlueskyThread } from "@/lib/bluesky"
 import type { BlueskyReply, BlueskyThread } from "@/lib/bluesky"
@@ -16,7 +18,7 @@ type State =
 
 /**
  * Replies to the post's Bluesky thread, shown as comments. Loaded after the
- * page, so Bluesky never slows it down; renders nothing until they arrive.
+ * page, so Bluesky never slows it down; placeholders hold their space meanwhile.
  */
 export function BlueskyComments({ url }: { url: string }) {
   const [state, setState] = useState<State>({ status: "loading" })
@@ -31,70 +33,95 @@ export function BlueskyComments({ url }: { url: string }) {
     }
   }, [url])
 
-  if (state.status === "loading") return null
-
   const thread = state.status === "ready" ? state.thread : undefined
 
   return (
-    <TerminalSection
-      label="Comments"
-      command="bsky replies"
-      className="mt-14 border-t pt-8"
-      action={
-        // The thread's numbers sit beside the button, in the prompt's row
-        <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
-          {thread && (
-            <p className="flex gap-3 font-mono text-xs text-muted-foreground">
-              <Count icon={HeartIcon} value={thread.likeCount} label="likes" />
-              <Count
-                icon={Repeat2Icon}
-                value={thread.repostCount}
-                label="reposts"
+    <>
+      <Separator className="mt-14" />
+      <TerminalSection
+        label="Comments"
+        command="bsky replies"
+        className="pt-8"
+        action={
+          // The thread's numbers sit beside the button, in the prompt's row
+          <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+            {thread && (
+              <p className="flex gap-3 font-mono text-xs text-muted-foreground">
+                <Count
+                  icon={HeartIcon}
+                  value={thread.likeCount}
+                  label="likes"
+                />
+                <Count
+                  icon={Repeat2Icon}
+                  value={thread.repostCount}
+                  label="reposts"
+                />
+                <Count
+                  icon={MessageCircleIcon}
+                  value={thread.replyCount}
+                  label="replies"
+                />
+              </p>
+            )}
+            <Button
+              size="sm"
+              nativeButton={false}
+              className="bg-(--bluesky) text-white hover:bg-(--bluesky-hover)"
+              render={
+                <a
+                  href={thread?.url ?? url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                />
+              }
+            >
+              <IconBrandBluesky
+                data-icon="inline-start"
+                className="bluesky-butterfly"
               />
-              <Count
-                icon={MessageCircleIcon}
-                value={thread.replyCount}
-                label="replies"
-              />
-            </p>
-          )}
-          <Button
-            size="sm"
-            nativeButton={false}
-            className="bg-(--bluesky) text-white hover:bg-(--bluesky-hover)"
-            render={
-              <a
-                href={thread?.url ?? url}
-                target="_blank"
-                rel="noopener noreferrer"
-              />
-            }
-          >
-            <IconBrandBluesky
-              data-icon="inline-start"
-              className="bluesky-butterfly"
-            />
-            Reply on Bluesky
-          </Button>
+              Reply on Bluesky
+            </Button>
+          </div>
+        }
+      >
+        {state.status === "loading" ? (
+          <RepliesSkeleton />
+        ) : thread ? (
+          <>
+            {thread.replies.length > 0 ? (
+              <ReplyList replies={thread.replies} />
+            ) : (
+              <p data-reveal className="text-muted-foreground">
+                No replies yet. Start the conversation on Bluesky.
+              </p>
+            )}
+          </>
+        ) : (
+          <p data-reveal className="text-muted-foreground">
+            Couldn&apos;t load the replies. They&apos;re still on Bluesky.
+          </p>
+        )}
+      </TerminalSection>
+    </>
+  )
+}
+
+/** Stand-ins shaped like replies, while the thread loads. */
+function RepliesSkeleton() {
+  return (
+    <div aria-busy="true" className="flex flex-col gap-6">
+      <span className="sr-only">Loading replies…</span>
+      {[0.8, 0.55].map((width) => (
+        <div key={width} aria-hidden="true" className="flex gap-3">
+          <Skeleton className="size-8 shrink-0 rounded-full" />
+          <div className="flex flex-1 flex-col gap-2 pt-1">
+            <Skeleton className="h-3.5 w-40" />
+            <Skeleton className="h-3.5" style={{ width: `${width * 100}%` }} />
+          </div>
         </div>
-      }
-    >
-      {thread ? (
-        <>
-          {thread.replies.length > 0 ? (
-            <ReplyList replies={thread.replies} />
-          ) : (
-            <p data-reveal className="text-muted-foreground">
-              No replies yet. Start the conversation on Bluesky.
-            </p>
-          )}
-        </>
-      ) : (
-        <p data-reveal className="text-muted-foreground">
-          Couldn&apos;t load the replies. They&apos;re still on Bluesky.
-        </p>
-      )}
-    </TerminalSection>
+      ))}
+    </div>
   )
 }
 

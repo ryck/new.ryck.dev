@@ -21,6 +21,7 @@ import {
   AlertTitle,
 } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
+import { Separator } from "@/components/ui/separator"
 import {
   Card,
   CardContent,
@@ -155,7 +156,7 @@ function Post() {
       <div aria-hidden="true" className="reading-progress" />
       <main className="mx-auto flex max-w-page flex-col px-6 pb-24">
         <article lang={post.lang}>
-          <header className="flex flex-col gap-4 border-b pt-14 pb-8">
+          <header className="flex flex-col gap-4 pt-14 pb-8">
             <Breadcrumb>
               <BreadcrumbList>
                 <BreadcrumbItem>
@@ -204,6 +205,7 @@ function Post() {
               </span>
             </div>
           </header>
+          <Separator />
 
           {age >= OLD_AFTER_YEARS && (
             // A note, not an alert: nothing to announce the moment it loads
@@ -238,9 +240,10 @@ function Post() {
           </TerminalSection>
         )}
 
+        <Separator className="mt-14" />
         <nav
           aria-label="More posts"
-          className="mt-14 grid gap-3 border-t pt-6 sm:grid-cols-[1fr_auto_1fr]"
+          className="grid gap-3 pt-6 sm:grid-cols-[1fr_auto_1fr]"
         >
           {/* Empty cells keep "Random" in the middle; phones stack without them */}
           {older ? (

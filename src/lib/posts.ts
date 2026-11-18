@@ -1,5 +1,6 @@
 import type { MDXContent } from "mdx/types"
 import { HIDDEN_POST_SLUGS } from "@/content/hidden-posts"
+import { onThisDay } from "@/lib/on-this-day"
 
 type Frontmatter = {
   title: string
@@ -116,6 +117,12 @@ export function getRandomPost(except?: string) {
   const others = posts.filter((post) => post.slug !== except)
   return others[Math.floor(Math.random() * others.length)]
 }
+
+/**
+ * Posts from this date in earlier years, newest first, or else from the week
+ * around it.
+ */
+export const getPostsOnThisDay = (today: string) => onThisDay(posts, today)
 
 export const postYear = (post: PostMeta) => post.publishedAt.slice(0, 4)
 

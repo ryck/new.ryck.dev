@@ -35,3 +35,12 @@ export function toLondonDateTime(date: string) {
   const offset = zone?.replace("GMT", "") || "+00:00"
   return `${date}T00:00:00${offset}`
 }
+
+const londonDate = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/London",
+})
+
+/** Today's date in London, like "2026-11-18". */
+export function londonToday(now = new Date()) {
+  return londonDate.format(now)
+}

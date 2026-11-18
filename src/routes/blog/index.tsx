@@ -18,10 +18,17 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { getCategories, getPosts, getYearCounts, postYear } from "@/lib/posts"
+import {
+  getCategories,
+  getPosts,
+  getPostsOnThisDay,
+  getYearCounts,
+  postYear,
+} from "@/lib/posts"
 import type { PostMeta } from "@/lib/posts"
 import { site } from "@/content/site"
 import { shareMeta } from "@/lib/og"
+import { londonToday } from "@/lib/dates"
 
 type BlogSearch = {
   q?: string
@@ -64,6 +71,8 @@ export const Route = createFileRoute("/blog/")({
       },
     ],
   }),
+  // Today's date comes from the loader, so the server and the browser agree on it
+  loader: () => ({ today: londonToday() }),
   headers: () => ({
     "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
   }),
@@ -90,6 +99,22 @@ function matches(post: PostMeta, search: BlogSearch) {
   return true
 }
 
+/** Posts from this day, or else this week, in earlier years. */
+function OnThisDay({ today }: { today: string }) {
+  const { range, posts } = getPostsOnThisDay(today)
+  if (posts.length === 0) return null
+
+  return (
+    <TerminalSection
+      label={range === "day" ? "On this day" : "This week"}
+      command={`ls ~/writing/*/${today.slice(5)}${range === "week" ? "±3" : ""}`}
+      className="pt-10"
+    >
+      <PostList posts={posts} />
+    </TerminalSection>
+  )
+}
+
 function groupByYear(posts: Array<PostMeta>) {
   const groups = new Map<string, Array<PostMeta>>()
   for (const post of posts) {
@@ -101,6 +126,7 @@ function groupByYear(posts: Array<PostMeta>) {
 
 function BlogIndex() {
   const search = Route.useSearch()
+  const { today } = Route.useLoaderData()
   const navigate = useNavigate({ from: Route.fullPath })
   const [showAllCategories, setShowAllCategories] = useState(false)
 
@@ -269,6 +295,8 @@ function BlogIndex() {
           </TerminalSection>
         ))
       )}
+
+      {!filtering && <OnThisDay today={today} />}
 
       {!filtering && archive.length > 0 && (
         <TerminalSection

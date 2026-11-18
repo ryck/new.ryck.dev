@@ -111,6 +111,12 @@ export function getAdjacentPosts(slug: string) {
   }
 }
 
+/** Any published post but the given one. */
+export function getRandomPost(except?: string) {
+  const others = posts.filter((post) => post.slug !== except)
+  return others[Math.floor(Math.random() * others.length)]
+}
+
 export const postYear = (post: PostMeta) => post.publishedAt.slice(0, 4)
 
 /** Categories with post counts, most used first. */

@@ -23,6 +23,7 @@ import { Route as StatsRouteImport } from './routes/stats'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
+import { Route as BlogRandomRouteImport } from './routes/blog/random'
 import { Route as ApiSpotifyCallbackRouteImport } from './routes/api/spotify/callback'
 import { Route as BlogCategoriesIndexRouteImport } from './routes/blog/categories/index'
 import { Route as BlogCategoriesCategoryRouteImport } from './routes/blog/categories/$category'
@@ -97,6 +98,11 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogRandomRoute = BlogRandomRouteImport.update({
+  id: '/blog/random',
+  path: '/blog/random',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSpotifyCallbackRoute = ApiSpotifyCallbackRouteImport.update({
   id: '/api/spotify/callback',
   path: '/api/spotify/callback',
@@ -127,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/stats': typeof StatsRoute
   '/api/health': typeof ApiHealthRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/blog/random': typeof BlogRandomRoute
   '/blog/': typeof BlogIndexRoute
   '/api/spotify/callback': typeof ApiSpotifyCallbackRoute
   '/blog/categories/$category': typeof BlogCategoriesCategoryRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/stats': typeof StatsRoute
   '/api/health': typeof ApiHealthRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/blog/random': typeof BlogRandomRoute
   '/blog': typeof BlogIndexRoute
   '/api/spotify/callback': typeof ApiSpotifyCallbackRoute
   '/blog/categories/$category': typeof BlogCategoriesCategoryRoute
@@ -166,6 +174,7 @@ export interface FileRoutesById {
   '/stats': typeof StatsRoute
   '/api/health': typeof ApiHealthRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/blog/random': typeof BlogRandomRoute
   '/blog/': typeof BlogIndexRoute
   '/api/spotify/callback': typeof ApiSpotifyCallbackRoute
   '/blog/categories/$category': typeof BlogCategoriesCategoryRoute
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
     | '/stats'
     | '/api/health'
     | '/blog/$slug'
+    | '/blog/random'
     | '/blog/'
     | '/api/spotify/callback'
     | '/blog/categories/$category'
@@ -206,6 +216,7 @@ export interface FileRouteTypes {
     | '/stats'
     | '/api/health'
     | '/blog/$slug'
+    | '/blog/random'
     | '/blog'
     | '/api/spotify/callback'
     | '/blog/categories/$category'
@@ -225,6 +236,7 @@ export interface FileRouteTypes {
     | '/stats'
     | '/api/health'
     | '/blog/$slug'
+    | '/blog/random'
     | '/blog/'
     | '/api/spotify/callback'
     | '/blog/categories/$category'
@@ -245,6 +257,7 @@ export interface RootRouteChildren {
   StatsRoute: typeof StatsRoute
   ApiHealthRoute: typeof ApiHealthRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  BlogRandomRoute: typeof BlogRandomRoute
   BlogIndexRoute: typeof BlogIndexRoute
   ApiSpotifyCallbackRoute: typeof ApiSpotifyCallbackRoute
   BlogCategoriesCategoryRoute: typeof BlogCategoriesCategoryRoute
@@ -351,6 +364,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/random': {
+      id: '/blog/random'
+      path: '/blog/random'
+      fullPath: '/blog/random'
+      preLoaderRoute: typeof BlogRandomRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/spotify/callback': {
       id: '/api/spotify/callback'
       path: '/api/spotify/callback'
@@ -389,6 +409,7 @@ const rootRouteChildren: RootRouteChildren = {
   StatsRoute: StatsRoute,
   ApiHealthRoute: ApiHealthRoute,
   BlogSlugRoute: BlogSlugRoute,
+  BlogRandomRoute: BlogRandomRoute,
   BlogIndexRoute: BlogIndexRoute,
   ApiSpotifyCallbackRoute: ApiSpotifyCallbackRoute,
   BlogCategoriesCategoryRoute: BlogCategoriesCategoryRoute,

@@ -87,6 +87,8 @@ const config = defineConfig({
         "/favicons/**": {
           headers: { "Cache-Control": "public, max-age=31536000, immutable" },
         },
+        // A new pick on every visit, so neither browsers nor the CDN may keep it
+        "/blog/random": { headers: { "Cache-Control": "no-store" } },
         // The registered type (RFC 6350), rather than the older text/x-vcard
         "/ryck.vcf": {
           headers: { "Content-Type": "text/vcard; charset=utf-8" },

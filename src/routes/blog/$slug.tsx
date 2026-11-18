@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState } from "react"
 import { Link, createFileRoute, notFound } from "@tanstack/react-router"
 import { cn } from "cn"
+import { ShuffleIcon } from "lucide-react"
 import type { MDXContent } from "mdx/types"
 import { BlueskyComments } from "@/components/bluesky-comments"
 import { mdxComponents } from "@/components/mdx/mdx-components"
@@ -164,15 +165,32 @@ function Post() {
 
         {post.bluesky && <BlueskyComments key={post.slug} url={post.bluesky} />}
 
-        {(newer || older) && (
-          <nav
-            aria-label="More posts"
-            className="mt-14 grid gap-3 border-t pt-6 sm:grid-cols-2"
+        <nav
+          aria-label="More posts"
+          className="mt-14 grid gap-3 border-t pt-6 sm:grid-cols-[1fr_auto_1fr]"
+        >
+          {/* Empty cells keep "Random" in the middle; phones stack without them */}
+          {older ? (
+            <AdjacentPost post={older} label="← Older" />
+          ) : (
+            <span className="max-sm:hidden" />
+          )}
+          <Link
+            to="/blog/random"
+            search={{ from: post.slug }}
+            // A new pick on every click, never one kept from hovering
+            preload={false}
+            className="flex items-center justify-center gap-2 rounded-xl border p-4 text-sm font-medium transition-colors hover:bg-muted"
           >
-            {older ? <AdjacentPost post={older} label="← Older" /> : <span />}
-            {newer && <AdjacentPost post={newer} label="Newer →" alignEnd />}
-          </nav>
-        )}
+            <ShuffleIcon aria-hidden="true" className="size-4" />
+            Random post
+          </Link>
+          {newer ? (
+            <AdjacentPost post={newer} label="Newer →" alignEnd />
+          ) : (
+            <span className="max-sm:hidden" />
+          )}
+        </nav>
       </main>
     </>
   )

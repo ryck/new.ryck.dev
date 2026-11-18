@@ -1,6 +1,7 @@
 import type { MDXContent } from "mdx/types"
 import { HIDDEN_POST_SLUGS } from "@/content/hidden-posts"
 import { onThisDay } from "@/lib/on-this-day"
+import { relatedPosts } from "@/lib/related-posts"
 
 type Frontmatter = {
   title: string
@@ -123,6 +124,12 @@ export function getRandomPost(except?: string) {
  * around it.
  */
 export const getPostsOnThisDay = (today: string) => onThisDay(posts, today)
+
+/** Up to three posts on the same subjects, leaving out the given slugs. */
+export function getRelatedPosts(slug: string, exclude: Array<string> = []) {
+  const post = posts.find((candidate) => candidate.slug === slug)
+  return post ? relatedPosts(post, posts, { exclude }) : []
+}
 
 export const postYear = (post: PostMeta) => post.publishedAt.slice(0, 4)
 

@@ -37,6 +37,19 @@ export const appHotkeys = defineAppHotkeys({
     hotkey: ["G", "G"],
     meta: { name: "Scroll to top", group: "Navigation" },
   },
+  // Only while reading a post. Not the arrow keys: they're part of the Konami code
+  "post.older": {
+    hotkey: "J",
+    meta: { name: "Older post", group: "Blog" },
+  },
+  "post.newer": {
+    hotkey: "K",
+    meta: { name: "Newer post", group: "Blog" },
+  },
+  "post.random": {
+    hotkey: ["R", "P"],
+    meta: { name: "Random post", group: "Blog" },
+  },
   "theme.cycle": {
     hotkey: ["T", "T"],
     meta: { name: "Change theme", group: "General" },

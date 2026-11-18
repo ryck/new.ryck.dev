@@ -1,11 +1,19 @@
 import { Suspense, lazy, useEffect, useRef, useState } from "react"
-import { Link, createFileRoute, notFound } from "@tanstack/react-router"
+import {
+  Link,
+  createFileRoute,
+  notFound,
+  useNavigate,
+} from "@tanstack/react-router"
+import { useAppHotkeys, useHotkey } from "@tanstack/react-hotkeys"
 import { cn } from "cn"
 import { HistoryIcon, ShuffleIcon } from "lucide-react"
 import type { MDXContent } from "mdx/types"
 import { BlueskyComments } from "@/components/bluesky-comments"
 import { mdxComponents } from "@/components/mdx/mdx-components"
+import { PostList } from "@/components/post-list"
 import { ShareMenu } from "@/components/share-menu"
+import { TerminalSection } from "@/components/terminal"
 import {
   Alert,
   AlertAction,
@@ -27,6 +35,7 @@ import {
   getAdjacentPosts,
   getLoadedPostContent,
   getPost,
+  getRelatedPosts,
   loadPostContent,
 } from "@/lib/posts"
 import type { PostMeta } from "@/lib/posts"
@@ -72,7 +81,13 @@ export const Route = createFileRoute("/blog/$slug")({
     // Counted here, so the prerendered page and the browser agree on it
     const age =
       Number(londonToday().slice(0, 4)) - Number(post.publishedAt.slice(0, 4))
-    return { post, age, ...getAdjacentPosts(post.slug) }
+    const { newer, older } = getAdjacentPosts(post.slug)
+    // Older and newer are linked below already, so they're not repeated
+    const related = getRelatedPosts(
+      post.slug,
+      [newer, older].flatMap((adjacent) => (adjacent ? [adjacent.slug] : []))
+    )
+    return { post, age, newer, older, related }
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {}
@@ -110,7 +125,22 @@ export const Route = createFileRoute("/blog/$slug")({
 })
 
 function Post() {
-  const { post, age, newer, older } = Route.useLoaderData()
+  const { post, age, newer, older, related } = Route.useLoaderData()
+  const navigate = useNavigate()
+  const hotkeys = useAppHotkeys()
+
+  // J and K step through the blog like the links at the bottom; R then P picks one
+  const goTo = (slug: string) =>
+    navigate({ to: "/blog/$slug", params: { slug } })
+  useHotkey(hotkeys["post.older"], () => older && goTo(older.slug), {
+    enabled: Boolean(older),
+  })
+  useHotkey(hotkeys["post.newer"], () => newer && goTo(newer.slug), {
+    enabled: Boolean(newer),
+  })
+  useHotkey(hotkeys["post.random"], () =>
+    navigate({ to: "/blog/random", search: { from: post.slug } })
+  )
   const [category] = post.categories
 
   return (
@@ -190,6 +220,16 @@ function Post() {
         </article>
 
         {post.bluesky && <BlueskyComments key={post.slug} url={post.bluesky} />}
+
+        {related.length > 0 && (
+          <TerminalSection
+            label="Related posts"
+            command={`grep -l '${[...post.tags, ...post.categories].slice(0, 3).join("|").toLowerCase()}' ~/writing`}
+            className="pt-14"
+          >
+            <PostList posts={related} />
+          </TerminalSection>
+        )}
 
         <nav
           aria-label="More posts"

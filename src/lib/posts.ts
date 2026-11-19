@@ -1,6 +1,7 @@
 import type { MDXContent } from "mdx/types"
 import { HIDDEN_POST_SLUGS } from "@/content/hidden-posts"
 import { onThisDay } from "@/lib/on-this-day"
+import type { PostHeading } from "@/lib/mdx/headings"
 import { relatedPosts } from "@/lib/related-posts"
 
 type Frontmatter = {
@@ -15,6 +16,7 @@ type Frontmatter = {
   published?: boolean
   readingTime: number
   wordCount: number
+  headings: Array<PostHeading>
 }
 
 export type PostMeta = {
@@ -28,6 +30,8 @@ export type PostMeta = {
   bluesky?: string
   readingTime: number
   wordCount: number
+  /** Its h2s and h3s, for a table of contents */
+  headings: Array<PostHeading>
 }
 
 // Frontmatter only, from its own module per post (see src/lib/mdx/vite-plugin.ts),
@@ -61,6 +65,7 @@ const allPosts = Object.entries(frontmatters)
     bluesky: frontmatter.bluesky,
     readingTime: frontmatter.readingTime,
     wordCount: frontmatter.wordCount,
+    headings: frontmatter.headings,
     published: frontmatter.published,
   }))
   .map(({ published, ...post }) => ({

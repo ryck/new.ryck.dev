@@ -30,6 +30,7 @@ import type { PostMeta } from "@/lib/posts"
 import { site } from "@/content/site"
 import { shareMeta } from "@/lib/og"
 import { londonToday } from "@/lib/dates"
+import { blogJsonLd } from "@/lib/structured-data"
 
 type BlogSearch = {
   q?: string
@@ -70,6 +71,7 @@ export const Route = createFileRoute("/blog/")({
         content:
           "Writing since 2004, mostly in Spanish: the internet, Apple, gadgets and life in London.",
       },
+      blogJsonLd(getPosts()),
     ],
   }),
   // Today's date comes from the loader, so the server and the browser agree on it

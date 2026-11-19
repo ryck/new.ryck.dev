@@ -9,6 +9,9 @@ import type { PostMeta } from "@/lib/posts"
 
 const personId = `${site.url}/#person`
 const websiteId = `${site.url}/#website`
+const blogId = `${site.url}/blog#blog`
+
+const postUrl = (post: PostMeta) => `${site.url}/blog/${post.slug}`
 
 /**
  * A head() meta entry that TanStack renders as a JSON-LD script, escaping it
@@ -65,9 +68,32 @@ export function resumeJsonLd() {
   })
 }
 
+/**
+ * The blog, with its latest posts by @id so each one's full data stays on its
+ * own page. Only the latest: the sitemap already lists every post, and all ~450
+ * would add ~45 KB to the page.
+ */
+export function blogJsonLd(posts: Array<PostMeta>, latest = 20) {
+  return jsonLd({
+    "@type": "Blog",
+    "@id": blogId,
+    url: `${site.url}/blog`,
+    name: `Blog - ${site.brand}`,
+    description: "Writing since 2004, mostly in Spanish.",
+    inLanguage: [...new Set(posts.map((post) => post.lang))],
+    author: { "@id": personId },
+    publisher: { "@id": personId },
+    isPartOf: { "@id": websiteId },
+    blogPost: posts.slice(0, latest).map((post) => ({
+      "@id": `${postUrl(post)}#post`,
+      url: postUrl(post),
+    })),
+  })
+}
+
 /** A blog post, with the share image its page uses. */
 export function postJsonLd(post: PostMeta, image: string) {
-  const url = `${site.url}/blog/${post.slug}`
+  const url = postUrl(post)
   return jsonLd({
     "@type": "BlogPosting",
     "@id": `${url}#post`,
@@ -77,10 +103,26 @@ export function postJsonLd(post: PostMeta, image: string) {
     description: post.summary,
     datePublished: toLondonDateTime(post.publishedAt),
     inLanguage: post.lang,
-    keywords: post.categories,
+    keywords: [...new Set([...post.categories, ...post.tags])],
     image,
     author: { "@id": personId },
     publisher: { "@id": personId },
-    isPartOf: { "@id": websiteId },
+    isPartOf: { "@id": blogId },
+  })
+}
+
+/** Home › Blog › Post, which search results can show in place of the URL. */
+export function postBreadcrumbJsonLd(post: PostMeta) {
+  return jsonLd({
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { name: site.brand, item: site.url },
+      { name: "Blog", item: `${site.url}/blog` },
+      { name: post.title, item: postUrl(post) },
+    ].map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      ...crumb,
+    })),
   })
 }

@@ -9,6 +9,7 @@ import remarkMdxFrontmatter from "remark-mdx-frontmatter"
 import type { ShikiTransformer } from "shiki"
 import type { Plugin } from "vite"
 import { parse as parseYaml } from "yaml"
+import { postHeadings } from "./headings.ts"
 import { readingStats, remarkReadingTime } from "./remark-reading-time.ts"
 
 // Lets the code block component label the language
@@ -24,10 +25,11 @@ const FRONTMATTER_QUERY = "?frontmatter"
 const FRONTMATTER_PREFIX = "\0mdx-frontmatter:"
 
 /**
- * `post.mdx?frontmatter` is just the post's frontmatter, plus reading time,
- * as its own small module. Listings import this rather than the post: a module
- * lives in a single chunk, so importing the compiled post's `frontmatter`
- * export, even eagerly, also loads and preloads its body on every page.
+ * `post.mdx?frontmatter` is just the post's frontmatter, plus reading time and
+ * headings, as its own small module. Listings import this rather than the
+ * post: a module lives in a single chunk, so importing the compiled post's
+ * `frontmatter` export, even eagerly, also loads and preloads its body on
+ * every page.
  */
 function frontmatterPlugin(): Plugin {
   return {
@@ -52,6 +54,7 @@ function frontmatterPlugin(): Plugin {
       const frontmatter = {
         ...(yaml ? parseYaml(yaml) : {}),
         ...readingStats(source),
+        headings: postHeadings(source),
       }
       return `export default ${JSON.stringify(frontmatter)}`
     },

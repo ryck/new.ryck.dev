@@ -54,6 +54,13 @@ const contents = import.meta.glob<MDXContent>("/src/content/posts/*.mdx", {
   import: "default",
 })
 
+// The rest of the frontmatter, as each compiled post exports it: its excerpt
+// (see src/lib/mdx/remark-excerpt.ts) is only needed on its own page
+const compiledFrontmatters = import.meta.glob<{ excerpt?: string }>(
+  "/src/content/posts/*.mdx",
+  { import: "frontmatter" }
+)
+
 const slugFromPath = (path: string) =>
   path.slice(path.lastIndexOf("/") + 1, -".mdx".length)
 
@@ -111,6 +118,16 @@ export async function loadPostContent(slug: string) {
   const content = await contents[pathFromSlug(slug)]?.()
   if (content) loadedContents.set(slug, content)
   return content
+}
+
+/**
+ * What the post is about in a sentence or two: its summary, or else how it
+ * starts.
+ */
+export async function getPostDescription(post: PostMeta) {
+  if (post.summary) return post.summary
+  const compiled = await compiledFrontmatters[pathFromSlug(post.slug)]?.()
+  return compiled?.excerpt
 }
 
 /** The post's MDX component if it has loaded already (see src/client.tsx). */

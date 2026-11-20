@@ -56,6 +56,7 @@ import {
   getPost,
   getRelatedPosts,
   getSeries,
+  getPostDescription,
   loadPostContent,
   postUpdatedAt,
 } from "@/lib/posts"
@@ -108,14 +109,24 @@ export const Route = createFileRoute("/blog/$slug")({
       post.slug,
       [newer, older].flatMap((adjacent) => (adjacent ? [adjacent.slug] : []))
     )
-    return { post, age, newer, older, related, series: getSeries(post) }
+    const description =
+      (await getPostDescription(post)) ??
+      `${post.title}, a post by ${site.name}.`
+    return {
+      post,
+      description,
+      age,
+      newer,
+      older,
+      related,
+      series: getSeries(post),
+    }
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {}
-    const { post, series } = loaderData
+    const { post, description, series } = loaderData
     const updatedAt = postUpdatedAt(post)
     const url = `${site.url}/blog/${post.slug}`
-    const description = post.summary ?? `${post.title}, a post by ${site.name}.`
     const share = ogImageMeta({
       title: post.title,
       description: post.summary,
@@ -138,7 +149,7 @@ export const Route = createFileRoute("/blog/$slug")({
           property: "article:tag",
           content: category,
         })),
-        postJsonLd(post, share[0].content, series),
+        postJsonLd({ ...post, summary: description }, share[0].content, series),
         postBreadcrumbJsonLd(post),
       ],
       links: [{ rel: "canonical", href: url }],

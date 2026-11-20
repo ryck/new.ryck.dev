@@ -10,6 +10,7 @@ import type { ShikiTransformer } from "shiki"
 import type { Plugin } from "vite"
 import { parse as parseYaml } from "yaml"
 import { postHeadings } from "./headings.ts"
+import { remarkExcerpt } from "./remark-excerpt.ts"
 import { readingStats, remarkReadingTime } from "./remark-reading-time.ts"
 
 // Lets the code block component label the language
@@ -75,6 +76,7 @@ export function mdxPlugin() {
         remarkPlugins: [
           remarkFrontmatter,
           remarkReadingTime,
+          remarkExcerpt,
           remarkMdxFrontmatter,
           remarkGfm,
         ],

@@ -50,7 +50,7 @@ A post is read by search engines, social networks, feed readers and AI tools lon
 
 - **Structured data.** Each post has a [schema.org](https://schema.org/) `BlogPosting` in [JSON-LD](https://json-ld.org/): its title, dates, author, language, keywords and image. A `BreadcrumbList` gives search results the same path the breadcrumbs show, and the blog's front page describes the whole [`Blog`](https://schema.org/Blog). Posts in a series are also part of a [`CreativeWorkSeries`](https://schema.org/CreativeWorkSeries), with their place in it. Google's [Rich Results Test](https://search.google.com/test/rich-results?url=https%3A%2F%2Fryck.dev%2Fblog%2Fwhat-a-website-needs-in-2026) will show you what it finds.
 - **A share image for every post**, generated from its title, summary, date and reading time. Here's [the one for this post](/og?title=What%20a%20blog%20post%20needs%20in%202026&description=A%20date%20and%20some%20words%20used%20to%20be%20enough.&meta=19%20Nov%202026%20%C2%B7%207%20min%20read). Nobody has to design an image for each post, and every link still looks right wherever it's pasted.
-- **The usual tags**: a canonical URL, a description, Open Graph's `article:published_time` and `article:tag`.
+- **The usual tags**: a canonical URL, Open Graph's `article:published_time` and `article:tag`, `article:modified_time` once a post has been updated, and a description. That's the post's summary, or its first couple of sentences when it doesn't have one, which is most of my old posts. It's what search results and link previews show, so "*Title*, a post by Ryck" was wasting it.
 - **An [RSS feed](/rss)**, with the full text of the newest 20 posts, and the title, date and summary of every one, so it's quick to load the first time. Feed readers are still the best way to follow a blog, and the people who use them are the readers you most want to keep.
 
 ## Sharing and talking about it
@@ -67,6 +67,7 @@ The words are the point, but the things around them need to work too.
 - **Code you can copy.** Code blocks are highlighted when the site is built, not in your browser, label their language, and have a copy button.
 - **Footnotes** that link down to the note and back up to where you were.[^1]
 - **Tables that scroll sideways** on a phone instead of breaking the page.
+- **Images that say what they show.** Every image has alt text, for people who can't see it, and for the search engines and AI tools that can't either. Even the screenshots in posts from 2008.
 - **Images that fail quietly.** Some of my old posts link to images on sites that died years ago. Rather than a broken-image icon, they just disappear.
 - **Embeds that load lazily** and run in a sandbox, so a YouTube video or a map can't slow the page down or reach into it.
 - **A kitchen sink.** One hidden post uses every one of these things at once, so when I change a style I can see everything it affects on a single page.

@@ -383,7 +383,8 @@ function PostSeries({
                   <Link
                     to="/blog/$slug"
                     params={{ slug: part.slug }}
-                    className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                    // As links in the post read (see .typeset-post in styles.css)
+                    className="font-medium text-primary underline decoration-primary/40 hover:decoration-primary"
                   >
                     {part.title}
                   </Link>

@@ -1,5 +1,6 @@
 import { Children, isValidElement, useState } from "react"
 import {
+  CornerLeftUpIcon,
   DownloadIcon,
   FileArchiveIcon,
   FileIcon,
@@ -55,13 +56,24 @@ import { PostVideo } from "@/components/mdx/post-video"
 
 function Anchor({ href = "", children, ...props }: ComponentProps<"a">) {
   const external = /^https?:\/\//.test(href)
+  // A footnote's link back to where it was used: an icon for GFM's "↩". It
+  // keeps its aria-label, and the number when a footnote is used twice.
+  const backref = "data-footnote-backref" in props
   return (
     <a
       href={href}
       {...(external && { target: "_blank", rel: "noopener noreferrer" })}
       {...props}
     >
-      {children}
+      {backref
+        ? Children.map(children, (child) =>
+            child === "↩" ? (
+              <CornerLeftUpIcon className="inline size-[1em] align-[-0.125em]" />
+            ) : (
+              child
+            )
+          )
+        : children}
     </a>
   )
 }

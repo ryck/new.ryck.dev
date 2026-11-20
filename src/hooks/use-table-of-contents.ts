@@ -48,6 +48,20 @@ function getActiveIdFromScrollPosition(
     }
   }
 
+  // The last sections can be too near the end of the page to scroll up to the
+  // line. At the bottom, it's the section jumped to if it's on screen, or else
+  // the last one.
+  const scroller = root ?? document.documentElement
+  const atBottom =
+    scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2
+  if (atBottom) {
+    const target = decodeURIComponent(location.hash.slice(1))
+    const element = ids.includes(target) && document.getElementById(target)
+    const visible =
+      element && element.getBoundingClientRect().top < scroller.clientHeight
+    activeId = visible ? target : ids.at(-1)
+  }
+
   return activeId
 }
 
@@ -82,11 +96,14 @@ export function useScrollSpy(
     const scrollTarget = root ?? window
     scrollTarget.addEventListener("scroll", scheduleUpdate, { passive: true })
     window.addEventListener("resize", scheduleUpdate, { passive: true })
+    // Jumping to a section at the end may not scroll at all
+    window.addEventListener("hashchange", scheduleUpdate)
 
     return () => {
       cancelAnimationFrame(frame)
       scrollTarget.removeEventListener("scroll", scheduleUpdate)
       window.removeEventListener("resize", scheduleUpdate)
+      window.removeEventListener("hashchange", scheduleUpdate)
     }
   }, [ids, root, offset])
 

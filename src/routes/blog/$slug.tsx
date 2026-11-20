@@ -31,12 +31,18 @@ import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
 import { BadgeOverflow } from "@/components/ui/badge-overflow"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -51,6 +57,7 @@ import {
   getLoadedPostContent,
   getPost,
   getRelatedPosts,
+  getSeries,
   loadPostContent,
 } from "@/lib/posts"
 import type { PostMeta } from "@/lib/posts"
@@ -105,11 +112,11 @@ export const Route = createFileRoute("/blog/$slug")({
       post.slug,
       [newer, older].flatMap((adjacent) => (adjacent ? [adjacent.slug] : []))
     )
-    return { post, age, newer, older, related }
+    return { post, age, newer, older, related, series: getSeries(post) }
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {}
-    const { post } = loaderData
+    const { post, series } = loaderData
     const url = `${site.url}/blog/${post.slug}`
     const description = post.summary ?? `${post.title}, a post by ${site.name}.`
     const share = ogImageMeta({
@@ -131,7 +138,7 @@ export const Route = createFileRoute("/blog/$slug")({
           property: "article:tag",
           content: category,
         })),
-        postJsonLd(post, share[0].content),
+        postJsonLd(post, share[0].content, series),
         postBreadcrumbJsonLd(post),
       ],
       links: [{ rel: "canonical", href: url }],
@@ -144,7 +151,7 @@ export const Route = createFileRoute("/blog/$slug")({
 })
 
 function Post() {
-  const { post, age, newer, older, related } = Route.useLoaderData()
+  const { post, age, newer, older, related, series } = Route.useLoaderData()
   const navigate = useNavigate()
   const hotkeys = useAppHotkeys()
 
@@ -225,7 +232,8 @@ function Post() {
               </span>
             </div>
           </header>
-          <Separator />
+          {/* The contents bar, where it shows, is the divider instead */}
+          <Separator className={cn(toc.length > 0 && "max-2xl:hidden")} />
 
           {toc.length > 0 && (
             // Wide screens have room for it beside the post instead
@@ -249,6 +257,8 @@ function Post() {
               </AlertAction>
             </Alert>
           )}
+
+          {series && <PostSeries {...series} />}
 
           <div className="relative">
             <div
@@ -327,6 +337,63 @@ function Post() {
         </nav>
       </main>
     </>
+  )
+}
+
+/** The series the post is part of: its name, and every part, this one marked. */
+function PostSeries({
+  name,
+  parts,
+  index,
+}: {
+  name: string
+  parts: Array<PostMeta>
+  index: number
+}) {
+  const position = `Part ${index + 1} of ${parts.length} in a series`
+  return (
+    <nav aria-label="Series" lang="en" className="mt-8 mb-4">
+      <Card size="sm">
+        <CardHeader>
+          <CardTitle>{name}</CardTitle>
+          <CardAction>
+            <Tooltip>
+              {/* Focusable, so the tooltip shows from the keyboard too */}
+              <TooltipTrigger
+                render={<Badge tabIndex={0} className="font-mono" />}
+              >
+                <span aria-hidden="true">
+                  {index + 1}/{parts.length}
+                </span>
+                <span className="sr-only">{position}</span>
+              </TooltipTrigger>
+              <TooltipContent>{position}</TooltipContent>
+            </Tooltip>
+          </CardAction>
+        </CardHeader>
+        <CardContent>
+          <ol className="flex list-decimal flex-col gap-1 ps-5 text-sm marker:font-mono marker:text-muted-foreground">
+            {parts.map((part, partIndex) => (
+              <li key={part.slug} lang={part.lang}>
+                {partIndex === index ? (
+                  <span aria-current="page" className="font-medium">
+                    {part.title}
+                  </span>
+                ) : (
+                  <Link
+                    to="/blog/$slug"
+                    params={{ slug: part.slug }}
+                    className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                  >
+                    {part.title}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ol>
+        </CardContent>
+      </Card>
+    </nav>
   )
 }
 

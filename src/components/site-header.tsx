@@ -1,4 +1,5 @@
-import { Link } from "@tanstack/react-router"
+import { useLayoutEffect, useRef } from "react"
+import { Link, useRouterState } from "@tanstack/react-router"
 import { CommandMenu } from "@/components/command-menu"
 import { Logo } from "@/components/logo"
 import { ThemeToggle } from "@/components/theme-toggle"
@@ -10,7 +11,55 @@ const navItems = [
   { to: "/stats", label: "Stats" },
 ] as const
 
+/**
+ * Moves the nav's shared underline to the current page's link, and keeps it
+ * there as the links change size. It's placed once without a transition, then
+ * marked ready so later moves slide (see .nav-indicator in styles.css).
+ */
+function useNavIndicator() {
+  const nav = useRef<HTMLElement>(null)
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
+
+  useLayoutEffect(() => {
+    const element = nav.current
+    if (!element) return
+    const place = () => {
+      const active = element.querySelector<HTMLElement>("a[data-status=active]")
+      // With no current page it shrinks where it was, rather than vanishing
+      element.style.setProperty("--indicator-scale", active ? "1" : "0")
+      if (active) {
+        element.style.setProperty("--indicator-left", `${active.offsetLeft}px`)
+        element.style.setProperty(
+          "--indicator-width",
+          `${active.offsetWidth}px`
+        )
+      }
+      if (!element.dataset.indicator) {
+        element.dataset.indicator = "placed"
+        // Applied in a later frame, so the first placement doesn't animate
+        requestAnimationFrame(() => {
+          element.dataset.indicator = "ready"
+        })
+      }
+    }
+    place()
+    // Fonts loading, the gap widening at md and the window resizing all move
+    // the links, which sit at the nav's end
+    const observer = new ResizeObserver(place)
+    observer.observe(element)
+    for (const link of element.querySelectorAll("a")) observer.observe(link)
+    return () => observer.disconnect()
+    // pathname isn't read, but the current link changes with it
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- see above
+  }, [pathname])
+
+  return nav
+}
+
 export function SiteHeader() {
+  const nav = useNavIndicator()
   return (
     // Sticks to the top; --header-height keeps section links clear of it
     <header className="site-header sticky top-0 z-30 border-b bg-background/85 backdrop-blur-md print:hidden">
@@ -28,18 +77,21 @@ export function SiteHeader() {
           </span>
         </Link>
         <nav
+          ref={nav}
           aria-label="Main"
-          className="flex items-center justify-end gap-4 text-sm md:gap-6"
+          className="relative flex items-center justify-end gap-4 text-sm md:gap-6"
         >
           {navItems.map(({ to, label }) => (
             <Link
               key={to}
               to={to}
-              className="text-muted-foreground underline-offset-6 transition-colors hover:text-foreground data-[status=active]:text-foreground data-[status=active]:underline data-[status=active]:decoration-primary data-[status=active]:decoration-2"
+              className="relative text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-foreground"
             >
               {label}
+              <span aria-hidden="true" className="nav-underline" />
             </Link>
           ))}
+          <span aria-hidden="true" className="nav-indicator" />
         </nav>
         <div className="flex gap-1.5">
           <CommandMenu />

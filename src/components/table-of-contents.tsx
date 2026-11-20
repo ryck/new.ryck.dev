@@ -42,11 +42,18 @@ const tableOfContentsStyles = {
   itemActive: "text-foreground",
   itemTrail: "text-foreground",
   itemIdle: "text-muted-foreground/60 hover:text-muted-foreground",
-  mobileHeader: "border-b bg-background/80 backdrop-blur-sm transition-colors",
-  mobileHeaderOpen: "shadow-lg",
+  // Positioned, so the open list can hang below it
+  mobileHeader:
+    "relative border-b bg-background/80 backdrop-blur-sm transition-colors",
+  // Over the post rather than in the page, so opening it moves nothing. Opaque
+  // instead of blurred: a blur nested in the bar's blur only sees the bar.
+  mobilePanel: "absolute inset-x-0 top-full border-b bg-background shadow-lg",
   mobileButton:
     "flex h-11 w-full items-center gap-2.5 px-6 py-2.5 text-start text-sm font-normal text-muted-foreground [&_svg]:size-4",
-  mobileScrollArea: "max-h-[50vh] px-6 pb-4",
+  // The cap goes on the viewport, the part that scrolls: on the root, the list
+  // would spill out of it instead
+  mobileScrollArea:
+    "px-6 pb-4 [&>[data-slot=scroll-area-viewport]]:max-h-[50svh]",
   mobileList: "pt-2 [&_a]:w-full [&_a]:py-2",
 }
 
@@ -575,6 +582,24 @@ function TableOfContentsMobile({
     return () => window.removeEventListener("click", handleClickOutside)
   }, [open])
 
+  // Opens with the section you're in shown, centred in the list where it can
+  // be. Only the list scrolls, never the page behind it.
+  React.useEffect(() => {
+    if (!open) return
+    const frame = requestAnimationFrame(() => {
+      const list = mobileRef.current?.querySelector<HTMLElement>(
+        "[data-slot=scroll-area-viewport]"
+      )
+      const current = list?.querySelector("[aria-current]")
+      if (!list || !current) return
+      const listBox = list.getBoundingClientRect()
+      const itemBox = current.getBoundingClientRect()
+      list.scrollTop +=
+        itemBox.top - listBox.top - (listBox.height - itemBox.height) / 2
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [open])
+
   const contextValue = React.useMemo(
     () => ({
       items,
@@ -587,11 +612,12 @@ function TableOfContentsMobile({
 
   return (
     <TableOfContentsContext.Provider value={contextValue}>
-      {/* A landmark like the desktop list, under the sticky site header;
+      {/* A landmark like the desktop list, under the sticky site header (z-30)
+          but over what posts raise to z-10, like code blocks' copy buttons;
           the page picks the breakpoint */}
       <nav
         aria-label="Table of contents"
-        className={cn("sticky top-(--header-height) z-10", className)}
+        className={cn("sticky top-(--header-height) z-20", className)}
       >
         <Collapsible
           ref={mobileRef}
@@ -630,10 +656,7 @@ function TableOfContentsMobileContent({
 }: TableOfContentsMobileContentProps) {
   return (
     <div
-      className={cn(
-        tableOfContentsStyles.mobileHeader,
-        open && tableOfContentsStyles.mobileHeaderOpen
-      )}
+      className={tableOfContentsStyles.mobileHeader}
     >
       <CollapsibleTrigger
         render={
@@ -680,12 +703,13 @@ function TableOfContentsMobileContent({
           )}
         />
       </CollapsibleTrigger>
-      <CollapsibleContent data-toc-mobile-content="">
-        <div>
-          <ScrollArea className={tableOfContentsStyles.mobileScrollArea}>
-            <TableOfContentsList className={tableOfContentsStyles.mobileList} />
-          </ScrollArea>
-        </div>
+      <CollapsibleContent
+        data-toc-mobile-content=""
+        className={tableOfContentsStyles.mobilePanel}
+      >
+        <ScrollArea className={tableOfContentsStyles.mobileScrollArea}>
+          <TableOfContentsList className={tableOfContentsStyles.mobileList} />
+        </ScrollArea>
       </CollapsibleContent>
     </div>
   )

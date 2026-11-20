@@ -19,9 +19,14 @@ export function PostList({ posts }: { posts: Array<PostMeta> }) {
         <li key={post.slug} data-reveal style={revealStyle(index)}>
           {index > 0 && <ItemSeparator className="my-0" />}
           <Item
-            className="px-0 py-3.5 [a]:hover:bg-transparent"
+            className="relative px-0 py-3.5 [a]:hover:bg-transparent"
             render={<Link to="/blog/$slug" params={{ slug: post.slug }} />}
           >
+            {/* An accent bar that slides in from the left, in the gutter */}
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-3 -start-3 w-[3px] -translate-x-2 rounded-full bg-primary opacity-0 group-hover/item:translate-x-0 group-hover/item:opacity-100 group-focus-visible/item:translate-x-0 group-focus-visible/item:opacity-100 motion-safe:transition-[translate,opacity] motion-safe:duration-200"
+            />
             <ItemContent className="min-w-0">
               <ItemTitle
                 lang={post.lang}

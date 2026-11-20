@@ -3,6 +3,7 @@ import { HIDDEN_POST_SLUGS } from "@/content/hidden-posts"
 import { onThisDay } from "@/lib/on-this-day"
 import type { PostHeading } from "@/lib/mdx/headings"
 import { relatedPosts } from "@/lib/related-posts"
+import { seriesOf } from "@/lib/series"
 
 type Frontmatter = {
   title: string
@@ -13,6 +14,8 @@ type Frontmatter = {
   summary?: string
   /** bsky.app link to the post sharing this one; its replies show as comments */
   bluesky?: string
+  /** Name of the series it's part of; parts go in date order */
+  series?: string
   published?: boolean
   readingTime: number
   wordCount: number
@@ -28,6 +31,7 @@ export type PostMeta = {
   tags: Array<string>
   summary?: string
   bluesky?: string
+  series?: string
   readingTime: number
   wordCount: number
   /** Its h2s and h3s, for a table of contents */
@@ -63,6 +67,7 @@ const allPosts = Object.entries(frontmatters)
     tags: (frontmatter.tags ?? []).map(String),
     summary: frontmatter.summary,
     bluesky: frontmatter.bluesky,
+    series: frontmatter.series,
     readingTime: frontmatter.readingTime,
     wordCount: frontmatter.wordCount,
     headings: frontmatter.headings,
@@ -134,6 +139,11 @@ export const getPostsOnThisDay = (today: string) => onThisDay(posts, today)
 export function getRelatedPosts(slug: string, exclude: Array<string> = []) {
   const post = posts.find((candidate) => candidate.slug === slug)
   return post ? relatedPosts(post, posts, { exclude }) : []
+}
+
+/** The series a post is part of, if any, with its published parts. */
+export function getSeries(post: PostMeta) {
+  return seriesOf(post, posts)
 }
 
 export const postYear = (post: PostMeta) => post.publishedAt.slice(0, 4)

@@ -1,0 +1,194 @@
+---
+title: Kitchen sink
+publishedAt: '2000-01-01'
+summary: Everything a post can use, in one place, to see how it all renders.
+categories:
+  - Test
+tags:
+  - kitchen-sink
+  - markdown
+  - mdx
+lang: en
+---
+
+A test post with a little of everything the blog supports: Markdown, GitHub's extras, highlighted code, the custom components and the table of contents. It's hidden from every list, the sitemap and the feed, and only opens in development. Its date is in 2000, so the "Written in…" note shows above.
+
+{/* An MDX comment: it never reaches the page */}
+
+## Text
+
+A paragraph with **bold**, _italic_, **_both_**, ~~strikethrough~~ and `inline code`. Links can be [internal](/blog), [external](https://example.com) (they open in a new tab), or bare URLs like https://ryck.dev, which GitHub-flavoured Markdown turns into links.
+
+A second paragraph, to show the spacing between them. It also has a line break  
+made with two trailing spaces, an emoji or two 😎 🎉, and a footnote.[^1]
+
+Plain HTML works too: <kbd>⌘</kbd> + <kbd>K</kbd>, <mark>highlighted text</mark>, <abbr title="Cascading Style Sheets">CSS</abbr>, H<sub>2</sub>O and E = mc<sup>2</sup>.
+
+## Headings
+
+The headings below are in the table of contents down to h3. Every heading gets an `id` and a `#` link that shows on hover.
+
+### A third-level heading
+
+#### A fourth-level heading
+
+##### A fifth-level heading
+
+###### A sixth-level heading
+
+## Lists
+
+An unordered list:
+
+- Apples
+- Oranges, with a longer item that wraps onto a second line to show how the text lines up under the first one
+  - A nested item
+  - And another
+    - Three levels deep
+- Pears
+
+An ordered list:
+
+1. Preheat the oven
+2. Mix everything
+   1. Flour first
+   2. Then the eggs
+3. Bake for 40 minutes
+
+A task list:
+
+- [x] Rename the playground post
+- [x] Add a table of contents
+- [ ] Write something worth reading
+
+## Quotes and rules
+
+> A blockquote. Good for quoting someone, or the synopsis in an old film review.
+>
+> It can have more than one paragraph, and **formatting** too.
+>
+> > And quotes inside quotes.
+
+A horizontal rule:
+
+---
+
+Back to normal text.
+
+## Tables
+
+| Left aligned | Centred | Right aligned |
+| :----------- | :-----: | ------------: |
+| Apples       |   🍎    |          1.20 |
+| Oranges      |   🍊    |          0.80 |
+| Pears        |   🍐    |         12.50 |
+
+A wide table scrolls sideways on small screens:
+
+| Year | January | February | March | April | May | June | July | August | September | October | November | December |
+| ---- | ------- | -------- | ----- | ----- | --- | ---- | ---- | ------ | --------- | ------- | -------- | -------- |
+| 2008 | 2       | 3        | 1     | 0     | 2   | 0    | 1    | 8      | 2         | 3       | 2        | 1        |
+
+## Code
+
+Highlighted with Shiki, with the language in the header and a copy button:
+
+```tsx
+import { useState } from "react"
+
+export function Counter() {
+  const [count, setCount] = useState(0)
+  return <button onClick={() => setCount(count + 1)}>{count}</button>
+}
+```
+
+```bash
+pnpm install
+pnpm dev --port 3000
+```
+
+```css
+.typeset-post {
+  --typeset-leading: 1.8;
+}
+```
+
+```diff
+- const old = "removed"
++ const shiny = "added"
+```
+
+```json
+{ "name": "ryck.dev", "private": true }
+```
+
+Without a language, there's no header, just the copy button:
+
+```
+Plain text, kept exactly as typed.
+    Indentation included.
+```
+
+## Images
+
+A Markdown image:
+
+![The view from my desk](/images/hello-again/hola.jpg)
+
+The same image with the `Image` component, at half width:
+
+<Image
+  src="/images/hello-again/hola.jpg"
+  alt="The view from my desk, smaller"
+  width={561}
+  height={700}
+  style={{ width: '50%' }}
+/>
+
+A linked image, as old posts link covers to IMDb:
+
+[![The view from my desk, linked](/images/hello-again/hola.jpg)](/blog)
+
+## Components
+
+### Rating
+
+<Rating rating={4} />
+
+### Video
+
+<Video youtube="5RowAc-H3EM" title="A YouTube video" />
+
+<Video vimeo="4363979" title="A Vimeo video" />
+
+### Embed
+
+<Embed
+  src="https://www.google.com/maps/d/embed?mid=1SbY9ephbGURZJArlEenj9YlgBvM"
+  title="A Google map"
+/>
+
+### Audio
+
+<Audio
+  src="/legacy/stuff/ringtones/28%20Days%20Later%20Ringtone.mp3"
+  title="28 Days Later"
+/>
+
+### File
+
+<File href="/legacy/stuff/Ixus50_es.pdf" title="A PDF to download" />
+
+## Details
+
+<details>
+  <summary>A collapsible section</summary>
+
+  Hidden until opened, using plain HTML `details` and `summary`.
+</details>
+
+## Footnotes
+
+The footnote from the first section is listed at the bottom, with a link back to where it was used.
+
+[^1]: A footnote, collected at the end of the post.

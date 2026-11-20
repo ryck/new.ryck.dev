@@ -62,8 +62,17 @@ describe("postJsonLd", () => {
       url: "https://ryck.dev/blog/hello-again",
       datePublished: "2021-07-01T00:00:00+01:00",
       author: { "@id": "https://ryck.dev/#person" },
-      isPartOf: { "@id": "https://ryck.dev/blog#blog" },
+      isPartOf: [{ "@id": "https://ryck.dev/blog#blog" }],
     })
+  })
+
+  it("names the series and the post's place in it", () => {
+    const json = data(postJsonLd(post, "", { name: "Web", index: 1 }))
+    expect(json.isPartOf).toEqual([
+      { "@id": "https://ryck.dev/blog#blog" },
+      { "@type": "CreativeWorkSeries", name: "Web" },
+    ])
+    expect(json.position).toBe(2)
   })
 
   it("uses categories and tags as keywords, once each", () => {

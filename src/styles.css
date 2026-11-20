@@ -383,6 +383,48 @@
     }
   }
 
+  /* Main nav: an accent line under the current page. Each link has its own,
+     shown until the header has measured the links (data-indicator); then one
+     shared line marks the current page instead, and slides from link to link
+     as the page changes */
+  .nav-underline,
+  .nav-indicator {
+    position: absolute;
+    bottom: -0.375rem;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--primary);
+  }
+
+  .nav-underline {
+    display: none;
+    inset-inline: 0;
+  }
+
+  :not([data-indicator]) > [data-status="active"] > .nav-underline {
+    display: block;
+  }
+
+  .nav-indicator {
+    display: none;
+    left: 0;
+    width: var(--indicator-width);
+    translate: var(--indicator-left) 0;
+    scale: var(--indicator-scale) 1;
+  }
+
+  [data-indicator] > .nav-indicator {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-indicator="ready"] > .nav-indicator {
+      transition-property: translate, width, scale;
+      transition-duration: 300ms;
+      transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+    }
+  }
+
   /* Without JS or with reduced motion, everything is shown as-is, and so is
      a printed page, where sections not yet scrolled to would print blank */
   @media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {

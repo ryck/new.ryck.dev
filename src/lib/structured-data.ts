@@ -91,8 +91,15 @@ export function blogJsonLd(posts: Array<PostMeta>, latest = 20) {
   })
 }
 
-/** A blog post, with the share image its page uses. */
-export function postJsonLd(post: PostMeta, image: string) {
+/**
+ * A blog post, with the share image its page uses, and the series it's part
+ * of with its place in it.
+ */
+export function postJsonLd(
+  post: PostMeta,
+  image: string,
+  series?: { name: string; index: number }
+) {
   const url = postUrl(post)
   return jsonLd({
     "@type": "BlogPosting",
@@ -107,7 +114,11 @@ export function postJsonLd(post: PostMeta, image: string) {
     image,
     author: { "@id": personId },
     publisher: { "@id": personId },
-    isPartOf: { "@id": blogId },
+    isPartOf: [
+      { "@id": blogId },
+      ...(series ? [{ "@type": "CreativeWorkSeries", name: series.name }] : []),
+    ],
+    ...(series && { position: series.index + 1 }),
   })
 }
 

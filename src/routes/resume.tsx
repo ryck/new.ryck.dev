@@ -9,6 +9,11 @@ import {
 import { cn } from "cn"
 import { CopyButton } from "@/components/copy-button"
 import { LocalTime } from "@/components/local-time"
+import {
+  PageContentsBar,
+  PageContentsBody,
+  usePageContents,
+} from "@/components/page-contents"
 import { TerminalSection, revealStyle, slug } from "@/components/terminal"
 import { WorkExperience } from "@/components/work-experience"
 import { Badge } from "@/components/ui/badge"
@@ -16,11 +21,29 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { experience, resume, skills } from "@/content/resume"
 import { site } from "@/content/site"
+import { groupByCompany } from "@/lib/experience"
+import type { PostHeading } from "@/lib/mdx/headings"
 import { shareMeta } from "@/lib/og"
 import { resumeJsonLd } from "@/lib/structured-data"
 
 // The most recent roles start expanded; older ones open on demand
 const OPEN_ROLES = 2
+
+// The page's sections and what's in them, linked by the ids they render with
+const sections: Array<PostHeading> = [
+  { id: "experience", title: "Experience", depth: 2 },
+  ...groupByCompany(experience).map(({ name }) => ({
+    id: slug(name),
+    title: name,
+    depth: 3,
+  })),
+  { id: "skills", title: "Skills", depth: 2 },
+  ...skills.map(({ name }) => ({
+    id: `skills-${slug(name)}`,
+    title: name,
+    depth: 3,
+  })),
+]
 
 export const Route = createFileRoute("/resume")({
   head: () => ({
@@ -43,10 +66,18 @@ export const Route = createFileRoute("/resume")({
 })
 
 function Resume() {
+  const contents = usePageContents(sections)
+
   return (
     // Microformats (h-resume, h-card, h-event) keep the resume machine-readable, as on ryck.dev
     <main className="h-resume mx-auto flex max-w-page flex-col px-6 pb-24">
-      <section className="flex flex-col gap-5 border-b pt-18 pb-10 print:pt-0">
+      <section
+        className={cn(
+          "flex flex-col gap-5 border-b pt-18 pb-10 print:pt-0",
+          // The contents bar, where it shows, is the divider instead
+          contents.toc.length > 0 && "max-2xl:border-b-0"
+        )}
+      >
         {/* The resume's contact; the summary below belongs to the resume, not the card */}
         <div className="p-contact h-card flex flex-col gap-5">
           <data className="u-url" value={site.url} hidden />
@@ -66,37 +97,43 @@ function Resume() {
         </div>
       </section>
 
-      <TerminalSection
-        label="Experience"
-        command="ls -lt ~/experience"
-        className="pt-10"
-      >
-        <WorkExperience roles={experience} openRoles={OPEN_ROLES} />
-      </TerminalSection>
+      <PageContentsBar {...contents} />
+      <PageContentsBody {...contents}>
+        <TerminalSection
+          label="Experience"
+          command="ls -lt ~/experience"
+          className="pt-10"
+        >
+          <WorkExperience roles={experience} openRoles={OPEN_ROLES} />
+        </TerminalSection>
 
-      <TerminalSection label="Skills" command="ls ~/skills" className="pt-14">
-        <div className="grid gap-6 sm:grid-cols-2">
-          {skills.map(({ name, items, wide }, index) => (
-            <div
-              key={name}
-              data-reveal
-              style={revealStyle(index)}
-              className={cn("flex flex-col gap-2", wide && "sm:col-span-2")}
-            >
-              <h3 id={`skills-${slug(name)}`} className="text-sm font-semibold">
-                {name}
-              </h3>
-              <div className="flex flex-wrap gap-1.5">
-                {items.map((item) => (
-                  <Badge key={item} variant="secondary" className="p-skill">
-                    {item}
-                  </Badge>
-                ))}
+        <TerminalSection label="Skills" command="ls ~/skills" className="pt-14">
+          <div className="grid gap-6 sm:grid-cols-2">
+            {skills.map(({ name, items, wide }, index) => (
+              <div
+                key={name}
+                data-reveal
+                style={revealStyle(index)}
+                className={cn("flex flex-col gap-2", wide && "sm:col-span-2")}
+              >
+                <h3
+                  id={`skills-${slug(name)}`}
+                  className="text-sm font-semibold"
+                >
+                  {name}
+                </h3>
+                <div className="flex flex-wrap gap-1.5">
+                  {items.map((item) => (
+                    <Badge key={item} variant="secondary" className="p-skill">
+                      {item}
+                    </Badge>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
-      </TerminalSection>
+            ))}
+          </div>
+        </TerminalSection>
+      </PageContentsBody>
     </main>
   )
 }

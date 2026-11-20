@@ -40,13 +40,13 @@ export function PageContentsBar({ toc, activeId }: PageContentsProps) {
     <TableOfContentsMobile
       items={toc}
       activeId={activeId}
-      className="-mx-6 2xl:hidden"
+      className="-mx-6 2xl:hidden print:hidden"
     />
   )
 }
 
 /**
- * The page's text, with its contents in the margin beside it on wide screens,
+ * The page's body, with its contents in the margin beside it on wide screens,
  * following it down the page.
  */
 export function PageContentsBody({
@@ -59,16 +59,15 @@ export function PageContentsBody({
     <div className="relative">
       <div
         className={cn(
-          "typeset typeset-post",
           // Jumps land below the phone bar too, while it's showing
-          toc.length > 0 && "max-2xl:[&_:is(h2,h3)]:scroll-mt-12",
+          toc.length > 0 && "max-2xl:[&_[id]]:scroll-mt-12",
           className
         )}
       >
         {children}
       </div>
       {toc.length > 0 && (
-        <aside className="absolute start-full top-0 ms-10 hidden h-full w-52 2xl:block">
+        <aside className="absolute start-full top-0 ms-10 hidden h-full w-52 2xl:block print:hidden">
           <TableOfContents
             items={toc}
             activeId={activeId}

@@ -268,7 +268,7 @@ function Post() {
 
           {series && <PostSeries {...series} />}
 
-          <PageContentsBody {...contents} className="pt-2">
+          <PageContentsBody {...contents} className="typeset typeset-post pt-2">
             <Suspense>
               <PostContent slug={post.slug} />
             </Suspense>

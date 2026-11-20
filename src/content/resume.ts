@@ -7,7 +7,7 @@ export const resume = {
   pdfUrl:
     "https://docs.google.com/document/d/1ssO3Fj086DYUb9aeWsSLcszMXl52eAW9SRL3lvBdk0c/export?format=pdf&tab=t.0",
   about: [
-    "I'm a Senior Software Engineer who has spent over 15 years building for the web, with a strong focus on the front end: React, TypeScript and CSS. I care about the quality of what I ship: interfaces that are fast, accessible and easy to use, and that still feel right in the small details, like a well-timed transition, a clear focus state or a helpful empty state.",
+    "I'm a Senior Software Engineer who has spent more than 20 years building for the web, with a strong focus on the front end: React, TypeScript and CSS. I care about the quality of what I ship: interfaces that are fast, accessible and easy to use, and that still feel right in the small details, like a well-timed transition, a clear focus state or a helpful empty state.",
     "I use AI tools every day to move faster, but carefully. I treat what they produce as a first draft: I read, test and check every change before it goes anywhere, because I'm the one responsible for the result.",
     "I've also led teams as a Lead Developer and Engineering Manager, taking a product at 10x Banking from greenfield to a core part of the platform. Most recently I led a page-by-page rewrite of a production app onto a modern React 19 stack with no regressions. I do my best work where design, engineering and users meet.",
   ],

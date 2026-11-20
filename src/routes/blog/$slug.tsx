@@ -57,6 +57,7 @@ import {
   getRelatedPosts,
   getSeries,
   loadPostContent,
+  postUpdatedAt,
 } from "@/lib/posts"
 import type { PostMeta } from "@/lib/posts"
 import { ogImageMeta } from "@/lib/og"
@@ -112,6 +113,7 @@ export const Route = createFileRoute("/blog/$slug")({
   head: ({ loaderData }) => {
     if (!loaderData) return {}
     const { post, series } = loaderData
+    const updatedAt = postUpdatedAt(post)
     const url = `${site.url}/blog/${post.slug}`
     const description = post.summary ?? `${post.title}, a post by ${site.name}.`
     const share = ogImageMeta({
@@ -129,6 +131,9 @@ export const Route = createFileRoute("/blog/$slug")({
         { property: "og:url", content: url },
         ...share,
         { property: "article:published_time", content: post.publishedAt },
+        ...(updatedAt
+          ? [{ property: "article:modified_time", content: updatedAt }]
+          : []),
         ...post.categories.map((category) => ({
           property: "article:tag",
           content: category,
@@ -147,6 +152,7 @@ export const Route = createFileRoute("/blog/$slug")({
 
 function Post() {
   const { post, age, newer, older, related, series } = Route.useLoaderData()
+  const updatedAt = postUpdatedAt(post)
   const navigate = useNavigate()
   const hotkeys = useAppHotkeys()
 
@@ -208,6 +214,15 @@ function Post() {
                   {formatDate(post.publishedAt, "full")}
                 </time>{" "}
                 · {post.readingTime} min read
+                {updatedAt && (
+                  <>
+                    {" "}
+                    · Updated{" "}
+                    <time dateTime={updatedAt}>
+                      {formatDate(updatedAt, "full")}
+                    </time>
+                  </>
+                )}
               </span>
               <PostTags key={post.slug} post={post} />
               {/* Stays level with the first line when the tags wrap */}
@@ -247,6 +262,16 @@ function Post() {
               <PostContent slug={post.slug} />
             </Suspense>
           </PageContentsBody>
+
+          {series?.parts[series.index + 1] && (
+            // Easy to forget the box at the top by the time you get here
+            <nav aria-label="Next in the series" lang="en" className="mt-10">
+              <AdjacentPost
+                post={series.parts[series.index + 1]}
+                label={`Next in ${series.name}, part ${series.index + 2} of ${series.parts.length} →`}
+              />
+            </nav>
+          )}
         </article>
 
         {post.bluesky && <BlueskyComments key={post.slug} url={post.bluesky} />}

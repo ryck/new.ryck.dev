@@ -61,9 +61,17 @@ describe("postJsonLd", () => {
       "@type": "BlogPosting",
       url: "https://ryck.dev/blog/hello-again",
       datePublished: "2021-07-01T00:00:00+01:00",
+      dateModified: "2021-07-01T00:00:00+01:00",
       author: { "@id": "https://ryck.dev/#person" },
       isPartOf: [{ "@id": "https://ryck.dev/blog#blog" }],
     })
+  })
+
+  it("says when an updated post last changed", () => {
+    const updated = { ...post, updatedAt: "2026-01-15" }
+    expect(data(postJsonLd(updated, "")).dateModified).toBe(
+      "2026-01-15T00:00:00+00:00"
+    )
   })
 
   it("names the series and the post's place in it", () => {

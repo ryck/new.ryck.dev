@@ -17,6 +17,7 @@ export function readPublishedPosts() {
       return {
         slug: file.slice(0, -".mdx".length),
         publishedAt: frontmatter.match(/^publishedAt:\s*['"]?([\d-]+)/m)?.[1],
+        updatedAt: frontmatter.match(/^updatedAt:\s*['"]?([\d-]+)/m)?.[1],
         published: !/^published:\s*false\b/m.test(frontmatter),
       }
     })

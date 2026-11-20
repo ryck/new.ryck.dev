@@ -1,6 +1,7 @@
 ---
 title: What a blog post needs in 2026
-publishedAt: '2026-11-20'
+publishedAt: '2026-11-19'
+updatedAt: '2026-11-20'
 published: true
 summary: A date and some words used to be enough. Here's everything else I think a blog post should have now, with this blog as the example.
 categories:
@@ -24,7 +25,7 @@ Every item below is something this blog does, with a link so you can see it work
 
 The first thing a reader needs is context: what is this, when was it written, and how long will it take.
 
-- **A real date.** Not "3 days ago", which is wrong the moment the page is cached, but the actual date, in a [`<time>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/time) element so machines can read it too. Look at the top of this post.
+- **A real date.** Not "3 days ago", which is wrong the moment the page is cached, but the actual date, in a [`<time>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/time) element so machines can read it too. Look at the top of this post. When a post changes later, it says when it was updated, too.
 - **Reading time**, next to the date. It's a small thing, but it tells you whether to read now or later.
 - **A warning on old posts.** This blog goes back to 2004, and a lot of what I wrote then is wrong now. Posts five or more years old get a note saying so, like [this one from 2005](/blog/a-pedales). The links, the prices and the advice may have aged badly, and the reader deserves to know before they follow any of it.
 - **Breadcrumbs, categories and tags.** Above the title you can go back to the blog or to the post's category, and the tags below it [filter the blog](/blog?category=Internet) to everything else on that subject.
@@ -38,7 +39,7 @@ Long posts need a map, and every post needs a way out that isn't the back button
 - **Links to every heading.** Every heading has an `id`, and a `#` link appears when you hover over it, so you can share a link to one section instead of the whole post.
 - **A reading progress bar** at the top of the window, done with a [scroll-driven animation](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations) in CSS alone. It's hidden for anyone who prefers reduced motion.
 - **Older, newer and random.** At the end of every post: the one before, the one after, and a [random one](/blog/random). The random link is the one I use most; after more than twenty years, I don't remember half of what's in here.
-- **Series.** Posts that belong together say so. This is the second part of one: the box at the top gives your place in it, part 2 of 3, and links to the other parts, in order. A post joins a series with one line in its frontmatter.
+- **Series.** Posts that belong together say so. This is the second part of one: the box at the top gives your place in it, part 2 of 3, and links to the other parts, in order. At the end, a link takes you on to the next part, and the blog's lists show each part's place, like 2/3. A post joins a series with one line in its frontmatter.
 - **Related posts**, scored by shared tags and categories, in the post's own language first. Someone reading an English post wants English posts, even if a Spanish one is a slightly closer match.
 - **Keyboard shortcuts.** <kbd>J</kbd> and <kbd>K</kbd> go to the older and newer post, and <kbd>R</kbd> then <kbd>P</kbd> picks a random one. Press <kbd>?</kbd> to see them all.
 - **On this day.** The [blog's front page](/blog) shows what I wrote on this date in earlier years, or that week if there's nothing for the day itself.
@@ -48,9 +49,9 @@ Long posts need a map, and every post needs a way out that isn't the back button
 A post is read by search engines, social networks, feed readers and AI tools long before most people see it.
 
 - **Structured data.** Each post has a [schema.org](https://schema.org/) `BlogPosting` in [JSON-LD](https://json-ld.org/): its title, dates, author, language, keywords and image. A `BreadcrumbList` gives search results the same path the breadcrumbs show, and the blog's front page describes the whole [`Blog`](https://schema.org/Blog). Posts in a series are also part of a [`CreativeWorkSeries`](https://schema.org/CreativeWorkSeries), with their place in it. Google's [Rich Results Test](https://search.google.com/test/rich-results?url=https%3A%2F%2Fryck.dev%2Fblog%2Fwhat-a-website-needs-in-2026) will show you what it finds.
-- **A share image for every post**, generated from its title, summary, date and reading time. Here's [the one for this post](/og?title=What%20a%20blog%20post%20needs%20in%202026&description=A%20date%20and%20some%20words%20used%20to%20be%20enough.&meta=20%20Nov%202026%20%C2%B7%207%20min%20read). Nobody has to design an image for each post, and every link still looks right wherever it's pasted.
+- **A share image for every post**, generated from its title, summary, date and reading time. Here's [the one for this post](/og?title=What%20a%20blog%20post%20needs%20in%202026&description=A%20date%20and%20some%20words%20used%20to%20be%20enough.&meta=19%20Nov%202026%20%C2%B7%207%20min%20read). Nobody has to design an image for each post, and every link still looks right wherever it's pasted.
 - **The usual tags**: a canonical URL, a description, Open Graph's `article:published_time` and `article:tag`.
-- **An [RSS feed](/rss)**, with each post's title, date and summary. Feed readers are still the best way to follow a blog, and the people who use them are the readers you most want to keep.
+- **An [RSS feed](/rss)**, with the full text of the newest 20 posts, and the title, date and summary of every one, so it's quick to load the first time. Feed readers are still the best way to follow a blog, and the people who use them are the readers you most want to keep.
 
 ## Sharing and talking about it
 

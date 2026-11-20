@@ -8,6 +8,8 @@ import { seriesOf } from "@/lib/series"
 type Frontmatter = {
   title: string
   publishedAt: string
+  /** When it last changed enough to say so, if ever */
+  updatedAt?: string
   lang: "en" | "es"
   categories?: Array<string>
   tags?: Array<string>
@@ -26,6 +28,7 @@ export type PostMeta = {
   slug: string
   title: string
   publishedAt: string
+  updatedAt?: string
   lang: "en" | "es"
   categories: Array<string>
   tags: Array<string>
@@ -62,6 +65,7 @@ const allPosts = Object.entries(frontmatters)
     slug: slugFromPath(path),
     title: frontmatter.title,
     publishedAt: frontmatter.publishedAt,
+    updatedAt: frontmatter.updatedAt,
     lang: frontmatter.lang,
     categories: frontmatter.categories ?? [],
     tags: (frontmatter.tags ?? []).map(String),
@@ -145,6 +149,36 @@ export function getRelatedPosts(slug: string, exclude: Array<string> = []) {
 export function getSeries(post: PostMeta) {
   return seriesOf(post, posts)
 }
+
+// Each published part's place in its series, worked out once for the lists
+const seriesPlaces = new Map(
+  posts.flatMap((post) => {
+    const series = seriesOf(post, posts)
+    return series
+      ? [
+          [
+            post.slug,
+            {
+              name: series.name,
+              part: series.index + 1,
+              parts: series.parts.length,
+            },
+          ] as const,
+        ]
+      : []
+  })
+)
+
+/** Where a published post falls in its series, if it's in one. */
+export function getSeriesPlace(slug: string) {
+  return seriesPlaces.get(slug)
+}
+
+/** When the post was updated, if that was after the day it came out. */
+export const postUpdatedAt = (post: PostMeta) =>
+  post.updatedAt && post.updatedAt > post.publishedAt
+    ? post.updatedAt
+    : undefined
 
 export const postYear = (post: PostMeta) => post.publishedAt.slice(0, 4)
 

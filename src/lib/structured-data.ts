@@ -109,6 +109,7 @@ export function postJsonLd(
     headline: post.title,
     description: post.summary,
     datePublished: toLondonDateTime(post.publishedAt),
+    dateModified: toLondonDateTime(post.updatedAt ?? post.publishedAt),
     inLanguage: post.lang,
     keywords: [...new Set([...post.categories, ...post.tags])],
     image,

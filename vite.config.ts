@@ -29,7 +29,7 @@ function sitePages() {
     })),
     ...posts.map((post) => ({
       path: `/blog/${post.slug}`,
-      sitemap: { lastmod: post.publishedAt },
+      sitemap: { lastmod: post.updatedAt ?? post.publishedAt },
     })),
     // Prerendered, but not linked from the nav, so left out of the sitemap
     { path: "/snowfall", sitemap: { exclude: true } },

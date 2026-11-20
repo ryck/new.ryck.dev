@@ -17,6 +17,7 @@ import { KeyboardShortcutsProvider } from "@/components/keyboard-shortcuts"
 import { NavigationProgress } from "@/components/navigation-progress"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
+import { Button } from "@/components/ui/button"
 import { Toaster } from "@/components/ui/toast"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { profileUrls, site } from "@/content/site"
@@ -120,8 +121,20 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             <Toaster>
               <NavigationProgress />
               <div className="flex min-h-svh flex-col text-sm">
+                {/* First stop for the keyboard, shown only once focused */}
+                <Button
+                  nativeButton={false}
+                  render={<a href="#content" />}
+                  // Above the window until focused; not sr-only, which strips its padding
+                  className="fixed start-4 top-3 z-50 -translate-y-16 focus:translate-y-0"
+                >
+                  Skip to content
+                </Button>
                 <SiteHeader />
-                <div className="flex-1">{children}</div>
+                {/* Focusable, so the skip link moves focus here, not just the view */}
+                <div id="content" tabIndex={-1} className="flex-1 outline-none">
+                  {children}
+                </div>
                 <SiteFooter />
               </div>
             </Toaster>

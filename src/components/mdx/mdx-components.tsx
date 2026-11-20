@@ -79,7 +79,7 @@ function Anchor({ href = "", children, ...props }: ComponentProps<"a">) {
 }
 
 /** Plain text of a rendered tree, for the copy button. */
-function textOf(node: ReactNode): string {
+export function textOf(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") return String(node)
   if (Array.isArray(node)) return node.map(textOf).join("")
   if (isValidElement<{ children?: ReactNode }>(node)) {

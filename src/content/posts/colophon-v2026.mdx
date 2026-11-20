@@ -1,0 +1,76 @@
+---
+title: Colophon v2026
+publishedAt: '2026-11-20'
+published: true
+summary: How this site is made, and why, from the framework to the tests.
+categories:
+  - Internet
+  - Personal
+tags:
+  - web
+  - colophon
+lang: en
+series: Building a website in 2026
+---
+
+How this site is made, and why, from the framework to the tests.
+
+## The framework
+
+The site is built with [TanStack Start](https://tanstack.com/start) and [TanStack Router](https://tanstack.com/router), on [React](https://react.dev/) 19 and [Vite](https://vite.dev/). Most pages are prerendered to plain HTML when the site is built, so they load fast and work without JavaScript. The few that can't be, like [Stats](/stats) with its live numbers and the [blog](/blog) with its filters, are rendered on request and cached.
+
+What I like about TanStack is that everything is typed end to end: routes, links, search parameters and the data each page loads. A typo in a link is a type error before it's ever a 404.
+
+It's hosted on [Vercel](https://vercel.com/), which also runs the server functions and stores a little data in [Vercel Blob](https://vercel.com/docs/vercel-blob).
+
+## The design
+
+The components come from [shadcn/ui](https://ui.shadcn.com/), built on [Base UI](https://base-ui.com/), and styled with [Tailwind CSS](https://tailwindcss.com/) v4. shadcn copies each component's code into the project instead of installing a library, so everything can be changed, and nothing changes behind my back. A few pieces come from community registries: the table of contents from [toc-cn](https://tocn.vercel.app/) and the audio player from [audiocn](https://www.audiocn.dev/).
+
+Text is set in [Inter](https://rsms.me/inter/), with [JetBrains Mono](https://www.jetbrains.com/lp/mono/) for code and the terminal-style headings, both self-hosted through [Fontsource](https://fontsource.org/). Icons are [Lucide](https://lucide.dev/), and I've [drawn a few more](/icons) in the same style.
+
+There's a light and a dark theme, following your system unless you pick one, and everything that moves has a still version for people who turn animation off.
+
+## The writing
+
+Posts are [MDX](https://mdxjs.com/): Markdown, with [GitHub's extras](https://github.github.com/gfm/) like tables and footnotes, plus a few components of my own for videos, audio, files and star ratings. Code is highlighted by [Shiki](https://shiki.style/) when the site is built, so no highlighter is sent to your browser.
+
+Most of the 400-odd posts are an archive going back to 2004, first on WordPress, now moved over as MDX files in the same repository as the code. Posts over five years old say so at the top, and a mistyped or long-gone URL gets suggestions for the posts it might have meant.
+
+What a post gets on top of its words, from tables of contents to structured data, is in [What a blog post needs in 2026](/blog/what-a-blog-post-needs-in-2026).
+
+## Generated, not made by hand
+
+- **Share images** for every page, drawn from its title with [Satori](https://github.com/vercel/satori) and turned into PNGs with [resvg](https://github.com/thx/resvg-js).
+- **An [RSS feed](/rss)**, made with [feed](https://github.com/jpmonette/feed), with the full text of recent posts.
+- **A [sitemap](/sitemap.xml)** and **an [`llms.txt`](/llms.txt)**, from the same list of pages and posts the site itself uses.
+
+## Live data
+
+- **[Stats](/stats)** pulls public numbers from the [GitHub](https://docs.github.com/en/rest) and [npm](https://github.com/npm/registry/blob/main/docs/download-counts.md) APIs.
+- **Now playing** comes from [Spotify's API](https://developer.spotify.com/documentation/web-api).
+- **Health numbers** come from my phone: the [Health Data Export](https://apps.apple.com/app/health-data-export/id6758620223) app posts them to the site, which keeps the latest day in Blob storage.
+- **Comments** are replies to a post's thread on [Bluesky](https://bsky.app/profile/ryck.dev), read from its public API.
+
+## The small things
+
+- A command menu, built on [cmdk](https://cmdk.paco.me/): press <kbd>⌘</kbd> + <kbd>K</kbd>, or <kbd>Ctrl</kbd> + <kbd>K</kbd>.
+- Keyboard shortcuts with [TanStack Hotkeys](https://tanstack.com/hotkeys): press <kbd>?</kbd> to see them all.
+- Numbers that count up with [Number Flow](https://number-flow.barvian.me/), and a little [confetti](https://github.com/catdad/canvas-confetti) if you find the right key sequence.
+
+## Making sure it works
+
+- [TypeScript](https://www.typescriptlang.org/) everywhere, linted with [oxlint](https://oxc.rs/docs/guide/usage/linter) and formatted with [oxfmt](https://oxc.rs/docs/guide/usage/formatter).
+- Unit tests with [Vitest](https://vitest.dev/), and browser tests against the real build with [Playwright](https://playwright.dev/) and [axe](https://github.com/dequelabs/axe-core) for accessibility.
+- Every component and page state in [Storybook](https://storybook.js.org/), with network requests mocked by [MSW](https://mswjs.io/), and every story tested in a real browser.
+- Dependencies kept up to date, but nothing installed until it's been out for a day, in case a release turns out to be hijacked.
+
+How all that fits together, and why, is in [What a website needs in 2026](/blog/what-a-website-needs-in-2026).
+
+## How it was built
+
+I wrote this version of the site in November 2026 with [Claude Code](https://claude.com/claude-code), an AI coding agent. It did most of the typing; I decided what to build, read every change, and tested it before it went anywhere. The other posts in this series are about what that was like.
+
+## Privacy
+
+There are no cookies and no trackers. [Vercel Web Analytics](https://vercel.com/docs/analytics) counts page views without cookies or identifying anyone, and that's all.

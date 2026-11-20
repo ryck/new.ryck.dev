@@ -25,6 +25,17 @@ describe("seriesOf", () => {
     expect(series?.index).toBe(1)
   })
 
+  it("keeps same-day parts in the blog's order", () => {
+    const sameDay = [
+      post("later", "2026-11-20", "Web"),
+      post("earlier", "2026-11-20", "Web"),
+    ]
+    expect(slugs(seriesOf(sameDay[0], sameDay)?.parts ?? [])).toEqual([
+      "earlier",
+      "later",
+    ])
+  })
+
   it("is undefined for a post outside any series", () => {
     expect(seriesOf(posts[1], posts)).toBeUndefined()
   })

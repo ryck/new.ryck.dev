@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react"
+import { Suspense, lazy, useEffect, useRef, useState } from "react"
 import {
   Link,
   createFileRoute,
@@ -14,12 +14,10 @@ import { mdxComponents } from "@/components/mdx/mdx-components"
 import { PostList } from "@/components/post-list"
 import { ShareMenu } from "@/components/share-menu"
 import {
-  TableOfContents,
-  TableOfContentsHeader,
-  TableOfContentsList,
-  TableOfContentsMobile,
-  useScrollSpy,
-} from "@/components/table-of-contents"
+  PageContentsBar,
+  PageContentsBody,
+  usePageContents,
+} from "@/components/page-contents"
 import { TerminalSection } from "@/components/terminal"
 import {
   Alert,
@@ -66,9 +64,6 @@ import { postBreadcrumbJsonLd, postJsonLd } from "@/lib/structured-data"
 
 // Posts at least this many years old get a note that they may be out of date
 const OLD_AFTER_YEARS = 5
-
-// Posts with at least this many h2s and h3s get a table of contents
-const TOC_MIN_HEADINGS = 5
 
 // One component per post, kept for the session so its identity never changes.
 // The loader stores the loaded module, so client navigation renders it at once.
@@ -168,15 +163,7 @@ function Post() {
     navigate({ to: "/blog/random", search: { from: post.slug } })
   )
   const [category] = post.categories
-  const toc = useMemo(
-    () => (post.headings.length >= TOC_MIN_HEADINGS ? post.headings : []),
-    [post.headings]
-  )
-  const activeHeading = useScrollSpy(
-    useMemo(() => toc.map((heading) => heading.id), [toc]),
-    // Headings count as reached once under the site header and the phone bar
-    { rootMargin: "-140px 0px 0px 0px" }
-  )
+  const contents = usePageContents(post.headings)
 
   return (
     <>
@@ -233,16 +220,11 @@ function Post() {
             </div>
           </header>
           {/* The contents bar, where it shows, is the divider instead */}
-          <Separator className={cn(toc.length > 0 && "max-2xl:hidden")} />
+          <Separator
+            className={cn(contents.toc.length > 0 && "max-2xl:hidden")}
+          />
 
-          {toc.length > 0 && (
-            // Wide screens have room for it beside the post instead
-            <TableOfContentsMobile
-              items={toc}
-              activeId={activeHeading}
-              className="-mx-6 2xl:hidden"
-            />
-          )}
+          <PageContentsBar {...contents} />
 
           {age >= OLD_AFTER_YEARS && (
             // A note, not an alert: nothing to announce the moment it loads
@@ -260,32 +242,11 @@ function Post() {
 
           {series && <PostSeries {...series} />}
 
-          <div className="relative">
-            <div
-              className={cn(
-                "typeset typeset-post pt-2",
-                // Jumps land below the phone bar too, while it's showing
-                toc.length > 0 && "max-2xl:[&_:is(h2,h3)]:scroll-mt-12"
-              )}
-            >
-              <Suspense>
-                <PostContent slug={post.slug} />
-              </Suspense>
-            </div>
-            {toc.length > 0 && (
-              // In the margin beside the post, following it down the page
-              <aside className="absolute start-full top-0 ms-10 hidden h-full w-52 2xl:block">
-                <TableOfContents
-                  items={toc}
-                  activeId={activeHeading}
-                  className="sticky top-[calc(var(--header-height)+2rem)]"
-                >
-                  <TableOfContentsHeader lang="en" className="mt-2" />
-                  <TableOfContentsList />
-                </TableOfContents>
-              </aside>
-            )}
-          </div>
+          <PageContentsBody {...contents} className="pt-2">
+            <Suspense>
+              <PostContent slug={post.slug} />
+            </Suspense>
+          </PageContentsBody>
         </article>
 
         {post.bluesky && <BlueskyComments key={post.slug} url={post.bluesky} />}

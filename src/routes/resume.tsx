@@ -188,7 +188,7 @@ function ContactCard() {
             </span>
           </li>
         </ul>
-        {/* Paper can't follow links; the details above stay */}
+        {/* Paper can't follow links; the details above and the QR code stay */}
         <div className="col-start-1 row-start-2 flex flex-wrap gap-2 max-sm:col-end-3 sm:self-start print:hidden">
           <Button
             nativeButton={false}
@@ -220,13 +220,13 @@ function ContactCard() {
             <span className="max-sm:hidden">Download</span> vCard
           </Button>
         </div>
-        {/* Dark on white so cameras read it. Not on paper, to save room */}
+        {/* Dark on white so cameras read it; small on paper, to save room */}
         <img
           src="/QR-vCard.svg"
           alt="QR code with my contact card"
           width={400}
           height={400}
-          className="col-start-2 row-start-1 size-20 self-start rounded-lg bg-white p-1.5 sm:row-end-3 sm:size-32 sm:self-center sm:p-2 print:hidden"
+          className="col-start-2 row-start-1 size-20 self-start rounded-lg bg-white p-1.5 sm:row-end-3 sm:size-32 sm:self-center sm:p-2 print:size-20 print:p-1.5"
         />
       </CardContent>
     </Card>

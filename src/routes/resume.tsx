@@ -14,6 +14,7 @@ import {
   PageContentsBody,
   usePageContents,
 } from "@/components/page-contents"
+import { Signature } from "@/components/signature"
 import { TerminalSection, revealStyle, slug } from "@/components/terminal"
 import { WorkExperience } from "@/components/work-experience"
 import { Badge } from "@/components/ui/badge"
@@ -71,10 +72,10 @@ function Resume() {
 
   return (
     // Microformats (h-resume, h-card, h-event) keep the resume machine-readable, as on ryck.dev
-    <main className="h-resume mx-auto flex max-w-page flex-col px-6 pb-24">
+    <main className="h-resume mx-auto flex max-w-page flex-col px-6 pb-24 print:px-0 print:pb-0">
       <section
         className={cn(
-          "flex flex-col gap-5 border-b pt-18 pb-10 print:pt-0",
+          "flex flex-col gap-5 border-b pt-18 pb-10 print:pt-0 print:pb-6",
           // The contents bar, where it shows, is the divider instead
           contents.toc.length > 0 && "max-2xl:border-b-0"
         )}
@@ -103,19 +104,26 @@ function Resume() {
         <TerminalSection
           label="Experience"
           command="ls -lt ~/experience"
-          className="pt-10"
+          className="pt-10 print:pt-6"
         >
           <WorkExperience roles={experience} openRoles={OPEN_ROLES} />
         </TerminalSection>
 
-        <TerminalSection label="Skills" command="ls ~/skills" className="pt-14">
+        <TerminalSection
+          label="Skills"
+          command="ls ~/skills"
+          className="pt-14 print:pt-8"
+        >
           <div className="grid gap-6 sm:grid-cols-2">
             {skills.map(({ name, items, wide }, index) => (
               <div
                 key={name}
                 data-reveal
                 style={revealStyle(index)}
-                className={cn("flex flex-col gap-2", wide && "sm:col-span-2")}
+                className={cn(
+                  "flex flex-col gap-2 print:break-inside-avoid",
+                  wide && "sm:col-span-2"
+                )}
               >
                 <h3
                   id={`skills-${slug(name)}`}
@@ -134,6 +142,12 @@ function Resume() {
             ))}
           </div>
         </TerminalSection>
+
+        <footer className="flex flex-col items-end gap-2 pt-14 print:break-inside-avoid print:pt-6">
+          {/* Paper never scrolls it into view, so print shows it whole */}
+          <Signature className="w-28 print:[&_path]:opacity-100! print:[&_path]:[stroke-dasharray:none]!" />
+          <p className="border-t pt-2 text-sm font-medium">{site.name}</p>
+        </footer>
       </PageContentsBody>
     </main>
   )
@@ -174,7 +188,7 @@ function ContactCard() {
             </span>
           </li>
         </ul>
-        {/* Paper can't follow links; the details above and the QR code stay */}
+        {/* Paper can't follow links; the details above stay */}
         <div className="col-start-1 row-start-2 flex flex-wrap gap-2 max-sm:col-end-3 sm:self-start print:hidden">
           <Button
             nativeButton={false}
@@ -206,13 +220,13 @@ function ContactCard() {
             <span className="max-sm:hidden">Download</span> vCard
           </Button>
         </div>
-        {/* Dark on white so cameras read it */}
+        {/* Dark on white so cameras read it. Not on paper, to save room */}
         <img
           src="/QR-vCard.svg"
           alt="QR code with my contact card"
           width={400}
           height={400}
-          className="col-start-2 row-start-1 size-20 self-start rounded-lg bg-white p-1.5 sm:row-end-3 sm:size-32 sm:self-center sm:p-2"
+          className="col-start-2 row-start-1 size-20 self-start rounded-lg bg-white p-1.5 sm:row-end-3 sm:size-32 sm:self-center sm:p-2 print:hidden"
         />
       </CardContent>
     </Card>

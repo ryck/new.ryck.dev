@@ -126,7 +126,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
                   nativeButton={false}
                   render={<a href="#content" />}
                   // Above the window until focused; not sr-only, which strips its padding
-                  className="fixed start-4 top-3 z-50 -translate-y-16 focus:translate-y-0"
+                  className="fixed start-4 top-3 z-50 -translate-y-16 focus:translate-y-0 print:hidden"
                 >
                   Skip to content
                 </Button>

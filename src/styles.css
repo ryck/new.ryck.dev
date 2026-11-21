@@ -349,6 +349,10 @@
 
   /* On paper, terminal headings print as their plain label, such as "Experience" */
   @media print {
+    .terminal h2 {
+      break-after: avoid;
+    }
+
     .terminal h2 > * {
       display: none;
     }
@@ -524,6 +528,11 @@
   @media print {
     html {
       font-size: 87.5%;
+    }
+
+    /* The dev-only devtools button, which would print on every page */
+    [data-testid="tanstack_devtools"] {
+      display: none;
     }
   }
 }

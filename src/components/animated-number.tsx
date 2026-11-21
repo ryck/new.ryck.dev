@@ -23,16 +23,28 @@ function subscribeToMotion(onChange: () => void) {
 const roll = { duration: 500, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
 const fade = { duration: 200, easing: "ease-out" }
 
-type Props = { value: number; format?: Format; prefix?: string }
+type Props = {
+  value: number
+  format?: Format
+  prefix?: string
+  /** Count up from zero on first view; off, it only rolls when it changes */
+  countUp?: boolean
+}
 
 /**
- * A number that counts up from zero the first time it scrolls into view. Until
- * then it's plain text, as NumberFlow builds a column of digits for every
- * place, and doing that for a page of numbers at once blocks the browser.
+ * A number that counts up from zero the first time it scrolls into view
+ * (unless `countUp` is off), then rolls to any new value. Until then it's
+ * plain text, as NumberFlow builds a column of digits for every place, and
+ * doing that for a page of numbers at once blocks the browser.
  * The server renders the real value, so it reads right without JavaScript;
  * with reduced motion it stays plain text.
  */
-export function AnimatedNumber({ value, format, prefix }: Props) {
+export function AnimatedNumber({
+  value,
+  format,
+  prefix,
+  countUp = true,
+}: Props) {
   const [ref, inView] = useInView<HTMLSpanElement>()
   const still = useSyncExternalStore(
     subscribeToMotion,
@@ -48,16 +60,21 @@ export function AnimatedNumber({ value, format, prefix }: Props) {
         text
       ) : (
         <Suspense fallback={text}>
-          <CountUp value={value} format={format} prefix={prefix} />
+          <CountUp
+            value={value}
+            format={format}
+            prefix={prefix}
+            countUp={countUp}
+          />
         </Suspense>
       )}
     </span>
   )
 }
 
-/** Mounts at zero, then rolls to the value and to any later ones. */
-function CountUp({ value, format, prefix }: Props) {
-  const [shown, setShown] = useState(0)
+/** Mounts at zero (or at the value), then rolls to it and to later ones. */
+function CountUp({ value, format, prefix, countUp }: Props) {
+  const [shown, setShown] = useState(countUp ? 0 : value)
   useEffect(() => {
     // A frame later, so NumberFlow animates from zero instead of starting there
     const frame = requestAnimationFrame(() => setShown(value))

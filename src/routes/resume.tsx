@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import {
+  ClockIcon,
   ContactRoundIcon,
   FileTextIcon,
   MailIcon,
@@ -182,10 +183,15 @@ function ContactCard() {
               aria-hidden="true"
               className="size-4 shrink-0 text-muted-foreground"
             />
-            <span>
-              <span className="p-locality">{resume.location}</span>
-              <LocalTime className="text-muted-foreground before:mx-1.5 before:content-['·'] print:hidden" />
-            </span>
+            <span className="p-locality">{resume.location}</span>
+          </li>
+          {/* A clock on paper would be stale; the row stays put before hydration */}
+          <li className="flex min-h-5 items-center gap-2.5 print:hidden">
+            <ClockIcon
+              aria-hidden="true"
+              className="size-4 shrink-0 text-muted-foreground"
+            />
+            <LocalTime />
           </li>
         </ul>
         {/* Paper can't follow links; the details above and the QR code stay */}

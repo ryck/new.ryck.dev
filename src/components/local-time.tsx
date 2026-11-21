@@ -22,7 +22,8 @@ function timeParts(date: Date) {
   }
 }
 
-const twoDigits = { minimumIntegerDigits: 2 }
+// Two digits that roll as they change, without counting up from zero first
+const digit = { format: { minimumIntegerDigits: 2 }, countUp: false }
 
 const MINUTE = 60_000
 
@@ -61,31 +62,69 @@ function subscribe(callback: () => void) {
 // The current minute, so the snapshot only changes once a minute
 const getMinute = () => Math.floor(Date.now() / MINUTE)
 
+/** The time as text, such as "16:09 (GMT)". */
+function timeLabel(date: Date) {
+  const { hour, minute, zone } = timeParts(date)
+  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} (${zone})`
+}
+
 /**
- * Rick's local time, kept up to the minute. The digits count up when it first
- * scrolls into view and roll as the minutes change. Browser only: the server's
- * clock would be out of date by the time the page arrives, so it renders
- * nothing there and fills in after hydration.
+ * Writes the time into the element before it, as the HTML is read. The page is
+ * prerendered, so the server's time would be the build's; this shows the right
+ * time on first paint instead of waiting for React to load. Same format as
+ * `timeLabel`, which can't be passed in, as the script is a string.
+ */
+const fillInScript = `(function(){var e=document.currentScript.previousElementSibling,p=new Intl.DateTimeFormat("en-GB",${JSON.stringify(
+  {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: site.timeZone,
+    timeZoneName: "short",
+  }
+)}).formatToParts(new Date()),g=function(t){var f=p.find(function(x){return x.type===t});return f?f.value:""};e.textContent=g("hour")+":"+g("minute")+" ("+g("timeZoneName")+")"})()`
+
+/**
+ * Rick's local time, kept up to the minute. It shows the real time straight
+ * away, as counting up from 00:00 reads as a wrong time, and the digits roll
+ * as the minutes change.
+ *
+ * The page is prerendered, so until React loads, an inline script fills in the
+ * time; React keeps that text while hydrating (the mismatch is expected), then
+ * swaps in the live, rolling version showing the same text.
  */
 export function LocalTime({ className }: { className?: string }) {
   const minute = useSyncExternalStore(subscribe, getMinute, () => null)
-  if (minute === null) return null
+  const classes = cn("tabular-nums", className)
+
+  if (minute === null) {
+    return (
+      <>
+        <time
+          title="My local time"
+          className={classes}
+          suppressHydrationWarning
+        >
+          {""}
+        </time>
+        <script dangerouslySetInnerHTML={{ __html: fillInScript }} />
+      </>
+    )
+  }
 
   const now = new Date(minute * MINUTE)
   const { hour, minute: minutes, zone } = timeParts(now)
-  const label = `${String(hour).padStart(2, "0")}:${String(minutes).padStart(2, "0")} (${zone})`
 
   return (
     <time
       dateTime={now.toISOString()}
       title="My local time"
-      className={cn("tabular-nums", className)}
+      className={classes}
     >
       {/* Screen readers get the time once, not each rolling digit */}
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{timeLabel(now)}</span>
       <span aria-hidden="true">
-        <AnimatedNumber value={hour} format={twoDigits} />:
-        <AnimatedNumber value={minutes} format={twoDigits} /> ({zone})
+        <AnimatedNumber value={hour} {...digit} />:
+        <AnimatedNumber value={minutes} {...digit} /> ({zone})
       </span>
     </time>
   )

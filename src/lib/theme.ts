@@ -30,18 +30,34 @@ export function getThemeChoice(): ThemeChoice {
 
 export function setTheme(choice: ThemeChoice) {
   const root = document.documentElement
-  root.classList.toggle(
-    "dark",
-    choice === "system" ? systemIsDark() : choice === "dark"
-  )
-  root.dataset.themeChoice = choice
+  const dark = choice === "system" ? systemIsDark() : choice === "dark"
+  const animate =
+    dark !== root.classList.contains("dark") &&
+    "startViewTransition" in document &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches
+
+  const apply = () => {
+    root.classList.toggle("dark", dark)
+    root.dataset.themeChoice = choice
+    window.dispatchEvent(new Event("themechange"))
+  }
+
+  if (animate) {
+    // Marks this transition as a theme change, so page changes keep their
+    // own cross-fade
+    root.dataset.themeTransition = ""
+    document
+      .startViewTransition(apply)
+      .finished.finally(() => delete root.dataset.themeTransition)
+  } else {
+    apply()
+  }
   try {
     if (choice === "system") sessionStorage.removeItem(STORAGE_KEY)
     else sessionStorage.setItem(STORAGE_KEY, choice)
   } catch {
     // Storage is unavailable; the choice lasts until the page reloads
   }
-  window.dispatchEvent(new Event("themechange"))
 }
 
 /** Light, then dark, then back to following the OS. */

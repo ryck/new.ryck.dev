@@ -29,6 +29,14 @@ export function groupByCompany(roles: Array<Role>) {
   return companies
 }
 
+/** When the company's roles ran, like "Oct 2010 — Sept 2011" or "… — Present". */
+export function companyPeriod({ roles }: Company) {
+  // Roles are newest first
+  const { end } = roles[0]
+  const { start } = roles[roles.length - 1]
+  return `${formatDate(start, "month")} — ${end ? formatDate(end, "month") : "Present"}`
+}
+
 /**
  * Labels like "Dec 2025" and a length such as "6y 1m", counting both ends. A
  * current role runs to this month, or to `today` when given.

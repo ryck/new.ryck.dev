@@ -8,7 +8,7 @@ import {
   TableOfContentsMobile,
   useScrollSpy,
 } from "@/components/table-of-contents"
-import type { PostHeading } from "@/lib/mdx/headings"
+import type { TableOfContentsItem } from "@/hooks/use-table-of-contents"
 
 // Pages with at least this many h2s and h3s get a table of contents
 const TOC_MIN_HEADINGS = 5
@@ -17,7 +17,7 @@ const TOC_MIN_HEADINGS = 5
  * A long page's table of contents, empty for a short one, and the heading
  * scrolled to.
  */
-export function usePageContents(headings: Array<PostHeading>) {
+export function usePageContents(headings: Array<TableOfContentsItem>) {
   const toc = useMemo(
     () => (headings.length >= TOC_MIN_HEADINGS ? headings : []),
     [headings]

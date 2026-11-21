@@ -21,8 +21,8 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { experience, resume, skills } from "@/content/resume"
 import { site } from "@/content/site"
-import { groupByCompany } from "@/lib/experience"
-import type { PostHeading } from "@/lib/mdx/headings"
+import type { TableOfContentsItem } from "@/hooks/use-table-of-contents"
+import { companyPeriod, groupByCompany } from "@/lib/experience"
 import { shareMeta } from "@/lib/og"
 import { resumeJsonLd } from "@/lib/structured-data"
 
@@ -30,12 +30,13 @@ import { resumeJsonLd } from "@/lib/structured-data"
 const OPEN_ROLES = 2
 
 // The page's sections and what's in them, linked by the ids they render with
-const sections: Array<PostHeading> = [
+const sections: Array<TableOfContentsItem> = [
   { id: "experience", title: "Experience", depth: 2 },
-  ...groupByCompany(experience).map(({ name }) => ({
-    id: slug(name),
-    title: name,
+  ...groupByCompany(experience).map((company) => ({
+    id: slug(company.name),
+    title: company.name,
     depth: 3,
+    meta: companyPeriod(company),
   })),
   { id: "skills", title: "Skills", depth: 2 },
   ...skills.map(({ name }) => ({
@@ -142,78 +143,76 @@ function Resume() {
 function ContactCard() {
   return (
     <Card>
-      <CardContent className="flex items-center gap-6">
-        <div className="flex min-w-0 flex-1 flex-col gap-5">
-          <ul className="flex flex-col gap-2 text-sm">
-            <li className="flex items-center gap-2.5">
-              <MailIcon
-                aria-hidden="true"
-                className="size-4 shrink-0 text-muted-foreground"
-              />
+      {/* On phones the QR code sits beside the details, above the buttons */}
+      <CardContent className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-5 sm:gap-x-6">
+        <ul className="flex flex-col gap-2 self-start text-sm sm:self-end">
+          <li className="flex items-center gap-2.5">
+            <MailIcon
+              aria-hidden="true"
+              className="size-4 shrink-0 text-muted-foreground"
+            />
+            <a
+              href={`mailto:${resume.email}`}
+              className="u-email truncate font-medium hover:text-primary"
+            >
+              {resume.email}
+            </a>
+            <CopyButton
+              value={resume.email}
+              label="Copy email address"
+              className="print:hidden"
+            />
+          </li>
+          <li className="flex items-center gap-2.5">
+            <MapPinIcon
+              aria-hidden="true"
+              className="size-4 shrink-0 text-muted-foreground"
+            />
+            <span>
+              <span className="p-locality">{resume.location}</span>
+              <LocalTime className="text-muted-foreground before:mx-1.5 before:content-['·'] print:hidden" />
+            </span>
+          </li>
+        </ul>
+        {/* Paper can't follow links; the details above and the QR code stay */}
+        <div className="col-start-1 row-start-2 flex flex-wrap gap-2 max-sm:col-end-3 sm:self-start print:hidden">
+          <Button
+            nativeButton={false}
+            render={<a href={`mailto:${resume.email}`} />}
+          >
+            <SendIcon data-icon="inline-start" />
+            Email<span className="max-sm:hidden"> me</span>
+          </Button>
+          <Button
+            variant="outline"
+            nativeButton={false}
+            render={
               <a
-                href={`mailto:${resume.email}`}
-                className="u-email truncate font-medium hover:text-primary"
-              >
-                {resume.email}
-              </a>
-              <CopyButton
-                value={resume.email}
-                label="Copy email address"
-                className="print:hidden"
+                href={resume.pdfUrl}
+                target="_blank"
+                rel="noopener noreferrer"
               />
-            </li>
-            <li className="flex items-center gap-2.5">
-              <MapPinIcon
-                aria-hidden="true"
-                className="size-4 shrink-0 text-muted-foreground"
-              />
-              <span>
-                <span className="p-locality">{resume.location}</span>
-                <LocalTime className="text-muted-foreground before:mx-1.5 before:content-['·'] print:hidden" />
-              </span>
-            </li>
-          </ul>
-          {/* Paper can't follow links; the details above and the QR code stay */}
-          <div className="flex flex-wrap gap-2 print:hidden">
-            <Button
-              nativeButton={false}
-              render={<a href={`mailto:${resume.email}`} />}
-            >
-              <SendIcon data-icon="inline-start" />
-              Email me
-            </Button>
-            <Button
-              variant="outline"
-              nativeButton={false}
-              render={
-                <a
-                  href={resume.pdfUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                />
-              }
-            >
-              <FileTextIcon data-icon="inline-start" />
-              Download CV
-            </Button>
-            <Button
-              variant="outline"
-              nativeButton={false}
-              render={<a href="/ryck.vcf" download="Ricardo Gonzalez.vcf" />}
-            >
-              <ContactRoundIcon data-icon="inline-start" />
-              Download vCard
-            </Button>
-          </div>
+            }
+          >
+            <FileTextIcon data-icon="inline-start" />
+            <span className="max-sm:hidden">Download</span> CV
+          </Button>
+          <Button
+            variant="outline"
+            nativeButton={false}
+            render={<a href="/ryck.vcf" download="Ricardo Gonzalez.vcf" />}
+          >
+            <ContactRoundIcon data-icon="inline-start" />
+            <span className="max-sm:hidden">Download</span> vCard
+          </Button>
         </div>
-        {/* Scanning only helps from another device, so phones skip it and
-            use the vCard button instead. Dark on white so cameras read it */}
+        {/* Dark on white so cameras read it */}
         <img
           src="/QR-vCard.svg"
           alt="QR code with my contact card"
           width={400}
           height={400}
-          className="size-32 shrink-0 rounded-lg bg-white p-2 max-sm:hidden"
+          className="col-start-2 row-start-1 size-20 self-start rounded-lg bg-white p-1.5 sm:row-end-3 sm:size-32 sm:self-center sm:p-2"
         />
       </CardContent>
     </Card>

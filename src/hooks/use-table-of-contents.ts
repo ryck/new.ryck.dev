@@ -4,6 +4,8 @@ export type TableOfContentsItem = {
   id: string
   title: string
   depth?: number
+  /** A line under the title, like a company's dates */
+  meta?: string
 }
 
 export type UseScrollSpyOptions = {

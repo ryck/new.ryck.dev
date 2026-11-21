@@ -471,6 +471,11 @@ function TableOfContentsItem({
       )}
     >
       {item.title}
+      {item.meta && (
+        <span className="block text-[0.6875rem] leading-4 tabular-nums opacity-70">
+          {item.meta}
+        </span>
+      )}
     </a>
   )
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { Role } from "@/content/resume"
-import { groupByCompany, period } from "@/lib/experience"
+import { companyPeriod, groupByCompany, period } from "@/lib/experience"
 
 const role = (overrides: Partial<Role>): Role => ({
   title: "Engineer",
@@ -56,5 +56,20 @@ describe("period", () => {
       endLabel: undefined,
       length: "1y",
     })
+  })
+})
+
+describe("companyPeriod", () => {
+  it("runs from the first role's start to the latest role's end", () => {
+    const [company] = groupByCompany([
+      role({ start: "2011-05", end: "2011-09" }),
+      role({ start: "2010-10", end: "2011-04" }),
+    ])
+    expect(companyPeriod(company)).toBe("Oct 2010 — Sept 2011")
+  })
+
+  it("runs to the present while the latest role is current", () => {
+    const [company] = groupByCompany([role({ start: "2025-12" })])
+    expect(companyPeriod(company)).toBe("Dec 2025 — Present")
   })
 })

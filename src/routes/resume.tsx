@@ -185,8 +185,9 @@ function ContactCard() {
             />
             <span className="p-locality">{resume.location}</span>
           </li>
-          {/* A clock on paper would be stale; the row stays put before hydration */}
-          <li className="flex min-h-5 items-center gap-2.5 print:hidden">
+          {/* A clock on paper would be stale. Fixed at one line: the rolling
+              digits are 2px taller than text, which would nudge the card */}
+          <li className="flex h-5 items-center gap-2.5 print:hidden">
             <ClockIcon
               aria-hidden="true"
               className="size-4 shrink-0 text-muted-foreground"

@@ -50,6 +50,14 @@ export const featuredProjects: Array<Project> = [
     ],
     tags: ["shadcn/ui", "Registry", "TypeScript"],
   },
+  {
+    name: "dotfiles",
+    description:
+      "My macOS dotfiles: Zsh with Spaceship, mise for runtimes, and modern CLI tools like eza, bat, zoxide and Atuin. One script bootstraps a new Mac.",
+    url: "https://github.com/ryck/dotfiles",
+    links: [{ label: "GitHub", href: "https://github.com/ryck/dotfiles" }],
+    tags: ["Zsh", "macOS", "Shell"],
+  },
 ]
 
 export const magicMirrorModules: Array<{ name: string; description: string }> =

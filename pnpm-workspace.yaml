@@ -26,3 +26,5 @@ skills:
     - .cursor/skills
     - .gemini/skills
     - .github/skills
+
+engineStrict: true

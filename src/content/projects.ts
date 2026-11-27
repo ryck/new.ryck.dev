@@ -13,6 +13,8 @@ export type Project = {
   description: string
   /** Where the project's name links to: its site, or the repo when there's none */
   url: string
+  /** Square logo, hotlinked from the project's repo on GitHub */
+  logo: string
   links: Array<ProjectLink>
   tags: Array<string>
 }
@@ -23,6 +25,7 @@ export const featuredProjects: Array<Project> = [
     description:
       "A TanStack DevTools plugin for RTK Query: inspect cache entries, mutations, tags and requests in real time.",
     url: "https://rtk-query-devtools.ryck.dev/",
+    logo: "https://raw.githubusercontent.com/ryck/rtk-query-devtools/HEAD/apps/web/public/favicon.svg",
     links: [
       {
         label: "Playground",
@@ -40,6 +43,7 @@ export const featuredProjects: Array<Project> = [
     name: "shadcn-family-tree",
     description: "A generation-layered family tree built from shadcn cards.",
     url: "https://shadcn-family-tree.ryck.dev/",
+    logo: "https://raw.githubusercontent.com/ryck/shadcn-family-tree/HEAD/apps/web/public/favicon.svg",
     links: [
       {
         label: "Playground",
@@ -54,6 +58,7 @@ export const featuredProjects: Array<Project> = [
     description:
       "My macOS dotfiles: Zsh with Starship, mise for runtimes, and modern CLI tools like eza, bat, zoxide, atuin and much more...",
     url: "https://github.com/ryck/dotfiles",
+    logo: "https://raw.githubusercontent.com/ryck/dotfiles/HEAD/assets/logo.svg",
     links: [{ label: "GitHub", href: "https://github.com/ryck/dotfiles" }],
     tags: ["zsh", "Terminal", "Shell"],
   },

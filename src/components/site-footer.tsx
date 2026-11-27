@@ -17,7 +17,9 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-3 px-6 py-6 text-xs text-muted-foreground">
         <p>© {year} · Made with 💛 in London 🇬🇧</p>
         <div className="flex flex-wrap items-center gap-1 max-md:hidden">
-          {socialLinks.map(({ label, href }) => {
+          {socialLinks.map((link) => {
+            const { label } = link
+            const href = "short" in link ? link.short : link.href
             const Icon = socialIcons[label]
             return (
               <Tooltip key={href}>

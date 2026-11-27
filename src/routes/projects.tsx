@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/card"
 import {
   Item,
+  ItemActions,
   ItemContent,
   ItemDescription,
   ItemGroup,
@@ -77,7 +78,7 @@ function Projects() {
               style={revealStyle(index)}
               className="items-start gap-4 rounded-lg bg-card p-4"
             >
-              <ItemMedia className="size-24 rounded-xl border bg-muted/50">
+              <ItemMedia className="hidden md:flex">
                 <img
                   src={project.logo}
                   alt=""
@@ -100,13 +101,6 @@ function Projects() {
                 <ItemDescription className="line-clamp-none text-sm">
                   {project.description}
                 </ItemDescription>
-                <div className="flex flex-wrap gap-1.5">
-                  {project.tags.map((tag) => (
-                    <Badge key={tag} variant="secondary">
-                      {tag}
-                    </Badge>
-                  ))}
-                </div>
                 <div className="flex flex-wrap gap-2 pt-1">
                   {project.links.map((link) => (
                     <Button
@@ -121,6 +115,13 @@ function Projects() {
                   ))}
                 </div>
               </ItemContent>
+              <ItemActions className="basis-full flex-wrap gap-1.5 sm:max-w-72 sm:basis-auto sm:justify-end">
+                {project.tags.map((tag) => (
+                  <Badge key={tag} variant="secondary">
+                    {tag}
+                  </Badge>
+                ))}
+              </ItemActions>
             </Item>
           ))}
         </div>

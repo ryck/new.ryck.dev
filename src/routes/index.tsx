@@ -10,6 +10,7 @@ import { TypingHeadline } from "@/components/typing-headline"
 import { Badge } from "@/components/ui/badge"
 import {
   Item,
+  ItemActions,
   ItemContent,
   ItemDescription,
   ItemMedia,
@@ -110,7 +111,7 @@ function Home() {
               style={revealStyle(index)}
               className="items-start gap-4 rounded-lg bg-card p-4"
             >
-              <ItemMedia className="size-24 rounded-xl border bg-muted/50">
+              <ItemMedia className="hidden md:flex">
                 <img
                   src={project.logo}
                   alt=""
@@ -134,14 +135,14 @@ function Home() {
                 <ItemDescription className="line-clamp-none text-sm">
                   {project.description}
                 </ItemDescription>
-                <div className="flex flex-wrap gap-1.5">
-                  {project.tags.map((tag) => (
-                    <Badge key={tag} variant="secondary">
-                      {tag}
-                    </Badge>
-                  ))}
-                </div>
               </ItemContent>
+              <ItemActions className="basis-full flex-wrap gap-1.5 sm:max-w-72 sm:basis-auto sm:justify-end">
+                {project.tags.map((tag) => (
+                  <Badge key={tag} variant="secondary">
+                    {tag}
+                  </Badge>
+                ))}
+              </ItemActions>
             </Item>
           ))}
         </div>

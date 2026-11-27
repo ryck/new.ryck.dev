@@ -57,7 +57,7 @@ export const featuredProjects: Array<Project> = [
     name: "dotfiles",
     description:
       "My macOS dotfiles: Zsh with Starship, mise for runtimes, and modern CLI tools like eza, bat, zoxide, atuin and much more...",
-    url: "https://github.com/ryck/dotfiles",
+    url: "https://dotfiles.ryck.dev/",
     logo: "https://raw.githubusercontent.com/ryck/dotfiles/HEAD/assets/logo.svg",
     links: [{ label: "GitHub", href: "https://github.com/ryck/dotfiles" }],
     tags: ["zsh", "Terminal", "Shell"],

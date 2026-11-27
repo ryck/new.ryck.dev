@@ -53,10 +53,10 @@ export const featuredProjects: Array<Project> = [
   {
     name: "dotfiles",
     description:
-      "My macOS dotfiles: Zsh with Spaceship, mise for runtimes, and modern CLI tools like eza, bat, zoxide and Atuin. One script bootstraps a new Mac.",
+      "My macOS dotfiles: Zsh with Starship, mise for runtimes, and modern CLI tools like eza, bat, zoxide and Atuin. One script bootstraps a new Mac.",
     url: "https://github.com/ryck/dotfiles",
     links: [{ label: "GitHub", href: "https://github.com/ryck/dotfiles" }],
-    tags: ["Zsh", "macOS", "Shell"],
+    tags: ["zsh", "Terminal", "Shell"],
   },
 ]
 

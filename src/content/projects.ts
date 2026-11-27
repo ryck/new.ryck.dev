@@ -38,8 +38,7 @@ export const featuredProjects: Array<Project> = [
   },
   {
     name: "shadcn-family-tree",
-    description:
-      "A generation-layered family tree built from shadcn cards. Click anyone and the tree re-labels itself around them, from father to first cousin once removed.",
+    description: "A generation-layered family tree built from shadcn cards.",
     url: "https://shadcn-family-tree.ryck.dev/",
     links: [
       {
@@ -53,7 +52,7 @@ export const featuredProjects: Array<Project> = [
   {
     name: "dotfiles",
     description:
-      "My macOS dotfiles: Zsh with Starship, mise for runtimes, and modern CLI tools like eza, bat, zoxide and Atuin. One script bootstraps a new Mac.",
+      "My macOS dotfiles: Zsh with Starship, mise for runtimes, and modern CLI tools like eza, bat, zoxide, atuin and much more...",
     url: "https://github.com/ryck/dotfiles",
     links: [{ label: "GitHub", href: "https://github.com/ryck/dotfiles" }],
     tags: ["zsh", "Terminal", "Shell"],

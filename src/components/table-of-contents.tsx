@@ -41,7 +41,9 @@ const tableOfContentsStyles = {
   item: "relative z-[1] block w-fit scroll-m-4 rounded-sm py-1 pr-2 text-[0.8125rem] leading-5 transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
   itemActive: "text-foreground",
   itemTrail: "text-foreground",
-  itemIdle: "text-muted-foreground/60 hover:text-muted-foreground",
+  // Full muted, not /60: that failed WCAG AA contrast (axe). The trail is
+  // still told apart by turning foreground
+  itemIdle: "text-muted-foreground hover:text-foreground",
   // Positioned, so the open list can hang below it
   mobileHeader:
     "relative border-b bg-background/80 backdrop-blur-sm transition-colors",
@@ -472,7 +474,8 @@ function TableOfContentsItem({
     >
       {item.title}
       {item.meta && (
-        <span className="block text-[0.6875rem] leading-4 tabular-nums opacity-70">
+        // No dimming: at 11px under an idle title, opacity took it below AA
+        <span className="block text-[0.6875rem] leading-4 tabular-nums">
           {item.meta}
         </span>
       )}

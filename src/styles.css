@@ -82,6 +82,9 @@
 }
 
 :root {
+  /* Light unless .dark says otherwise, so SVG <img>s (project logos) follow
+     the site's theme toggle, not the OS */
+  color-scheme: light;
   /* The sticky site header: a 4rem row plus its bottom border */
   --header-height: calc(4rem + 1px);
   /* Bluesky's blue, a shade deeper than its #1185fe so white text reads at

@@ -28,21 +28,22 @@ import {
 import { site } from "@/content/site"
 import { shareMeta } from "@/lib/og"
 
+/** Built from featuredProjects so share text lists new projects on its own. */
+const projectNames = `${featuredProjects.map(({ name }) => name).join(", ")} and more...`
+
 export const Route = createFileRoute("/projects")({
   head: () => ({
     meta: [
       ...shareMeta({
         title: "Projects",
-        description:
-          "rtk-query-devtools, shadcn-family-tree, MagicMirror² modules and Lucide icons.",
+        description: projectNames,
         meta: "ryck.dev/projects",
         path: "/projects",
       }),
       { title: `Projects - ${site.brand}` },
       {
         name: "description",
-        content:
-          "Open-source projects by Ricardo Gonzalez: rtk-query-devtools, shadcn-family-tree, MagicMirror² modules and Lucide icons.",
+        content: projectNames,
       },
     ],
   }),

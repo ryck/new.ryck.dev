@@ -69,9 +69,24 @@ function Projects() {
       >
         <div className="flex flex-col gap-4">
           {featuredProjects.map((project, index) => (
-            <Card key={project.name} data-reveal style={revealStyle(index)}>
-              <CardHeader>
-                <CardTitle className="text-base">
+            <Item
+              key={project.name}
+              variant="outline"
+              data-reveal
+              style={revealStyle(index)}
+              className="items-start gap-4 rounded-lg bg-card p-4"
+            >
+              <ItemMedia className="size-24 rounded-xl border bg-muted/50">
+                <img
+                  src={project.logo}
+                  alt=""
+                  width={64}
+                  height={64}
+                  className="size-16"
+                />
+              </ItemMedia>
+              <ItemContent className="min-w-0 gap-2">
+                <ItemTitle className="text-base">
                   <a
                     href={project.url}
                     {...external}
@@ -80,32 +95,32 @@ function Projects() {
                     {project.name}
                     <ArrowUpRightIcon className="size-4 text-muted-foreground group-hover/title:text-primary motion-safe:transition-transform motion-safe:group-hover/title:translate-x-0.5 motion-safe:group-hover/title:-translate-y-0.5" />
                   </a>
-                </CardTitle>
-                <CardDescription className="text-sm">
+                </ItemTitle>
+                <ItemDescription className="line-clamp-none text-sm">
                   {project.description}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-wrap gap-1.5">
-                {project.tags.map((tag) => (
-                  <Badge key={tag} variant="secondary">
-                    {tag}
-                  </Badge>
-                ))}
-              </CardContent>
-              <CardFooter className="flex flex-wrap gap-2">
-                {project.links.map((link) => (
-                  <Button
-                    key={link.href}
-                    variant="outline"
-                    size="sm"
-                    nativeButton={false}
-                    render={<a href={link.href} {...external} />}
-                  >
-                    {link.label}
-                  </Button>
-                ))}
-              </CardFooter>
-            </Card>
+                </ItemDescription>
+                <div className="flex flex-wrap gap-1.5">
+                  {project.tags.map((tag) => (
+                    <Badge key={tag} variant="secondary">
+                      {tag}
+                    </Badge>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {project.links.map((link) => (
+                    <Button
+                      key={link.href}
+                      variant="outline"
+                      size="sm"
+                      nativeButton={false}
+                      render={<a href={link.href} {...external} />}
+                    >
+                      {link.label}
+                    </Button>
+                  ))}
+                </div>
+              </ItemContent>
+            </Item>
           ))}
         </div>
       </TerminalSection>

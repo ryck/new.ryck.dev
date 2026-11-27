@@ -11,14 +11,35 @@ export const site = {
   twitter: "@ryck",
 }
 
+/** `short` is the ryck.dev redirect people click; `href` is the real profile. */
 export const socialLinks = [
   { label: "Email", href: "mailto:info@ryck.dev" },
-  { label: "GitHub", href: "https://github.com/ryck" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/ryck/" },
-  { label: "X", href: "https://x.com/ryck" },
-  { label: "Bluesky", href: "https://bsky.app/profile/ryck.dev" },
-  { label: "Instagram", href: "https://www.instagram.com/ryck" },
-  { label: "Last.fm", href: "https://www.last.fm/user/Ryck" },
+  {
+    label: "GitHub",
+    href: "https://github.com/ryck",
+    short: "https://github.ryck.dev",
+  },
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/in/ryck/",
+    short: "https://linkedin.ryck.dev",
+  },
+  { label: "X", href: "https://x.com/ryck", short: "https://x.ryck.dev" },
+  {
+    label: "Bluesky",
+    href: "https://bsky.app/profile/ryck.dev",
+    short: "https://bsky.ryck.dev",
+  },
+  {
+    label: "Instagram",
+    href: "https://www.instagram.com/ryck",
+    short: "https://instagram.ryck.dev",
+  },
+  {
+    label: "Last.fm",
+    href: "https://www.last.fm/user/Ryck",
+    short: "https://lastfm.ryck.dev",
+  },
   { label: "RSS", href: "/rss" },
 ] as const
 

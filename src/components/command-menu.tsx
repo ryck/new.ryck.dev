@@ -178,7 +178,9 @@ export function CommandMenu() {
               )}
               <CommandSeparator />
               <CommandGroup heading="Elsewhere">
-                {socialLinks.map(({ label, href }) => {
+                {socialLinks.map((link) => {
+                  const { label } = link
+                  const href = "short" in link ? link.short : link.href
                   const Icon = socialIcons[label]
                   return (
                     <CommandItem

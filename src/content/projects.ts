@@ -21,6 +21,15 @@ export type Project = {
 
 export const featuredProjects: Array<Project> = [
   {
+    name: "dotfiles",
+    description:
+      "My macOS dotfiles: Zsh with Starship, mise for runtimes, and modern CLI tools like eza, bat, zoxide, atuin and much more...",
+    url: "https://dotfiles.ryck.dev/",
+    logo: "https://raw.githubusercontent.com/ryck/dotfiles/HEAD/assets/logo.svg",
+    links: [{ label: "GitHub", href: "https://github.com/ryck/dotfiles" }],
+    tags: ["zsh", "Terminal", "Shell"],
+  },
+  {
     name: "rtk-query-devtools",
     description:
       "A TanStack DevTools plugin for RTK Query: inspect cache entries, mutations, tags and requests in real time.",
@@ -52,15 +61,6 @@ export const featuredProjects: Array<Project> = [
       { label: "GitHub", href: "https://github.com/ryck/shadcn-family-tree" },
     ],
     tags: ["shadcn/ui", "Registry", "TypeScript"],
-  },
-  {
-    name: "dotfiles",
-    description:
-      "My macOS dotfiles: Zsh with Starship, mise for runtimes, and modern CLI tools like eza, bat, zoxide, atuin and much more...",
-    url: "https://dotfiles.ryck.dev/",
-    logo: "https://raw.githubusercontent.com/ryck/dotfiles/HEAD/assets/logo.svg",
-    links: [{ label: "GitHub", href: "https://github.com/ryck/dotfiles" }],
-    tags: ["zsh", "Terminal", "Shell"],
   },
 ]
 

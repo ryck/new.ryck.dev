@@ -396,6 +396,9 @@ importers:
       playwright:
         specifier: 1.65.1
         version: 1.65.1
+      portless:
+        specifier: ^0.18.1
+        version: 0.18.1
       storybook:
         specifier: 10.6.9
         version: 10.6.9(@types/react@19.3.3)(prettier@3.9.10)(react@19.3.1)
@@ -4277,6 +4280,12 @@ packages:
   pngjs@7.0.0:
     resolution: {integrity: sha512-LKWqWJRhstyYo9pGvgor/ivk2w94eSjE3RGVuzLGlr3NmD8bf7RcYGze1mNdEHRP6TRP6rMuDHk5t44hnTRyow==}
     engines: {node: '>=14.19.0'}
+
+  portless@0.18.1:
+    resolution: {integrity: sha512-3gfeicAvS5kwFUbZrsZpt1oU1MUBvfiy2S0MT/n8mwWEp/ZjQsWI0mC353GEi/q8JUVgdx7lBGDzCcMI9O1MXg==}
+    engines: {node: '>=24'}
+    os: [darwin, linux, win32]
+    hasBin: true
 
   postcss-selector-parser@7.2.1:
     resolution: {integrity: sha512-GwxlMgTTXwIom+ebC7an3k6RaJDwklRQQnfiXsLPGicu8FYV/k/+1/9YY2OU2+r938H2t4X0TDxoif+HP2rjzQ==}
@@ -8840,6 +8849,8 @@ snapshots:
       playwright-core: 1.65.1
 
   pngjs@7.0.0: {}
+
+  portless@0.18.1: {}
 
   postcss-selector-parser@7.2.1:
     dependencies:

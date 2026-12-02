@@ -144,6 +144,30 @@ const countryVisits = db
 
 Every airport in Flighty has an ISO country code, like `GB` or `ES`, which is exactly what a flag component wants.
 
+### Domestic, international and long haul
+
+Flighty's passport card says how many of my flights were long haul, but it doesn't store that anywhere I could find. So the script works out all three types itself.
+
+A flight is domestic when both airports are in the same country, and international when they aren't. Long haul is 4,000 km or more, a common airline cut-off:
+
+```ts
+// Long haul from 4,000 km, a common airline cut-off
+const LONG_HAUL_KM = 4000
+const types = db
+  .prepare(
+    `SELECT
+       SUM(UPPER(dep.countryCode) = UPPER(arr.countryCode)) AS domestic,
+       SUM(UPPER(dep.countryCode) != UPPER(arr.countryCode)) AS international,
+       SUM(f.distance >= ${LONG_HAUL_KM}) AS longHaul
+     ${FLOWN}`
+  )
+  .get(params)
+```
+
+In SQLite a comparison is `1` or `0`, so `SUM` of one counts the rows where it's true.
+
+I checked the cut-off against Flighty's count. My five longest flights are all over 6,500 km and eight hours, and the next one is 2,710 km, so any of the usual definitions, by distance or by time, gives the same five as the app.
+
 ## Only totals leave the Mac
 
 The script sends a small JSON object and nothing else. No dates, no flight numbers, no seats, no booking references, and nothing that hasn't happened yet:
@@ -156,6 +180,9 @@ The script sends a small JSON object and nothing else. No dates, no flight numbe
   "airports": 16,
   "airlines": 9,
   "countries": 7,
+  "domestic": 8,
+  "international": 82,
+  "longHaul": 5,
   "since": 2019,
   "topRoutes": [{ "route": "LGW ⇄ SCQ", "count": 46 }],
   "topAirlines": [{ "name": "Vueling", "count": 57 }],
@@ -334,7 +361,41 @@ Both bugs are in flighty-mcp too, so I [opened an issue](https://github.com/Luka
 
 ## On the page
 
-The section is six stat cards and three top-five lists. Most of it reuses the components the rest of [Stats](/stats) already had. Two bits are new.
+The section is six stat cards and three top-five lists. Most of it reuses the components the rest of [Stats](/stats) already had. Three bits are new.
+
+### Flight types on hover
+
+Hovering over the number of flights opens a card with the three types, each with an icon and its count in a badge. It's shadcn's [hover card](https://ui.shadcn.com/docs/components/hover-card), built on Base UI's [preview card](https://base-ui.com/react/components/preview-card):
+
+```tsx
+<HoverCard>
+  <HoverCardTrigger
+    // A button, so it can be reached and opened from the keyboard too
+    render={<button type="button" className="cursor-help" />}
+  >
+    <AnimatedNumber value={stats.flights} />
+    {/* The card only shows on hover or focus, so it's read out here too */}
+    <span className="sr-only">: {summary}</span>
+  </HoverCardTrigger>
+  <HoverCardContent align="start" className="w-56">
+    <dl className="flex flex-col gap-2">
+      {types.map(({ label, icon: Icon, count }) => (
+        <div key={label} className="flex items-center gap-2">
+          <Icon aria-hidden="true" className="size-4 text-muted-foreground" />
+          <dt className="flex-1">{label}</dt>
+          <dd>
+            <Badge className="tabular-nums">{count}</Badge>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </HoverCardContent>
+</HoverCard>
+```
+
+The trigger is a real `<button>`, not a `<span>` with a `tabIndex`, so the card opens when it's reached with the keyboard as well as the mouse; the linter wouldn't let me do it the other way anyway. A hover card is invisible to anyone who can't hover, so screen readers get the same numbers as text: "90: 8 domestic, 82 international, 5 long haul".
+
+"Long haul" has a tooltip of its own, saying where the line is: 4,000 km or more.
 
 ### Time like Flighty shows it
 

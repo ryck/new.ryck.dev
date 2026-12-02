@@ -779,8 +779,23 @@ function Flights({ stats }: { stats: FlightStats }) {
             index={2}
             label="In the air"
             icon={TimerIcon}
-            value={stats.hours}
-            unit="h"
+            // Days and hours, like the Flighty app
+            value={
+              <>
+                {stats.hours >= 24 && (
+                  <>
+                    <AnimatedNumber value={Math.floor(stats.hours / 24)} />
+                    <span className="ms-1 me-2 text-sm font-normal text-muted-foreground">
+                      d
+                    </span>
+                  </>
+                )}
+                <AnimatedNumber value={stats.hours % 24} />
+                <span className="ms-1 text-sm font-normal text-muted-foreground">
+                  h
+                </span>
+              </>
+            }
           />
           <Stat
             index={3}

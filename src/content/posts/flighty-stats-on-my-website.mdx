@@ -53,27 +53,73 @@ pnpm flights:push
 
 ## Which flights count
 
-Every number on the page comes from the same set of flights, so it's defined once, as the end of a query that every other query reuses:
+Every number on the page comes from the same set of flights, so it's defined once, and every other query reads from it. The queries live in [`src/lib/flights-db.ts`](https://github.com/ryck/new.ryck.dev/blob/main/src/lib/flights-db.ts), as one function the script calls:
 
 ```ts
-// Flights the owner was on (not just tracking, such as someone they're
-// picking up) that have taken off and weren't cancelled
-const FLOWN = `
+const flights = readFlights(db, owner[0].userId)
+```
+
+The flights come from two places, which I'll get to in a moment. Whichever table they're from, they come out with the same columns, so nothing after this needs to know the difference:
+
+```ts
+const SOURCES = `
+  SELECT f.departureAirportId, f.scheduledArrivalAirportId AS arrivalAirportId,
+    f.airlineId, f.distance, f.departureScheduleGateOriginal AS departs,
+    COALESCE(f.arrivalScheduleGateActual, f.arrivalScheduleGateEstimated,
+      f.arrivalScheduleGateOriginal)
+    - COALESCE(f.departureScheduleGateActual, f.departureScheduleGateEstimated,
+      f.departureScheduleGateOriginal) AS seconds
   FROM Flight f
-  JOIN UserFlight uf ON f.id = uf.flightId
-  JOIN Airport dep ON f.departureAirportId = dep.id
-  JOIN Airport arr ON f.scheduledArrivalAirportId = arr.id
-  JOIN Airline al ON f.airlineId = al.id
+  JOIN UserFlight uf ON uf.flightId = f.id
   WHERE uf.deleted IS NULL AND f.deleted IS NULL AND uf.userId = :owner
     AND uf.isMyFlight
     AND NOT f.isCancelled
-    AND f.departureScheduleGateOriginal < unixepoch()`
-const params = { owner: owner[0].userId }
+    AND f.departureScheduleGateOriginal < unixepoch()
+  UNION ALL
+  SELECT m.departureAirportId, m.scheduledArrivalAirportId, m.airlineId,
+    m.distance, m.departureScheduleGateOriginal,
+    COALESCE(m.arrivalScheduleGateActual, m.arrivalScheduleGateOriginal)
+    - COALESCE(m.departureScheduleGateActual, m.departureScheduleGateOriginal)
+  FROM ManualFlight m
+  JOIN UserManualFlight umf ON umf.flightId = m.id
+  WHERE umf.deleted IS NULL AND m.deleted IS NULL AND umf.userId = :owner
+    AND NOT m.isCancelled
+    AND m.departureScheduleGateOriginal < unixepoch()`
+
+const FLOWN = `
+  FROM (${SOURCES}) f
+  JOIN Airport dep ON f.departureAirportId = dep.id
+  JOIN Airport arr ON f.arrivalAirportId = arr.id
+  JOIN Airline al ON f.airlineId = al.id`
 ```
 
-Two of those lines weren't there in the first version, and the numbers were wrong without them. More on that [below](#the-numbers-were-someone-elses).
+`uf.userId = :owner` and `uf.isMyFlight` weren't there in the first version, and the numbers were wrong without them. More on that [below](#the-numbers-were-someone-elses).
 
 Flighty stores times as Unix timestamps, so SQLite's `unixepoch()` is "now", and anything that hasn't left yet is skipped. Upcoming flights never leave my Mac.
+
+### Flights added by hand
+
+Flighty's flight data only goes back so far, so older flights have to be added by hand, and Flighty keeps those in tables of their own: `ManualFlight` and `UserManualFlight`. They look almost exactly like `Flight` and `UserFlight`, minus the estimated times, which is why that half of the query goes straight from actual to scheduled.
+
+My first version only read `Flight`, so anyone with flights added by hand would have been missing all of them. I don't have any myself, so my numbers didn't change, but the database on my Mac had some, and they had one more surprise: `isMyFlight` was `0` on every single one. Flighty still counts them in its passport card, though, so the manual half doesn't filter on it. Filtering on it would have added nothing at all.
+
+That's easy to get wrong without noticing, so it has tests. They build a small Flighty database in memory, with Node's SQLite, and check that a flight added by hand is counted once, with its distance and hours:
+
+```ts
+it("counts flights added by hand alongside Flighty's own, once each", () => {
+  const flights = readFlights(db, ME)
+  expect(flights).toMatchObject({
+    flights: 2,
+    distanceKm: 1264 + 5540,
+    hours: 10,
+    airports: 3,
+    countries: 3,
+    since: 2019,
+  })
+})
+```
+
+Another one adds ten flights that mustn't count, from someone else's to cancelled, deleted and not yet flown, from both tables, and checks the totals don't move.
 
 ## The totals
 
@@ -85,26 +131,19 @@ const totals = db
     `SELECT
        COUNT(*) AS flights,
        SUM(f.distance) AS distanceKm,
-       -- Gate to gate: actual, else Flighty's estimate, else scheduled, which
-       -- matches the app's Flighty Passport
-       SUM(
-         COALESCE(f.arrivalScheduleGateActual, f.arrivalScheduleGateEstimated,
-           f.arrivalScheduleGateOriginal)
-         - COALESCE(f.departureScheduleGateActual,
-           f.departureScheduleGateEstimated, f.departureScheduleGateOriginal)
-       ) / 3600.0 AS hours,
-       MIN(strftime('%Y', f.departureScheduleGateOriginal, 'unixepoch')) AS since
+       SUM(f.seconds) / 3600.0 AS hours,
+       MIN(strftime('%Y', f.departs, 'unixepoch')) AS since
      ${FLOWN}`
   )
   .get(params)
 ```
 
-Time in the air takes the best time Flighty has for each end of each flight: what actually happened, or failing that its estimate, or failing that the schedule. My first version went straight from actual to scheduled and came out three hours short of what the app says. With the estimate in the middle, it matches to the hour: 9d 5h.
+Time in the air, the `seconds` from the flight sources above, takes the best time Flighty has for each end of each flight: what actually happened, or failing that its estimate, or failing that the schedule. My first version went straight from actual to scheduled and came out three hours short of what the app says. With the estimate in the middle, it matches to the hour: 9d 5h.
 
 Airports and countries need both ends of every flight, so there's a second building block, with each end marked as a departure or an arrival:
 
 ```ts
-const ends = `
+const ENDS = `
   SELECT dep.iata AS iata, dep.city AS city, dep.country AS country,
     dep.countryCode AS code, 0 AS arrival ${FLOWN}
   UNION ALL
@@ -136,7 +175,7 @@ A visit to a country is a landing there. A round trip from London to Spain is on
 const countryVisits = db
   .prepare(
     `SELECT UPPER(code) AS code, country AS name, SUM(arrival) AS count
-     FROM (${ends})
+     FROM (${ENDS})
      GROUP BY UPPER(code) ORDER BY count DESC, name`
   )
   .all(params)

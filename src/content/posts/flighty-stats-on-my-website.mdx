@@ -185,6 +185,42 @@ if (!response.ok) {
 
 `URL` is the live site unless `FLIGHTS_API_URL` says otherwise, so I can point it at the dev server while I'm working on the page.
 
+### Working on it offline
+
+Before sending anything, the script also saves the totals to a file on my Mac, in exactly the shape the site stores:
+
+```ts
+// Same file as src/lib/flights-store.ts reads in dev
+const FILE = ".flights/stats.json"
+
+// Stamped here, as the endpoint does when it saves them
+const saved: FlightStats = { ...flights, updatedAt: new Date().toISOString() }
+await mkdir(".flights", { recursive: true })
+await writeFile(FILE, `${JSON.stringify(saved, null, 2)}\n`)
+console.log(`Saved to ${FILE}`)
+if (LOCAL) process.exit(0)
+```
+
+In development, with no Blob store set up, the site reads that file instead of Blob, the same trick the [health numbers use](/blog/apple-health-on-my-website#working-on-it-locally). So with `--local`, the script stops after saving, and I can work on the page on a plane, with no network and no token:
+
+```bash
+pnpm flights:push --local
+pnpm dev
+```
+
+The token is only checked when there's something to send:
+
+```ts
+const LOCAL = process.argv.includes("--local")
+const TOKEN = process.env.FLIGHTS_WEBHOOK_TOKEN
+if (!LOCAL && !TOKEN) {
+  console.error("Missing FLIGHTS_WEBHOOK_TOKEN (or use --local)")
+  process.exit(1)
+}
+```
+
+`.flights/` is in `.gitignore`, so the file never leaves the Mac either.
+
 ## The endpoint
 
 [`src/routes/api/flights.ts`](https://github.com/ryck/new.ryck.dev/blob/main/src/routes/api/flights.ts) is a copy of the health webhook with a different parser: POST with the token saves the totals and clears the cache, GET is public.
@@ -391,6 +427,7 @@ pnpm flights:push
 │ Countries     │ 7      │
 │ Since         │ 2019   │
 └───────────────┴────────┘
+Saved to .flights/stats.json
 Sent to https://ryck.dev/api/flights
 ```
 

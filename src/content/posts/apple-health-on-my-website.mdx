@@ -395,17 +395,19 @@ pnpm health:pull
 It's [`scripts/health-pull.ts`](https://github.com/ryck/new.ryck.dev/blob/main/scripts/health-pull.ts), plain TypeScript that Node runs directly, no build step:
 
 ```ts
-const response = await fetch(`${site.url}/api/health`)
-if (!response.ok) {
-  console.error(`${site.url}/api/health: ${response.status}`)
-  process.exit(1)
-}
-
-// Empty (204) when the phone hasn't sent anything today
-const today =
-  response.status === 204
+async function pull() {
+  const response = await fetch(`${site.url}/api/health`)
+  if (!response.ok) {
+    console.error(`${site.url}/api/health: ${response.status}`)
+    process.exit(1)
+  }
+  // Empty (204) when the phone hasn't sent anything today
+  return response.status === 204
     ? null
     : ((await response.json()) as HealthToday | null)
+}
+
+const today = LOCAL && previous ? redate(previous) : await pull()
 if (!today?.date) {
   console.log("Nothing to pull: the phone hasn't sent any numbers today.")
   process.exit(0)
@@ -426,6 +428,50 @@ Pulled health numbers from https://ryck.dev into .health/today.json
   Metrics          9: steps, distanceKm, activeEnergyKcal, …
   Sleep            7.2 h, 23:12 → 07:03, 2 night readings
 ```
+
+### Offline
+
+Pulling needs the network, and the site only shows numbers dated today. So on a plane, yesterday's file is no use: the Health section just disappears.
+
+`--local` fixes that. Instead of fetching, it takes the last day I pulled and moves it to today:
+
+```bash
+pnpm health:pull --local
+pnpm dev
+```
+
+Everything moves forward by whole days, so last night's sleep still starts at 23:12 and ends at 07:03, just a day later. The export time is the one exception: it can't be later than now, or the page would say the numbers came from the future.
+
+```ts
+/** The same numbers, moved forward whole days so they fall on today. */
+function redate(health: HealthToday): HealthToday {
+  const days = Math.round(
+    (Date.parse(`${londonDay(new Date())}T12:00:00Z`) -
+      Date.parse(`${health.date}T12:00:00Z`)) /
+      86_400_000
+  )
+  const shift = (date: string) =>
+    new Date(Date.parse(date) + days * 86_400_000).toISOString()
+  // Not later than now, or the export would be from the future
+  const updatedAt = new Date(
+    Math.min(Date.parse(shift(health.updatedAt)), Date.now())
+  ).toISOString()
+  return {
+    ...health,
+    date: londonDay(new Date()),
+    updatedAt,
+    sleep: health.sleep && {
+      ...health.sleep,
+      start: shift(health.sleep.start),
+      end: shift(health.sleep.end),
+    },
+  }
+}
+```
+
+Counting the days from noon to noon keeps summer time out of it: a day with a clock change is 23 or 25 hours long, but noon to noon still rounds to one day.
+
+The numbers themselves aren't real for today, of course. They're yesterday's steps with today's date on them, which is all I need to work on the page.
 
 ## Testing it
 

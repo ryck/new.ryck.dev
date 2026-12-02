@@ -9,6 +9,11 @@ export type Flights = {
   airports: number
   airlines: number
   countries: number
+  /** Both airports in the same country */
+  domestic: number
+  international: number
+  /** 4,000 km or more */
+  longHaul: number
   /** Year of the first flight */
   since: number | null
   topRoutes: Array<{ route: string; count: number }>
@@ -27,6 +32,9 @@ const TOTALS = [
   "airports",
   "airlines",
   "countries",
+  "domestic",
+  "international",
+  "longHaul",
 ] as const
 
 const isCount = (value: unknown): value is number =>
@@ -79,6 +87,9 @@ export function parseFlights(body: unknown): Flights | null {
     airports: data.airports as number,
     airlines: data.airlines as number,
     countries: data.countries as number,
+    domestic: data.domestic as number,
+    international: data.international as number,
+    longHaul: data.longHaul as number,
     since: data.since as number | null,
     topRoutes,
     topAirlines,

@@ -29,15 +29,18 @@ import {
   FlameKindlingIcon,
   FootprintsIcon,
   GaugeIcon,
+  GlobeIcon,
   GitCommitHorizontalIcon,
   GitForkIcon,
   HeartIcon,
   HeartPulseIcon,
   HistoryIcon,
+  HouseIcon,
   LetterTextIcon,
   ListMusicIcon,
   MapPinIcon,
   MicVocalIcon,
+  MilestoneIcon,
   MoonIcon,
   MoonStarIcon,
   MountainIcon,
@@ -99,6 +102,11 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { Meter, MeterLabel, MeterValue } from "@/components/ui/meter"
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card"
 import { site } from "@/content/site"
 import { getFlightStats } from "@/lib/flights"
 import type { FlightStats } from "@/lib/flights"
@@ -716,6 +724,76 @@ function Spotify({ stats }: { stats: SpotifyStats }) {
   )
 }
 
+/** The flight count, which shows how many were domestic, international and long haul on hover. */
+function FlightTypes({ stats }: { stats: FlightStats }) {
+  const types = [
+    { label: "Domestic", icon: HouseIcon, count: stats.domestic },
+    { label: "International", icon: GlobeIcon, count: stats.international },
+    {
+      label: "Long haul",
+      icon: MilestoneIcon,
+      count: stats.longHaul,
+      note: "4,000 km or more",
+    },
+  ]
+  const summary = types
+    .map(({ label, count }) => `${count} ${label.toLowerCase()}`)
+    .join(", ")
+
+  return (
+    <HoverCard>
+      <HoverCardTrigger
+        // A button, so it can be reached and opened from the keyboard too
+        render={<button type="button" className="cursor-help" />}
+      >
+        <AnimatedNumber value={stats.flights} />
+        {/* The card only shows on hover or focus, so it's read out here too */}
+        <span className="sr-only">: {summary}</span>
+      </HoverCardTrigger>
+      <HoverCardContent
+        align="start"
+        className="w-56 font-sans text-sm font-normal tracking-normal"
+      >
+        <dl className="flex flex-col gap-2">
+          {types.map(({ label, icon: Icon, count, note }) => (
+            <div key={label} className="flex items-center gap-2">
+              <Icon
+                aria-hidden="true"
+                className="size-4 shrink-0 text-muted-foreground"
+              />
+              <dt className="flex-1">
+                {note ? (
+                  <>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <span className="cursor-help" aria-hidden="true" />
+                        }
+                      >
+                        {label}
+                      </TooltipTrigger>
+                      <TooltipContent>{note}</TooltipContent>
+                    </Tooltip>
+                    {/* The tooltip only shows on hover, so it's read out here too */}
+                    <span className="sr-only">
+                      {label} ({note})
+                    </span>
+                  </>
+                ) : (
+                  label
+                )}
+              </dt>
+              <dd>
+                <Badge className="tabular-nums">{count}</Badge>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </HoverCardContent>
+    </HoverCard>
+  )
+}
+
 /** Earth's circumference at the equator */
 const EARTH_KM = 40_075
 
@@ -759,7 +837,14 @@ function Flights({ stats }: { stats: FlightStats }) {
             index={0}
             label="Flights"
             icon={PlaneIcon}
-            value={stats.flights}
+            // Pushes from before the types were counted don't have them
+            value={
+              stats.longHaul === undefined ? (
+                stats.flights
+              ) : (
+                <FlightTypes stats={stats} />
+              )
+            }
             action={stats.since && <Badge>Since {stats.since}</Badge>}
           />
           <Stat

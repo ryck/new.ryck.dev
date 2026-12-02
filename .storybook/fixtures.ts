@@ -138,6 +138,9 @@ export const flightStats: FlightStats = {
   airports: 41,
   airlines: 22,
   countries: 19,
+  domestic: 14,
+  international: 106,
+  longHaul: 9,
   since: 2010,
   topRoutes: [
     { route: "LHR ⇄ MAD", count: 18 },

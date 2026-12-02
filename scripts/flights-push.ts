@@ -98,6 +98,22 @@ const places = db
   )
   .get(params) as { airports: number; countries: number }
 
+// Long haul from 4,000 km, a common airline cut-off
+const LONG_HAUL_KM = 4000
+const types = db
+  .prepare(
+    `SELECT
+       SUM(UPPER(dep.countryCode) = UPPER(arr.countryCode)) AS domestic,
+       SUM(UPPER(dep.countryCode) != UPPER(arr.countryCode)) AS international,
+       SUM(f.distance >= ${LONG_HAUL_KM}) AS longHaul
+     ${FLOWN}`
+  )
+  .get(params) as {
+  domestic: number | null
+  international: number | null
+  longHaul: number | null
+}
+
 const airlines = db
   .prepare(`SELECT COUNT(DISTINCT al.id) AS count ${FLOWN}`)
   .get(params) as { count: number }
@@ -144,6 +160,9 @@ const flights: Flights = {
   hours: Math.round(totals.hours ?? 0),
   airports: places.airports,
   airlines: airlines.count,
+  domestic: types.domestic ?? 0,
+  international: types.international ?? 0,
+  longHaul: types.longHaul ?? 0,
   countries: places.countries,
   since: totals.since ? Number(totals.since) : null,
   topRoutes: topRoutes.map(({ a, b, count }) => ({

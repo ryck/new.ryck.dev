@@ -372,20 +372,31 @@ function PostSeries({
           <ol className="flex list-decimal flex-col gap-1 ps-5 text-sm marker:font-mono marker:text-muted-foreground">
             {parts.map((part, partIndex) => (
               <li key={part.slug} lang={part.lang}>
-                {partIndex === index ? (
-                  <span aria-current="page" className="font-medium">
-                    {part.title}
-                  </span>
-                ) : (
-                  <Link
-                    to="/blog/$slug"
-                    params={{ slug: part.slug }}
-                    // As links in the post read (see .typeset-post in styles.css)
-                    className="font-medium text-primary underline decoration-primary/40 hover:decoration-primary"
+                {/* Inside the item, so the list keeps its numbers */}
+                <div className="flex items-baseline justify-between gap-3">
+                  {partIndex === index ? (
+                    <span aria-current="page" className="font-medium">
+                      {part.title}
+                    </span>
+                  ) : (
+                    <Link
+                      to="/blog/$slug"
+                      params={{ slug: part.slug }}
+                      // As links in the post read (see .typeset-post in styles.css)
+                      className="font-medium text-primary underline decoration-primary/40 hover:decoration-primary"
+                    >
+                      {part.title}
+                    </Link>
+                  )}
+                  {/* As on the blog index, as wide as the longest date */}
+                  <time
+                    dateTime={part.publishedAt}
+                    lang="en"
+                    className="min-w-[12ch] shrink-0 text-end font-mono text-xs whitespace-nowrap text-muted-foreground"
                   >
-                    {part.title}
-                  </Link>
-                )}
+                    {formatDate(part.publishedAt, "full")}
+                  </time>
+                </div>
               </li>
             ))}
           </ol>

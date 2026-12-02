@@ -24,6 +24,7 @@ import {
   ExternalLinkIcon,
   EyeIcon,
   FileTextIcon,
+  FlagIcon,
   FlameIcon,
   FlameKindlingIcon,
   FootprintsIcon,
@@ -35,6 +36,7 @@ import {
   HistoryIcon,
   LetterTextIcon,
   ListMusicIcon,
+  MapPinIcon,
   MicVocalIcon,
   MoonIcon,
   MoonStarIcon,
@@ -43,6 +45,8 @@ import {
   OrbitIcon,
   PartyPopperIcon,
   PersonStandingIcon,
+  PlaneIcon,
+  PlaneTakeoffIcon,
   RouteIcon,
   RulerIcon,
   ScaleIcon,
@@ -53,6 +57,7 @@ import {
   SunIcon,
   TagIcon,
   ThermometerIcon,
+  TicketsPlaneIcon,
   TimerIcon,
   TrendingUpIcon,
   TrophyIcon,
@@ -94,6 +99,8 @@ import {
 } from "@/components/ui/tooltip"
 import { Meter, MeterLabel, MeterValue } from "@/components/ui/meter"
 import { site } from "@/content/site"
+import { getFlightStats } from "@/lib/flights"
+import type { FlightStats } from "@/lib/flights"
 import { getHealthStats } from "@/lib/health"
 import type { HealthToday } from "@/lib/health"
 import { lifeStats } from "@/lib/life"
@@ -108,16 +115,17 @@ import { SPOTIFY_RANGES, getSpotifyStats } from "@/lib/spotify"
 import type { SpotifyRange, SpotifyStats } from "@/lib/spotify"
 
 const description =
-  "A few numbers about me: age, health, blog, GitHub, npm, Spotify and my trip through space."
+  "A few numbers about me: age, health, blog, GitHub, npm, Spotify, flights and my trip through space."
 
 export const Route = createFileRoute("/stats")({
   // Computed in the loader so server and client show the same numbers
   loader: async () => {
-    const [github, spotify, npm, health] = await Promise.all([
+    const [github, spotify, npm, health, flights] = await Promise.all([
       getGitHubStats(),
       getSpotifyStats(),
       getNpmStats(),
       getHealthStats(),
+      getFlightStats(),
     ])
     const now = new Date()
     return {
@@ -127,6 +135,7 @@ export const Route = createFileRoute("/stats")({
       spotify,
       npm,
       health,
+      flights,
     }
   },
   head: () => ({
@@ -693,6 +702,119 @@ function Spotify({ stats }: { stats: SpotifyStats }) {
   )
 }
 
+/** Earth's circumference at the equator */
+const EARTH_KM = 40_075
+
+function Flights({ stats }: { stats: FlightStats }) {
+  const lists = [
+    {
+      title: "Top routes",
+      icon: RouteIcon,
+      unit: "flights",
+      items: stats.topRoutes.map(({ route, count }) => ({
+        label: route,
+        count,
+      })),
+    },
+    {
+      title: "Top airlines",
+      icon: TicketsPlaneIcon,
+      unit: "flights",
+      items: stats.topAirlines.map(({ name, count }) => ({
+        label: name,
+        count,
+      })),
+    },
+    {
+      title: "Top airports",
+      icon: PlaneTakeoffIcon,
+      unit: "visits",
+      items: stats.topAirports.map(({ iata, city, count }) => ({
+        label: `${iata} · ${city}`,
+        count,
+      })),
+    },
+  ]
+
+  return (
+    <TerminalSection label="Flights" command="flighty stats" className="pt-12">
+      <div className="flex flex-col gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <Stat
+            index={0}
+            label="Flights"
+            icon={PlaneIcon}
+            value={stats.flights}
+            action={stats.since && <Badge>Since {stats.since}</Badge>}
+          />
+          <Stat
+            index={1}
+            label="Distance"
+            icon={EarthIcon}
+            value={stats.distanceKm}
+            unit="km"
+            action={
+              <Badge>
+                {(stats.distanceKm / EARTH_KM).toFixed(1)}× around the Earth
+              </Badge>
+            }
+          />
+          <Stat
+            index={2}
+            label="In the air"
+            icon={TimerIcon}
+            value={stats.hours}
+            unit="h"
+          />
+          <Stat
+            index={3}
+            label="Airports"
+            icon={MapPinIcon}
+            value={stats.airports}
+          />
+          <Stat
+            index={4}
+            label="Airlines"
+            icon={TicketsPlaneIcon}
+            value={stats.airlines}
+          />
+          <Stat
+            index={5}
+            label="Countries"
+            icon={FlagIcon}
+            value={stats.countries}
+          />
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {lists.map(({ title, icon: Icon, unit, items }) => (
+            <Card key={title} data-reveal>
+              <CardHeader>
+                <CardDescription className="flex items-center gap-1.5">
+                  <Icon aria-hidden="true" className="size-3.5" />
+                  {title}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-3">
+                {items.map(({ label, count }) => (
+                  <Meter
+                    key={label}
+                    value={count}
+                    max={items[0].count}
+                    getAriaValueText={() => `${count} ${unit}`}
+                  >
+                    <MeterLabel className="truncate">{label}</MeterLabel>
+                    <MeterValue>{() => count}</MeterValue>
+                  </Meter>
+                ))}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </TerminalSection>
+  )
+}
+
 function BirthdayBadge({ daysLeft }: { daysLeft: number }) {
   const label =
     daysLeft === 0
@@ -813,7 +935,8 @@ function TopList({
 }
 
 function Stats() {
-  const { life, blog, github, spotify, npm, health } = Route.useLoaderData()
+  const { life, blog, github, spotify, npm, health, flights } =
+    Route.useLoaderData()
 
   return (
     <main className="mx-auto flex max-w-page flex-col px-6 pb-24">
@@ -1005,6 +1128,8 @@ function Stats() {
       )}
 
       {spotify && <Spotify stats={spotify} />}
+
+      {flights && flights.flights > 0 && <Flights stats={flights} />}
 
       <TerminalSection label="Space" command="cat ~/space" className="pt-12">
         <div className="grid gap-3 sm:grid-cols-3">

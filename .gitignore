@@ -27,3 +27,6 @@ todos.json
 
 # Health webhook deliveries saved in dev
 .health
+
+# Flight totals pushed in dev
+.flights

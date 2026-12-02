@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import {
+  flightStats,
   gitHubStats,
   healthToday,
   npmStats,
@@ -12,7 +13,7 @@ import type { HealthToday } from "@/lib/health"
 import { getBlogStats } from "@/lib/posts"
 import { Route } from "@/routes/stats"
 
-// The stats page. GitHub, Spotify, npm and health come from server functions, which
+// The stats page. GitHub, Spotify, npm, health and flights come from server functions, which
 // Storybook swaps for the mocks in .storybook/mocks
 
 const meta = {
@@ -37,6 +38,7 @@ export const SourcesDown = stats(() => ({
   spotify: null,
   npm: null,
   health: null,
+  flights: null,
 }))
 
 /** No GitHub token for streaks, and no Spotify listening history. */
@@ -47,6 +49,7 @@ export const WithoutExtras = stats(() => ({
   spotify: { ...spotifyStats, recent: null },
   npm: npmStats,
   health: healthToday,
+  flights: flightStats,
 }))
 
 /** Every source as usual, with a different day of health numbers. */
@@ -58,6 +61,7 @@ const withHealth = (health: HealthToday | null) =>
     spotify: spotifyStats,
     npm: npmStats,
     health,
+    flights: flightStats,
   }))
 
 /** Just after waking: last night's sleep, and the day has barely started. */

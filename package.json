@@ -23,7 +23,8 @@
     "test:e2e": "playwright test",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "ncu": "pnpm dlx npm-check-updates --interactive --format group --cooldown 1d"
+    "ncu": "pnpm dlx npm-check-updates --interactive --format group --cooldown 1d",
+    "flights:push": "node --env-file-if-exists=.env.local scripts/flights-push.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

@@ -1,3 +1,4 @@
+import type { FlightStats } from "../src/lib/flights"
 import type { HealthToday } from "../src/lib/health"
 import type { NowPlaying, SpotifyStats } from "../src/lib/spotify"
 import type { GitHubStats, NpmStats } from "../src/lib/stats"
@@ -127,4 +128,36 @@ export const healthToday: HealthToday = {
       breathingDisturbances: 3.1,
     },
   },
+}
+
+export const flightStats: FlightStats = {
+  updatedAt: "2026-11-15T12:08:37Z",
+  flights: 120,
+  distanceKm: 214_380,
+  hours: 362,
+  airports: 41,
+  airlines: 22,
+  countries: 19,
+  since: 2010,
+  topRoutes: [
+    { route: "LHR ⇄ MAD", count: 18 },
+    { route: "LGW ⇄ BCN", count: 9 },
+    { route: "LHR ⇄ JFK", count: 6 },
+    { route: "STN ⇄ OPO", count: 4 },
+    { route: "LGW ⇄ LIS", count: 3 },
+  ],
+  topAirlines: [
+    { name: "Iberia", count: 31 },
+    { name: "British Airways", count: 24 },
+    { name: "EasyJet", count: 15 },
+    { name: "Ryanair", count: 11 },
+    { name: "TAP Air Portugal", count: 6 },
+  ],
+  topAirports: [
+    { iata: "LHR", city: "London", count: 52 },
+    { iata: "MAD", city: "Madrid", count: 40 },
+    { iata: "LGW", city: "London", count: 23 },
+    { iata: "BCN", city: "Barcelona", count: 14 },
+    { iata: "JFK", city: "New York", count: 12 },
+  ],
 }

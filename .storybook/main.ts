@@ -38,6 +38,7 @@ const config: StorybookConfig = {
         { find: /^@\/lib\/stats$/, replacement: mock("stats") },
         { find: /^@\/lib\/spotify$/, replacement: mock("spotify") },
         { find: /^@\/lib\/health$/, replacement: mock("health") },
+        { find: /^@\/lib\/flights$/, replacement: mock("flights") },
         ...(Array.isArray(viteConfig.resolve?.alias)
           ? viteConfig.resolve.alias
           : []),

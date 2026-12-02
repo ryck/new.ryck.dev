@@ -5,19 +5,27 @@
  * https://github.com/LukasHaas/flighty-mcp.
  *
  *   pnpm flights:push
+ *   pnpm flights:push --local
  *
- * Needs FLIGHTS_WEBHOOK_TOKEN (in .env.local). FLIGHTS_API_URL sends them
- * elsewhere, such as the dev server.
+ * Also saves them to .flights/stats.json, where `pnpm dev` reads them without a
+ * Blob store. --local stops there, so it works offline and needs no token.
+ *
+ * Sending needs FLIGHTS_WEBHOOK_TOKEN (in .env.local). FLIGHTS_API_URL sends
+ * them elsewhere, such as the dev server.
  */
+import { mkdir, writeFile } from "node:fs/promises"
 import { homedir } from "node:os"
 import { DatabaseSync } from "node:sqlite"
 import { site } from "../src/content/site.ts"
-import type { Flights } from "../src/lib/flights.ts"
+import type { FlightStats, Flights } from "../src/lib/flights.ts"
 
+const LOCAL = process.argv.includes("--local")
+// Same file as src/lib/flights-store.ts reads in dev
+const FILE = ".flights/stats.json"
 const URL = process.env.FLIGHTS_API_URL ?? `${site.url}/api/flights`
 const TOKEN = process.env.FLIGHTS_WEBHOOK_TOKEN
-if (!TOKEN) {
-  console.error("Missing FLIGHTS_WEBHOOK_TOKEN")
+if (!LOCAL && !TOKEN) {
+  console.error("Missing FLIGHTS_WEBHOOK_TOKEN (or use --local)")
   process.exit(1)
 }
 const DB =
@@ -156,6 +164,13 @@ console.table({
   Countries: flights.countries,
   Since: flights.since,
 })
+
+// Stamped here, as the endpoint does when it saves them
+const saved: FlightStats = { ...flights, updatedAt: new Date().toISOString() }
+await mkdir(".flights", { recursive: true })
+await writeFile(FILE, `${JSON.stringify(saved, null, 2)}\n`)
+console.log(`Saved to ${FILE}`)
+if (LOCAL) process.exit(0)
 
 const response = await fetch(URL, {
   method: "POST",

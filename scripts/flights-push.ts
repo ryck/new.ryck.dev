@@ -27,28 +27,20 @@ const TOP = 5
 
 const db = new DatabaseSync(DB, { readOnly: true })
 
-// The owner is in the most friend links, or failing that has the most flights
-const owner = (db
-  .prepare(
-    `SELECT userId FROM (
-       SELECT senderUserId AS userId FROM ConnectedFriendRelationship WHERE deleted IS NULL
-       UNION ALL
-       SELECT receiverUserId FROM ConnectedFriendRelationship WHERE deleted IS NULL
-     ) GROUP BY userId ORDER BY COUNT(*) DESC LIMIT 1`
+// The account signed in to Flighty on this Mac. The database also holds
+// friends' flights, and guessing by who has the most of them can pick a friend
+const owner = db
+  .prepare(`SELECT remoteId AS userId FROM User WHERE remoteId IS NOT NULL`)
+  .all() as Array<{ userId: string }>
+if (owner.length !== 1) {
+  console.error(
+    `Expected one signed-in Flighty user, found ${owner.length}. Is Flighty signed in?`
   )
-  .get() ??
-  db
-    .prepare(
-      `SELECT userId FROM UserFlight WHERE deleted IS NULL
-       GROUP BY userId ORDER BY COUNT(*) DESC LIMIT 1`
-    )
-    .get()) as { userId: string } | undefined
-if (!owner) {
-  console.error("No flights in the Flighty database.")
   process.exit(1)
 }
 
-// The owner's flights that have taken off and weren't cancelled
+// Flights the owner was on (not just tracking, such as someone they're
+// picking up) that have taken off and weren't cancelled
 const FLOWN = `
   FROM Flight f
   JOIN UserFlight uf ON f.id = uf.flightId
@@ -56,9 +48,10 @@ const FLOWN = `
   JOIN Airport arr ON f.scheduledArrivalAirportId = arr.id
   JOIN Airline al ON f.airlineId = al.id
   WHERE uf.deleted IS NULL AND f.deleted IS NULL AND uf.userId = :owner
+    AND uf.isMyFlight
     AND NOT f.isCancelled
     AND f.departureScheduleGateOriginal < unixepoch()`
-const params = { owner: owner.userId }
+const params = { owner: owner[0].userId }
 
 const totals = db
   .prepare(

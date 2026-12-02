@@ -17,7 +17,11 @@ if (!response.ok) {
   process.exit(1)
 }
 
-const today = (await response.json()) as HealthToday | null
+// Empty (204) when the phone hasn't sent anything today
+const today =
+  response.status === 204
+    ? null
+    : ((await response.json()) as HealthToday | null)
 if (!today?.date) {
   console.log("Nothing to pull: the phone hasn't sent any numbers today.")
   process.exit(0)

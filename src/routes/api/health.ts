@@ -39,12 +39,14 @@ export const Route = createFileRoute("/api/health")({
         // Cached like the page and cleared on each export, so requests don't
         // each read from Blob, whose free tier caps reads
         await tagHealthResponse()
-        return Response.json(await getCurrentToday(), {
-          headers: {
-            "Cache-Control": "public, s-maxage=300, stale-while-revalidate=300",
-            "Access-Control-Allow-Origin": "*",
-          },
-        })
+        const headers = {
+          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=300",
+          "Access-Control-Allow-Origin": "*",
+        }
+        const today = await getCurrentToday()
+        // Nothing sent today: an empty response rather than a JSON null
+        if (!today) return new Response(null, { status: 204, headers })
+        return Response.json(today, { headers })
       },
     },
   },

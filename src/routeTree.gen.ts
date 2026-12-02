@@ -20,6 +20,7 @@ import { Route as ResumeRouteImport } from './routes/resume'
 import { Route as RssRouteImport } from './routes/rss'
 import { Route as SnowfallRouteImport } from './routes/snowfall'
 import { Route as StatsRouteImport } from './routes/stats'
+import { Route as UsesRouteImport } from './routes/uses'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
@@ -83,6 +84,11 @@ const StatsRoute = StatsRouteImport.update({
   path: '/stats',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UsesRoute = UsesRouteImport.update({
+  id: '/uses',
+  path: '/uses',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
@@ -131,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/rss': typeof RssRoute
   '/snowfall': typeof SnowfallRoute
   '/stats': typeof StatsRoute
+  '/uses': typeof UsesRoute
   '/api/health': typeof ApiHealthRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/random': typeof BlogRandomRoute
@@ -151,6 +158,7 @@ export interface FileRoutesByTo {
   '/rss': typeof RssRoute
   '/snowfall': typeof SnowfallRoute
   '/stats': typeof StatsRoute
+  '/uses': typeof UsesRoute
   '/api/health': typeof ApiHealthRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/random': typeof BlogRandomRoute
@@ -172,6 +180,7 @@ export interface FileRoutesById {
   '/rss': typeof RssRoute
   '/snowfall': typeof SnowfallRoute
   '/stats': typeof StatsRoute
+  '/uses': typeof UsesRoute
   '/api/health': typeof ApiHealthRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/random': typeof BlogRandomRoute
@@ -194,6 +203,7 @@ export interface FileRouteTypes {
     | '/rss'
     | '/snowfall'
     | '/stats'
+    | '/uses'
     | '/api/health'
     | '/blog/$slug'
     | '/blog/random'
@@ -214,6 +224,7 @@ export interface FileRouteTypes {
     | '/rss'
     | '/snowfall'
     | '/stats'
+    | '/uses'
     | '/api/health'
     | '/blog/$slug'
     | '/blog/random'
@@ -234,6 +245,7 @@ export interface FileRouteTypes {
     | '/rss'
     | '/snowfall'
     | '/stats'
+    | '/uses'
     | '/api/health'
     | '/blog/$slug'
     | '/blog/random'
@@ -255,6 +267,7 @@ export interface RootRouteChildren {
   RssRoute: typeof RssRoute
   SnowfallRoute: typeof SnowfallRoute
   StatsRoute: typeof StatsRoute
+  UsesRoute: typeof UsesRoute
   ApiHealthRoute: typeof ApiHealthRoute
   BlogSlugRoute: typeof BlogSlugRoute
   BlogRandomRoute: typeof BlogRandomRoute
@@ -343,6 +356,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StatsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/uses': {
+      id: '/uses'
+      path: '/uses'
+      fullPath: '/uses'
+      preLoaderRoute: typeof UsesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/health': {
       id: '/api/health'
       path: '/api/health'
@@ -407,6 +427,7 @@ const rootRouteChildren: RootRouteChildren = {
   RssRoute: RssRoute,
   SnowfallRoute: SnowfallRoute,
   StatsRoute: StatsRoute,
+  UsesRoute: UsesRoute,
   ApiHealthRoute: ApiHealthRoute,
   BlogSlugRoute: BlogSlugRoute,
   BlogRandomRoute: BlogRandomRoute,

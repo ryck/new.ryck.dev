@@ -9,6 +9,7 @@ const pages = [
   { path: "/blog", title: "Blog - ryck.dev" },
   { path: "/stats", title: "Stats - ryck.dev" },
   { path: "/icons", title: "Icons - ryck.dev" },
+  { path: "/uses", title: "Uses - ryck.dev" },
   {
     path: "/blog/unifi-usg-sky",
     title: "How to make your USG work with Sky Broadband - ryck.dev",

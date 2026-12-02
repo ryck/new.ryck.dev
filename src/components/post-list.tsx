@@ -60,9 +60,11 @@ export function PostList({ posts }: { posts: Array<PostMeta> }) {
                     </span>
                   </Badge>
                 )}
+                {/* As wide as the longest date, "28 Sept 2026", so the
+                    series badges beside it line up */}
                 <time
                   dateTime={post.publishedAt}
-                  className="font-mono text-xs whitespace-nowrap text-muted-foreground"
+                  className="min-w-[12ch] text-end font-mono text-xs whitespace-nowrap text-muted-foreground"
                 >
                   {formatDate(post.publishedAt, "full")}
                 </time>

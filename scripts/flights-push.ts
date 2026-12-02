@@ -58,9 +58,13 @@ const totals = db
     `SELECT
        COUNT(*) AS flights,
        SUM(f.distance) AS distanceKm,
+       -- Gate to gate: actual, else Flighty's estimate, else scheduled, which
+       -- matches the app's Flighty Passport
        SUM(
-         COALESCE(f.arrivalScheduleGateActual, f.arrivalScheduleGateOriginal)
-         - COALESCE(f.departureScheduleGateActual, f.departureScheduleGateOriginal)
+         COALESCE(f.arrivalScheduleGateActual, f.arrivalScheduleGateEstimated,
+           f.arrivalScheduleGateOriginal)
+         - COALESCE(f.departureScheduleGateActual,
+           f.departureScheduleGateEstimated, f.departureScheduleGateOriginal)
        ) / 3600.0 AS hours,
        MIN(strftime('%Y', f.departureScheduleGateOriginal, 'unixepoch')) AS since
      ${FLOWN}`

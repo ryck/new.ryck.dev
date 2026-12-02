@@ -99,7 +99,7 @@ const totals = db
   .get(params)
 ```
 
-Time in the air takes the best time Flighty has for each end of each flight: what actually happened, or failing that its estimate, or failing that the schedule. My first version went straight from actual to scheduled and came out three hours short of what the app says. With the estimate in the middle, it matches to the hour.
+Time in the air takes the best time Flighty has for each end of each flight: what actually happened, or failing that its estimate, or failing that the schedule. My first version went straight from actual to scheduled and came out three hours short of what the app says. With the estimate in the middle, it matches to the hour: 9d 5h.
 
 Airports and countries need both ends of every flight, so there's a second building block, with each end marked as a departure or an arrival:
 
@@ -338,7 +338,7 @@ The section is six stat cards and three top-five lists. Most of it reuses the co
 
 ### Time like Flighty shows it
 
-221 hours is hard to picture, so it's shown as days and hours, like the app does:
+221 hours is hard to picture, so the page shows it as 9d 5h, like the app does:
 
 ```tsx
 <Stat

@@ -14,6 +14,8 @@ export type Flights = {
   topRoutes: Array<{ route: string; count: number }>
   topAirlines: Array<{ name: string; count: number }>
   topAirports: Array<{ iata: string; city: string; count: number }>
+  /** Every country flown to or from, by landings there (ISO alpha-2 codes) */
+  countryVisits: Array<{ code: string; name: string; count: number }>
 }
 
 export type FlightStats = Flights & { updatedAt: string }
@@ -64,7 +66,11 @@ export function parseFlights(body: unknown): Flights | null {
     "iata",
     "city",
   ])
-  if (!topRoutes || !topAirlines || !topAirports) return null
+  const countryVisits = rows<Flights["countryVisits"][number]>(
+    data.countryVisits,
+    ["code", "name"]
+  )
+  if (!topRoutes || !topAirlines || !topAirports || !countryVisits) return null
 
   return {
     flights: data.flights as number,
@@ -77,6 +83,7 @@ export function parseFlights(body: unknown): Flights | null {
     topRoutes,
     topAirlines,
     topAirports,
+    countryVisits,
   }
 }
 

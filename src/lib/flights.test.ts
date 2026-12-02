@@ -13,6 +13,7 @@ const body = {
   topRoutes: [{ route: "LHR ⇄ MAD", count: 5 }],
   topAirlines: [{ name: "Iberia", count: 7 }],
   topAirports: [{ iata: "LHR", city: "London", count: 8 }],
+  countryVisits: [{ code: "ES", name: "Spain", count: 6 }],
 }
 
 describe("parseFlights", () => {
@@ -40,6 +41,7 @@ describe("parseFlights", () => {
     ["a negative total", { ...body, flights: -1 }],
     ["a list that isn't one", { ...body, topAirlines: {} }],
     ["a row without a count", { ...body, topRoutes: [{ route: "LHR ⇄ MAD" }] }],
+    ["no countries", { ...body, countryVisits: undefined }],
   ])("rejects %s", (_, value) => {
     expect(parseFlights(value)).toBeNull()
   })

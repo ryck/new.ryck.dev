@@ -68,7 +68,7 @@ import {
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { useState } from "react"
-import type { ReactNode } from "react"
+import type { CSSProperties, ReactNode } from "react"
 import type { Format } from "@number-flow/react"
 import { AnimatedNumber } from "@/components/animated-number"
 import { TerminalSection, revealStyle, slug } from "@/components/terminal"
@@ -90,6 +90,7 @@ import {
   ItemTitle,
 } from "@/components/ui/item"
 import { ActivityHeatmap } from "@/components/ui/activity-heatmap"
+import { Flag } from "@/components/flags/flag"
 import { Badge } from "@/components/ui/badge"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
@@ -189,6 +190,8 @@ function Stat({
   note,
   action,
   index,
+  children,
+  className,
 }: {
   label: string
   icon: LucideIcon
@@ -200,25 +203,36 @@ function Stat({
   note?: string
   action?: ReactNode
   index: number
+  /** Shown beside the value, filling the rest of the line */
+  children?: ReactNode
+  className?: string
 }) {
   return (
-    <Card data-reveal style={revealStyle(index)}>
+    <Card data-reveal style={revealStyle(index)} className={className}>
       <CardHeader>
         <CardDescription className="flex items-center gap-1.5">
           <Icon aria-hidden="true" className="size-3.5" />
           {label}
         </CardDescription>
-        <CardTitle className="text-3xl font-semibold tracking-tight tabular-nums">
-          {typeof value === "number" ? (
-            <AnimatedNumber value={value} format={format} prefix={prefix} />
-          ) : (
-            value
+        <CardTitle
+          className={cn(
+            "text-3xl font-semibold tracking-tight tabular-nums",
+            children && "flex items-center gap-4"
           )}
-          {unit && (
-            <span className="ms-1 text-sm font-normal text-muted-foreground">
-              {unit}
-            </span>
-          )}
+        >
+          <span className="shrink-0">
+            {typeof value === "number" ? (
+              <AnimatedNumber value={value} format={format} prefix={prefix} />
+            ) : (
+              value
+            )}
+            {unit && (
+              <span className="ms-1 text-sm font-normal text-muted-foreground">
+                {unit}
+              </span>
+            )}
+          </span>
+          {children && <div className="min-w-0 flex-1">{children}</div>}
         </CardTitle>
         {action && <CardAction>{action}</CardAction>}
       </CardHeader>
@@ -739,7 +753,8 @@ function Flights({ stats }: { stats: FlightStats }) {
   return (
     <TerminalSection label="Flights" command="flighty stats" className="pt-12">
       <div className="flex flex-col gap-3">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {/* On phones the wide cards take a whole row; dense fills the gaps */}
+        <div className="grid grid-flow-dense grid-cols-2 gap-3 sm:grid-cols-3">
           <Stat
             index={0}
             label="Flights"
@@ -751,6 +766,7 @@ function Flights({ stats }: { stats: FlightStats }) {
             index={1}
             label="Distance"
             icon={EarthIcon}
+            className="max-sm:col-span-2"
             value={stats.distanceKm}
             unit="km"
             action={
@@ -782,8 +798,14 @@ function Flights({ stats }: { stats: FlightStats }) {
             index={5}
             label="Countries"
             icon={FlagIcon}
+            className="max-sm:col-span-2"
             value={stats.countries}
-          />
+          >
+            {/* Missing until the first push that sends them */}
+            {stats.countryVisits?.length > 0 && (
+              <CountryFlags countries={stats.countryVisits} />
+            )}
+          </Stat>
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           {lists.map(({ title, icon: Icon, unit, items }) => (
@@ -812,6 +834,61 @@ function Flights({ stats }: { stats: FlightStats }) {
         </div>
       </div>
     </TerminalSection>
+  )
+}
+
+const visits = (count: number) => (count === 1 ? "visit" : "visits")
+
+/**
+ * The countries' flags scrolling past, most visited first. A second copy
+ * follows the first so the loop has no gap; it pauses on hover so a flag's
+ * name can be read, and stands still for reduced motion.
+ */
+function CountryFlags({
+  countries,
+}: {
+  countries: FlightStats["countryVisits"]
+}) {
+  const list = (copy: boolean) => (
+    <ul
+      aria-hidden={copy || undefined}
+      className="flex shrink-0 gap-2 pe-2 motion-reduce:data-copy:hidden"
+      data-copy={copy || undefined}
+    >
+      {countries.map(({ code, name, count }) => {
+        const label = `${name}: ${count} ${visits(count)}`
+        return (
+          <li key={code}>
+            <Tooltip>
+              <TooltipTrigger render={<span className="block" />}>
+                <Flag
+                  code={code}
+                  width={32}
+                  alt={copy ? "" : label}
+                  decorative={copy}
+                  // Clipped sideways, which lazy loading would treat as unseen
+                  loading="eager"
+                  className="h-6 w-8 rounded-sm ring-1 ring-foreground/10"
+                />
+              </TooltipTrigger>
+              <TooltipContent>{label}</TooltipContent>
+            </Tooltip>
+          </li>
+        )
+      })}
+    </ul>
+  )
+
+  return (
+    <div className="overflow-hidden mask-x-from-90% motion-reduce:overflow-x-auto">
+      <div
+        className="flex w-max animate-[marquee_var(--duration)_linear_infinite] hover:[animation-play-state:paused] motion-reduce:animate-none"
+        style={{ "--duration": `${countries.length * 2}s` } as CSSProperties}
+      >
+        {list(false)}
+        {list(true)}
+      </div>
+    </div>
   )
 }
 

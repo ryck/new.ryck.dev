@@ -74,9 +74,10 @@ const totals = db
 
 // Both ends of every flight, for airport and country counts
 const ends = `
-  SELECT dep.iata AS iata, dep.city AS city, dep.country AS country ${FLOWN}
+  SELECT dep.iata AS iata, dep.city AS city, dep.country AS country,
+    dep.countryCode AS code, 0 AS arrival ${FLOWN}
   UNION ALL
-  SELECT arr.iata, arr.city, arr.country ${FLOWN}`
+  SELECT arr.iata, arr.city, arr.country, arr.countryCode, 1 ${FLOWN}`
 
 const places = db
   .prepare(
@@ -113,6 +114,16 @@ const topAirports = db
   )
   .all(params) as Flights["topAirports"]
 
+// Visits: landings in each country, so a round trip is one visit each way.
+// Countries only flown out of are kept, with none
+const countryVisits = db
+  .prepare(
+    `SELECT UPPER(code) AS code, country AS name, SUM(arrival) AS count
+     FROM (${ends})
+     GROUP BY UPPER(code) ORDER BY count DESC, name`
+  )
+  .all(params) as Flights["countryVisits"]
+
 db.close()
 
 const flights: Flights = {
@@ -129,6 +140,7 @@ const flights: Flights = {
   })),
   topAirlines: topAirlines.map((row) => ({ ...row })),
   topAirports: topAirports.map((row) => ({ ...row })),
+  countryVisits: countryVisits.map((row) => ({ ...row })),
 }
 
 console.table({

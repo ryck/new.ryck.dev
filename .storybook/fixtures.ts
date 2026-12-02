@@ -160,4 +160,14 @@ export const flightStats: FlightStats = {
     { iata: "BCN", city: "Barcelona", count: 14 },
     { iata: "JFK", city: "New York", count: 12 },
   ],
+  countryVisits: [
+    { code: "ES", name: "Spain", count: 34 },
+    { code: "GB", name: "United Kingdom", count: 30 },
+    { code: "US", name: "United States", count: 8 },
+    { code: "PT", name: "Portugal", count: 6 },
+    { code: "FR", name: "France", count: 4 },
+    { code: "IT", name: "Italy", count: 3 },
+    { code: "DE", name: "Germany", count: 2 },
+    { code: "JP", name: "Japan", count: 1 },
+  ],
 }

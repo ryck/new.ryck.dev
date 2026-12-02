@@ -250,6 +250,13 @@
   }
 }
 
+/* One copy's width; the second copy then sits where the first began */
+@keyframes marquee {
+  to {
+    translate: -50%;
+  }
+}
+
 @keyframes terminal-blink {
   0% {
     opacity: 1;

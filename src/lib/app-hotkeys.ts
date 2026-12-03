@@ -56,7 +56,7 @@ export const appHotkeys = defineAppHotkeys({
   },
   "theme.cycle": {
     hotkey: ["T", "T"],
-    meta: { name: "Change theme", group: "General" },
+    meta: { name: "Toggle light and dark", group: "General" },
   },
   "contact.open": {
     hotkey: ["C", "C"],

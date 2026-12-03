@@ -12,7 +12,7 @@ import { useDetectedPlatform } from "@/hooks/use-platform"
 import { appHotkeys } from "@/lib/app-hotkeys"
 import { pages } from "@/lib/pages"
 import { celebrate } from "@/lib/confetti"
-import { cycleTheme } from "@/lib/theme"
+import { toggleTheme } from "@/lib/theme"
 
 const PlatformContext = createContext<HotkeyPlatform>("mac")
 
@@ -71,7 +71,7 @@ function GlobalHotkeys() {
     }))
   )
   useHotkey(hotkeys["nav.top"], scrollToTop)
-  useHotkey(hotkeys["theme.cycle"], cycleTheme)
+  useHotkey(hotkeys["theme.cycle"], toggleTheme)
   // Left out of the app hotkeys so the shortcuts dialog doesn't give it away;
   // the arrow keys still scroll the page while it's typed
   useHotkey(konamiCode, celebrate, { timeout: 2000, preventDefault: false })

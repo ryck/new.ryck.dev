@@ -1,9 +1,8 @@
+import { getReducedMotion } from "@/lib/motion"
+
 const STORAGE_KEY = "theme"
 
 export type ThemeChoice = "light" | "dark" | "system"
-
-/** The button steps through these in order. */
-const sequence: Array<ThemeChoice> = ["light", "dark", "system"]
 
 // Runs before first paint so the page never flashes the wrong theme. Without a
 // saved choice it follows the OS, and is dark unless the OS asks for light.
@@ -34,7 +33,7 @@ export function setTheme(choice: ThemeChoice) {
   const animate =
     dark !== root.classList.contains("dark") &&
     "startViewTransition" in document &&
-    !matchMedia("(prefers-reduced-motion: reduce)").matches
+    !getReducedMotion()
 
   const apply = () => {
     root.classList.toggle("dark", dark)
@@ -60,10 +59,14 @@ export function setTheme(choice: ThemeChoice) {
   }
 }
 
-/** Light, then dark, then back to following the OS. */
-export function cycleTheme() {
-  const next = sequence[(sequence.indexOf(getThemeChoice()) + 1) % 3]
-  setTheme(next)
+/**
+ * The other one of light and dark, from whatever's showing, even when that
+ * came from the OS. Following the OS again is in the theme menu.
+ */
+export function toggleTheme() {
+  setTheme(
+    document.documentElement.classList.contains("dark") ? "light" : "dark"
+  )
 }
 
 /** Calls back when the theme choice changes, e.g. from ⌘K. */

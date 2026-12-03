@@ -36,7 +36,7 @@ import { scrollToTop, usePlatform } from "@/components/keyboard-shortcuts"
 import { socialLinks } from "@/content/site"
 import { pages } from "@/lib/pages"
 import { getPosts, postYear } from "@/lib/posts"
-import { cycleTheme } from "@/lib/theme"
+import { toggleTheme } from "@/lib/theme"
 
 export function CommandMenu() {
   const [open, setOpen] = useState(false)
@@ -111,7 +111,7 @@ export function CommandMenu() {
               </CommandGroup>
               <CommandSeparator />
               <CommandGroup heading="Actions">
-                <CommandItem onSelect={() => run(cycleTheme)}>
+                <CommandItem onSelect={() => run(toggleTheme)}>
                   <SunMoonIcon />
                   Toggle theme
                   {hotkeys["theme.cycle"].hotkey && (

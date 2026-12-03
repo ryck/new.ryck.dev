@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useMemo, useState, useSyncExternalStore } from "react"
 import type { ExpressionSpecification } from "maplibre-gl"
 import { Flag } from "@/components/flags/flag"
 import {
@@ -36,6 +36,19 @@ const LABELS: Record<RouteType, string> = {
   international: "International",
   longHaul: "Long haul",
 }
+
+// The site's theme is the "dark" class on <html>, or its absence. mapcn
+// only sees a "light" class as light, and would stay dark after a switch
+function subscribeToDark(callback: () => void) {
+  const observer = new MutationObserver(callback)
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  })
+  return () => observer.disconnect()
+}
+const siteTheme = (): "light" | "dark" =>
+  document.documentElement.classList.contains("dark") ? "dark" : "light"
 
 const flightsLabel = (count: number) =>
   `${count} ${count === 1 ? "flight" : "flights"}`
@@ -80,8 +93,15 @@ export function FlightMap({
     ] as [[number, number], [number, number]]
   }, [airports])
 
+  const theme = useSyncExternalStore(
+    subscribeToDark,
+    siteTheme,
+    () => "dark" as const
+  )
+
   return (
     <Map
+      theme={theme}
       bounds={bounds}
       // More on the right, clear of the zoom buttons
       fitBoundsOptions={{

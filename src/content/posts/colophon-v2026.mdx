@@ -1,6 +1,7 @@
 ---
 title: Colophon v2026
 publishedAt: '2026-11-20'
+updatedAt: '2026-12-03'
 published: true
 summary: How this site is made, and why, from the framework to the tests.
 categories:
@@ -22,6 +23,69 @@ The site is built with [TanStack Start](https://tanstack.com/start) and [TanStac
 What I like about TanStack is that everything is typed end to end: routes, links, search parameters and the data each page loads. A typo in a link is a type error before it's ever a 404.
 
 It's hosted on [Vercel](https://vercel.com/), which also runs the server functions and stores a little data in [Vercel Blob](https://vercel.com/docs/vercel-blob).
+
+## The TanStack stack
+
+Start and Router aren't the only TanStack libraries here. I didn't pick them as a set, but they've ended up working together better than anything I'd have put together from separate projects:
+
+- **[Start](https://tanstack.com/start)** renders the pages and runs the server functions. A server function is an ordinary function I call from the browser, and Start turns it into a request.
+- **[Router](https://tanstack.com/router)** matches the URL to a page and loads its data first, so [Stats](/stats) arrives with its numbers in it.
+- **[Query](https://tanstack.com/query)** keeps data in the browser fresh. The now playing card on the home page asks Spotify again every 30 seconds, and stops while the tab is hidden. How that works is in [Spotify on my website](/blog/spotify-on-my-website).
+- **[Hotkeys](https://tanstack.com/hotkeys)** does the keyboard shortcuts: <kbd>G</kbd> <kbd>S</kbd> goes to Stats, <kbd>⌘</kbd> <kbd>K</kbd> opens search.
+- **[Devtools](https://tanstack.com/devtools)** puts the debugging panels for Router, Query and Hotkeys in one place, in the corner of the page while I'm working on it.
+
+What they share is that each one types what you give it, and hands those types to the next.
+
+The clearest example is the list of pages. One list has each page's route and its shortcut, and both are checked:
+
+```ts
+export const pages = [
+  { to: "/", label: "Home", icon: HouseIcon, hotkey: "nav.home" },
+  { to: "/stats", label: "Stats", icon: ChartColumnIcon, hotkey: "nav.stats" },
+  // …
+] as const satisfies ReadonlyArray<{
+  to: string
+  label: string
+  icon: LucideIcon
+  hotkey: AppHotkeyId
+}>
+```
+
+`AppHotkeyId` comes from Hotkeys, from the shortcuts defined once with `defineAppHotkeys`. The routes go to Router's `navigate`, which only accepts routes that exist. The same list makes both the shortcuts and the pages in the ⌘K menu:
+
+```tsx
+useHotkeys(
+  pages.map(({ to, hotkey }) => ({
+    hotkey: hotkeys[hotkey],
+    callback: () => navigate({ to }),
+  }))
+)
+```
+
+The keyboard shortcuts dialog reads them back from Hotkeys, grouped as they were defined, so a new shortcut shows up there on its own. Rename a route or a shortcut and every place that uses it is a type error, in the editor, before it's a broken link.
+
+Server functions work the same way across the gap between server and browser. A type written once on the server reaches the page through Router's loader, or a component through Query, with nothing in between to keep in step. Change what Spotify's function returns and the now playing card stops compiling.
+
+They're also built to be put together. Router has a `Wrap` option for providers like Query's, and Devtools takes a panel from each of the others:
+
+```tsx
+<TanStackDevtools
+  config={{ position: "bottom-right" }}
+  plugins={[
+    { name: "Tanstack Router", render: <TanStackRouterDevtoolsPanel /> },
+    { name: "Tanstack Query", render: <ReactQueryDevtoolsPanel /> },
+    { name: "Tanstack Hotkeys", render: <HotkeysDevtoolsPanel /> },
+  ]}
+/>
+```
+
+One button opens all three. Router shows the route that matched and what its loader returned. Query shows what's cached, when it was fetched and when it'll go stale, and refetches on demand. Hotkeys lists every shortcut that's listening, and the keys you're holding down. In production the panels are replaced with ones that render nothing, so none of it reaches visitors.
+
+There was one catch. At first the Hotkeys panel said there were no shortcuts at all, while <kbd>G</kbd> <kbd>B</kbd> went to the blog as usual. The devtools needs one exact version of the Hotkeys core, and my version of `@tanstack/react-hotkeys` used an older one. So there were two copies, the site registered its shortcuts with one, and the panel was looking at the other. `pnpm why @tanstack/hotkeys` showed both, and pinning the two packages to versions built on the same core fixed it. Hotkeys is still in beta, and its devtools are released in step with it, so they get upgraded together.
+
+The libraries also look alike: options objects, hooks named for what they do, no magic. Learning one made the next one quicker.
+
+And the packages ship [Intent](https://tanstack.com/intent) skills: instructions for coding agents, in `node_modules`, written for the exact version installed. When I added Query, the router's "Router + Query" skill was there, and it's where the warning about one `QueryClient` per request comes from. Documentation that's always the right version is rarer than it should be.
 
 ## The design
 

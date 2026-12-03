@@ -2,7 +2,7 @@
 title: Spotify on my website
 publishedAt: '2026-12-05'
 published: true
-summary: How the home page shows what I'm listening to right now, kept fresh by TanStack Query, with an equalizer that only pretends to hear the music; how the Stats page shows my top artists, top tracks and the last few songs I played; and why the TanStack libraries work so well together.
+summary: How the home page shows what I'm listening to right now, kept fresh by TanStack Query, with an equalizer that only pretends to hear the music, and how the Stats page shows my top artists, top tracks and the last few songs I played.
 categories:
   - Internet
   - Personal
@@ -206,6 +206,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
 }
 ```
 
+Query is one of several TanStack libraries on this site now. How they fit together is in the [colophon](/blog/colophon-v2026#the-tanstack-stack).
+
 ### An equalizer that can't hear anything
 
 The card has four bars that bounce like an equalizer. Spotify doesn't share the audio, of course, so there's nothing to listen to. The bars follow random noise instead.
@@ -316,71 +318,6 @@ const playedAt = new Intl.DateTimeFormat("en-GB", {
 ```
 
 The page is rendered on the server, in UTC, and then again in your browser, in your time zone. Without a fixed zone, the two would print different times for the same play, and React would complain about the mismatch. And it's my listening history, so my time zone is the one that makes sense anyway.
-
-## The TanStack pieces fit together
-
-Query is the fifth TanStack library on this site. I didn't pick them as a set, but they've ended up working together better than anything I'd have put together from separate projects:
-
-- **[Start](https://tanstack.com/start)** renders the pages and runs the server functions. `getNowPlaying` and `getSpotifyStats` are ordinary functions I call from the browser, and Start turns them into requests.
-- **[Router](https://tanstack.com/router)** loads the Stats page's data in its `loader`, so the page arrives with the lists in it, and now hosts Query's provider through `Wrap`.
-- **[Query](https://tanstack.com/query)** keeps the now playing card fresh, with the server function as its `queryFn`.
-- **[Hotkeys](https://tanstack.com/hotkeys)** does the keyboard shortcuts: <kbd>G</kbd> <kbd>S</kbd> goes to Stats, <kbd>⌘</kbd> <kbd>K</kbd> opens search.
-- **[Devtools](https://tanstack.com/devtools)** puts the debugging panels for Router, Query and Hotkeys in one place, in the corner of the page while I'm working on it.
-
-What they share is that each one types what you give it, and hands those types to the next.
-
-The clearest example is the list of pages. One list has each page's route and its shortcut, and both are checked:
-
-```ts
-export const pages = [
-  { to: "/", label: "Home", icon: HouseIcon, hotkey: "nav.home" },
-  { to: "/stats", label: "Stats", icon: ChartColumnIcon, hotkey: "nav.stats" },
-  // …
-] as const satisfies ReadonlyArray<{
-  to: string
-  label: string
-  icon: LucideIcon
-  hotkey: AppHotkeyId
-}>
-```
-
-`AppHotkeyId` comes from Hotkeys, from the shortcuts defined once with `defineAppHotkeys`. The routes go to Router's `navigate`, which only accepts routes that exist. The same list makes both the shortcuts and the pages in the ⌘K menu:
-
-```tsx
-useHotkeys(
-  pages.map(({ to, hotkey }) => ({
-    hotkey: hotkeys[hotkey],
-    callback: () => navigate({ to }),
-  }))
-)
-```
-
-The keyboard shortcuts dialog reads them back from Hotkeys, grouped as they were defined, so a new shortcut shows up there on its own.
-
-Rename a route or a shortcut and every place that uses it is a type error, in the editor, before it's a broken link.
-
-The server functions work the same way across the gap between server and browser. A type written once, in `src/lib/spotify.ts`, reaches the Stats page through Router's loader and the now playing card through Query, with nothing in between to keep in step.
-
-And they're built to be put together. Router has `Wrap` for providers like Query's, and Devtools takes a panel from each of the others:
-
-```tsx
-<TanStackDevtools
-  config={{ position: "bottom-right" }}
-  plugins={[
-    { name: "Tanstack Router", render: <TanStackRouterDevtoolsPanel /> },
-    { name: "Tanstack Query", render: <ReactQueryDevtoolsPanel /> },
-    { name: "Tanstack Hotkeys", render: <HotkeysDevtoolsPanel /> },
-  ]}
-/>
-```
-
-One button in the corner opens all three. Router shows the route that matched and what its loader returned. Query shows `["spotify", "now-playing"]`, when it was last fetched and when it'll go stale, and can refetch it on demand, which beats waiting for a song to change. Hotkeys lists every shortcut that's listening, and the keys you're holding down. In production the panels are replaced with ones that render nothing, so none of it reaches visitors.
-
-There was one catch. At first the Hotkeys panel said there were no shortcuts at all, while <kbd>G</kbd> <kbd>B</kbd> went to the blog as usual. The devtools needs one exact version of the Hotkeys core, and my version of `@tanstack/react-hotkeys` used an older one. So there were two copies, the site registered its shortcuts with one, and the panel was looking at the other. `pnpm why @tanstack/hotkeys` showed both, and pinning the two packages to versions built on the same core fixed it. Hotkeys is still in beta, and its devtools are released in step with it, so they get upgraded together.
-
-They also look alike: options objects, hooks named for what they do, no magic. Learning one made the next one quicker.
-
-There's one more thing they share. The packages ship [Intent](https://tanstack.com/intent) skills: instructions for coding agents, in `node_modules`, written for the exact version installed. When I moved the card to Query, the router's "Router + Query" skill was there, and it's where the warning about one `QueryClient` per request comes from. Documentation that's always the right version is rarer than it should be.
 
 ## What I learnt
 

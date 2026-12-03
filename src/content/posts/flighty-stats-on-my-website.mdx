@@ -509,21 +509,49 @@ A few details make it nicer to use:
 
 ### When it was last updated
 
-The numbers only change when I push them, so the section says when that was, with the same badge as [Health](/stats#health). The endpoint already stamps every push with `updatedAt`, so the payload didn't need anything new:
+The numbers only change when I push them, so the section says when that was, beside the prompt. The endpoint already stamps every push with `updatedAt`, so the payload didn't need anything new.
+
+[Health](/stats#health) uses the same component. It's an icon and a short date, and the whole date and time shows in a tooltip:
+
+```tsx
+const updatedFull = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "long",
+  timeStyle: "short",
+  timeZone: "Europe/London",
+})
+
+function Updated({ at, icon: Icon, format }: {
+  at: string
+  icon: LucideIcon
+  format: Intl.DateTimeFormat
+}) {
+  const date = new Date(at)
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={<time dateTime={at} className="flex cursor-help items-center gap-1.5" />}
+      >
+        <Icon aria-hidden="true" className="size-3.5" />
+        <span className="sr-only">Updated</span>
+        {format.format(date)}
+      </TooltipTrigger>
+      <TooltipContent>Updated {updatedFull.format(date)}</TooltipContent>
+    </Tooltip>
+  )
+}
+```
+
+Health gets a clock and the time, as its numbers are always today's. Flights gets a calendar and the date, like "2 Dec 2026", because a push can be weeks old, and a time on its own would make it look fresh:
 
 ```tsx
 <TerminalSection
   label="Flights"
   command="flighty stats"
-  action={
-    <Badge render={<time dateTime={stats.updatedAt} />}>
-      Updated {fullDate.format(new Date(stats.updatedAt))}
-    </Badge>
-  }
+  action={<Updated at={stats.updatedAt} icon={CalendarIcon} format={fullDate} />}
 >
 ```
 
-Health shows only the time, as its numbers are always today's. Flights shows the date, like "Updated 2 Dec 2026", because a push can be weeks old, and a time on its own would make it look fresh.
+The word "Updated" is only in the tooltip and for screen readers. On screen, the icon says enough.
 
 ## After a trip
 

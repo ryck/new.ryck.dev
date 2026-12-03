@@ -829,7 +829,19 @@ function Flights({ stats }: { stats: FlightStats }) {
   ]
 
   return (
-    <TerminalSection label="Flights" command="flighty stats" className="pt-12">
+    <TerminalSection
+      label="Flights"
+      command="flighty stats"
+      className="pt-12"
+      action={
+        <Badge
+          render={<time dateTime={stats.updatedAt} />}
+          className="tabular-nums"
+        >
+          Updated {fullDate.format(new Date(stats.updatedAt))}
+        </Badge>
+      }
+    >
       <div className="flex flex-col gap-3">
         {/* On phones the wide cards take a whole row; dense fills the gaps */}
         <div className="grid grid-flow-dense grid-cols-2 gap-3 sm:grid-cols-3">

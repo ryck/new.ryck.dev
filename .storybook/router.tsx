@@ -1,5 +1,6 @@
 import { createContext, use, useState } from "react"
 import type { ComponentType, ReactNode } from "react"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import {
   Outlet,
   RouterProvider,
@@ -17,12 +18,16 @@ import { SiteFooter } from "../src/components/site-footer"
 import { SiteHeader } from "../src/components/site-header"
 import { TooltipProvider } from "../src/components/ui/tooltip"
 
-/** The providers the app wraps every page in (see src/routes/__root.tsx). */
+/** The providers the app wraps every page in (see src/routes/__root.tsx and src/router.tsx). */
 export function AppProviders({ children }: { children: ReactNode }) {
+  // One per story, so a story's mocked data never shows up in the next one
+  const [queryClient] = useState(() => new QueryClient())
   return (
-    <KeyboardShortcutsProvider platform="mac">
-      <TooltipProvider>{children}</TooltipProvider>
-    </KeyboardShortcutsProvider>
+    <QueryClientProvider client={queryClient}>
+      <KeyboardShortcutsProvider platform="mac">
+        <TooltipProvider>{children}</TooltipProvider>
+      </KeyboardShortcutsProvider>
+    </QueryClientProvider>
   )
 }
 

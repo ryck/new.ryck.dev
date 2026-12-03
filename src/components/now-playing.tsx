@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { ArrowUpRightIcon } from "lucide-react"
 import { TerminalSection } from "@/components/terminal"
 import { BarVisualizer } from "@/components/ui/bar-visualizer"
@@ -13,7 +14,6 @@ import {
 } from "@/components/ui/item"
 import { useReducedMotion } from "@/hooks/use-reduced-motion"
 import { getNowPlaying } from "@/lib/spotify"
-import type { NowPlaying as Track } from "@/lib/spotify"
 
 const POLL_INTERVAL = 30_000
 const BAR_COUNT = 4
@@ -23,25 +23,13 @@ const RESTING_LEVELS = [0.55, 1, 0.75, 0.45]
 
 /** Shows what Rick is listening to on Spotify; renders nothing when nothing is playing. */
 export function NowPlaying() {
-  const [track, setTrack] = useState<Track | null>(null)
-
-  // Fetched after load so the Spotify API never slows down the page
-  useEffect(() => {
-    let cancelled = false
-    const update = () =>
-      getNowPlaying()
-        .then((next) => !cancelled && setTrack(next))
-        .catch(() => !cancelled && setTrack(null))
-
-    update()
-    const interval = setInterval(() => {
-      if (document.visibilityState === "visible") update()
-    }, POLL_INTERVAL)
-    return () => {
-      cancelled = true
-      clearInterval(interval)
-    }
-  }, [])
+  // Fetched after load so the Spotify API never slows down the page. Polling
+  // pauses while the tab is hidden, and refetches when it's shown again
+  const { data: track } = useQuery({
+    queryKey: ["spotify", "now-playing"],
+    queryFn: () => getNowPlaying(),
+    refetchInterval: POLL_INTERVAL,
+  })
 
   if (!track) return null
 

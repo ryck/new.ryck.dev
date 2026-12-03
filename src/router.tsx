@@ -1,7 +1,11 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { createRouter as createTanStackRouter } from "@tanstack/react-router"
 import { routeTree } from "./routeTree.gen"
 
 export function getRouter() {
+  // One per router, so the server never shares cached data between requests
+  const queryClient = new QueryClient()
+
   const router = createTanStackRouter({
     routeTree,
 
@@ -11,6 +15,9 @@ export function getRouter() {
     defaultViewTransition: true,
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
+    Wrap: ({ children }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    ),
   })
 
   return router

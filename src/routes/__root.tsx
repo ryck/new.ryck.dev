@@ -7,6 +7,8 @@ import {
 import type { AnyRouteMatch } from "@tanstack/react-router"
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
 import { TanStackDevtools } from "@tanstack/react-devtools"
+import { HotkeysDevtoolsPanel } from "@tanstack/react-hotkeys-devtools"
+import { ReactQueryDevtoolsPanel } from "@tanstack/react-query-devtools"
 import { Analytics } from "@vercel/analytics/react"
 import { useEffect } from "react"
 
@@ -149,6 +151,14 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             {
               name: "Tanstack Router",
               render: <TanStackRouterDevtoolsPanel />,
+            },
+            {
+              name: "Tanstack Query",
+              render: <ReactQueryDevtoolsPanel />,
+            },
+            {
+              name: "Tanstack Hotkeys",
+              render: <HotkeysDevtoolsPanel />,
             },
           ]}
         />

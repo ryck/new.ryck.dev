@@ -74,6 +74,7 @@ import { useState } from "react"
 import type { CSSProperties, ReactNode } from "react"
 import type { Format } from "@number-flow/react"
 import { AnimatedNumber } from "@/components/animated-number"
+import { FlightMap } from "@/components/flight-map"
 import { TerminalSection, revealStyle, slug } from "@/components/terminal"
 import {
   Card,
@@ -947,6 +948,18 @@ function Flights({ stats }: { stats: FlightStats }) {
             )}
           </Stat>
         </div>
+        {/* Missing until the first push that sends them */}
+        {stats.routes?.length > 0 && (
+          <Card data-reveal className="h-80 overflow-hidden p-0">
+            <h3 className="sr-only">
+              Map of the {stats.routes.length} routes I've flown
+            </h3>
+            <FlightMap
+              routes={stats.routes}
+              airports={stats.airportLocations}
+            />
+          </Card>
+        )}
         <div className="grid gap-3 sm:grid-cols-3">
           {lists.map(({ title, icon: Icon, unit, items }) => (
             <Card key={title} data-reveal>

@@ -98,7 +98,7 @@ export function mdxPlugin() {
             rehypeShiki,
             {
               // Colours come from CSS variables, switched by the .dark class in styles.css
-              themes: { light: "github-light", dark: "github-dark" },
+              themes: { light: "github-light", dark: "github-dark-default" },
               defaultColor: false,
               defaultLanguage: "text",
               fallbackLanguage: "text",

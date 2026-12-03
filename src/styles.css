@@ -5,6 +5,20 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
 
+/* Motion follows <html data-motion>, which the head script sets from the
+   theme menu's "Reduce motion" or the OS. Without JavaScript there's no
+   attribute, and the page keeps still */
+@custom-variant motion-safe {
+  &:where([data-motion="full"], [data-motion="full"] *) {
+    @slot;
+  }
+}
+@custom-variant motion-reduce {
+  &:where(:root:not([data-motion="full"]), :root:not([data-motion="full"]) *) {
+    @slot;
+  }
+}
+
 /* Dark mode is for screens: printing always uses the light theme */
 @custom-variant dark {
   @media screen {
@@ -312,7 +326,7 @@
   .reading-progress {
     display: none;
 
-    @media (prefers-reduced-motion: no-preference) {
+    [data-motion="full"] & {
       @supports (
         (animation-timeline: scroll()) and (animation-range: 0% 100%)
       ) {
@@ -392,7 +406,7 @@
   .site-header:is(:hover, :focus-within) .wordmark-cursor {
     opacity: 1;
 
-    @media (prefers-reduced-motion: no-preference) {
+    [data-motion="full"] & {
       animation: terminal-blink 1s step-end infinite;
     }
   }
@@ -431,7 +445,7 @@
     display: block;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
+  [data-motion="full"] {
     [data-indicator="ready"] > .nav-indicator {
       transition-property: translate, width, scale;
       transition-duration: 300ms;
@@ -440,85 +454,89 @@
   }
 
   /* Without JS or with reduced motion, everything is shown as-is, and so is
-     a printed page, where sections not yet scrolled to would print blank */
-  @media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-    /* Kept quick so the cards are in place before their numbers count up */
-    .terminal {
-      --type-speed: 12ms;
-      /* Rows start fading in while long commands are still typing */
-      --reveal-after: min(calc(var(--chars) * var(--type-speed)), 150ms);
-    }
+     a printed page, where sections not yet scrolled to would print blank.
+     The motion attribute is only there with JS */
+  @media screen {
+    [data-motion="full"] {
+      /* Kept quick so the cards are in place before their numbers count up */
+      .terminal {
+        --type-speed: 12ms;
+        /* Rows start fading in while long commands are still typing */
+        --reveal-after: min(calc(var(--chars) * var(--type-speed)), 150ms);
+      }
 
-    .terminal-cursor {
-      opacity: 0;
-    }
+      .terminal-cursor {
+        opacity: 0;
+      }
 
-    .terminal[data-state="waiting"] .terminal-command {
-      clip-path: inset(0 100% 0 0);
-    }
+      .terminal[data-state="waiting"] .terminal-command {
+        clip-path: inset(0 100% 0 0);
+      }
 
-    .terminal[data-state="waiting"] .terminal-cursor {
-      translate: calc(var(--chars) * -1ch);
-    }
+      .terminal[data-state="waiting"] .terminal-cursor {
+        translate: calc(var(--chars) * -1ch);
+      }
 
-    .terminal[data-state="visible"] .terminal-command {
-      animation: terminal-type calc(var(--chars) * var(--type-speed))
-        steps(var(--chars)) both;
-    }
+      .terminal[data-state="visible"] .terminal-command {
+        animation: terminal-type calc(var(--chars) * var(--type-speed))
+          steps(var(--chars)) both;
+      }
 
-    /* The cursor follows the typing, blinks a few times, then hides (under 5s,
+      /* The cursor follows the typing, blinks a few times, then hides (under 5s,
        so no pause control is needed); hovering the section blinks it again */
-    .terminal[data-state="visible"] .terminal-cursor {
-      animation:
-        terminal-cursor-follow calc(var(--chars) * var(--type-speed))
-          steps(var(--chars)) both,
-        terminal-blink 1s step-end 4;
-    }
+      .terminal[data-state="visible"] .terminal-cursor {
+        animation:
+          terminal-cursor-follow calc(var(--chars) * var(--type-speed))
+            steps(var(--chars)) both,
+          terminal-blink 1s step-end 4;
+      }
 
-    .terminal[data-state="visible"]:hover .terminal-cursor {
-      animation-iteration-count: 1, infinite;
-    }
+      .terminal[data-state="visible"]:hover .terminal-cursor {
+        animation-iteration-count: 1, infinite;
+      }
 
-    /* Rows fade up one after another as the heading types out */
-    .terminal [data-reveal] {
-      --stagger: 25ms;
-      transition:
-        opacity 150ms ease-out,
-        translate 150ms ease-out;
-      /* Capped so long lists (a year of posts) don't keep fading in */
-      transition-delay: calc(
-        var(--reveal-after) + min(var(--i, 0) * var(--stagger), 150ms)
-      );
-      transition-delay: calc(
-        var(--reveal-after) + min((sibling-index() - 1) * var(--stagger), 150ms)
-      );
-    }
+      /* Rows fade up one after another as the heading types out */
+      .terminal [data-reveal] {
+        --stagger: 25ms;
+        transition:
+          opacity 150ms ease-out,
+          translate 150ms ease-out;
+        /* Capped so long lists (a year of posts) don't keep fading in */
+        transition-delay: calc(
+          var(--reveal-after) + min(var(--i, 0) * var(--stagger), 150ms)
+        );
+        transition-delay: calc(
+          var(--reveal-after) +
+            min((sibling-index() - 1) * var(--stagger), 150ms)
+        );
+      }
 
-    /* The Bluesky logo flutters while its link is hovered or focused */
-    :is(:hover, :focus-visible) > .bluesky-butterfly {
-      animation: butterfly-flutter 450ms ease-in-out 2;
-    }
+      /* The Bluesky logo flutters while its link is hovered or focused */
+      :is(:hover, :focus-visible) > .bluesky-butterfly {
+        animation: butterfly-flutter 450ms ease-in-out 2;
+      }
 
-    .terminal[data-state="waiting"] [data-reveal] {
-      opacity: 0;
-      translate: 0 0.25rem;
+      .terminal[data-state="waiting"] [data-reveal] {
+        opacity: 0;
+        translate: 0 0.25rem;
+      }
     }
 
     /* Page changes cross-fade quicker than the browser's 250ms */
-    ::view-transition-group(*),
-    ::view-transition-old(*),
-    ::view-transition-new(*) {
+    [data-motion="full"]::view-transition-group(*),
+    [data-motion="full"]::view-transition-old(*),
+    [data-motion="full"]::view-transition-new(*) {
       animation-duration: 150ms;
     }
 
     /* A theme change wipes the new theme in diagonally from the top left,
        over a still snapshot of the old one. Effect by @rds_agi, via chanhdai.com */
-    html[data-theme-transition]::view-transition-old(root) {
+    html[data-motion="full"][data-theme-transition]::view-transition-old(root) {
       animation: none;
       z-index: -1;
     }
 
-    html[data-theme-transition]::view-transition-new(root) {
+    html[data-motion="full"][data-theme-transition]::view-transition-new(root) {
       mask: url("./theme-reveal-mask.svg") top left / 0 no-repeat;
       animation: theme-reveal 1.5s both;
     }
@@ -547,7 +565,7 @@
     /* Jumps to a section, and focus moves, land below the sticky header */
     scroll-padding-top: calc(var(--header-height) + 1rem);
 
-    @media (prefers-reduced-motion: no-preference) {
+    &[data-motion="full"] {
       scroll-behavior: smooth;
     }
   }

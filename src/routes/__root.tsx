@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button"
 import { Toaster } from "@/components/ui/toast"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { profileUrls, site } from "@/content/site"
+import { motionScript } from "@/lib/motion"
 import { themeScript } from "@/lib/theme"
 import { ogImageMeta } from "@/lib/og"
 import { registerServiceWorker } from "@/lib/service-worker"
@@ -101,7 +102,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     // The theme script sets the "dark" class before React hydrates
     <html lang="en" suppressHydrationWarning>
       <head>
-        <ScriptOnce>{themeScript}</ScriptOnce>
+        <ScriptOnce>{`${themeScript};${motionScript}`}</ScriptOnce>
         <HeadContent />
         {/* Browser UI colour for each theme; written here because head() keeps one meta per name */}
         <meta

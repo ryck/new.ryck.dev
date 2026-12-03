@@ -1,6 +1,8 @@
-import { motion, useReducedMotionConfig } from "motion/react"
+import { MotionConfigContext, motion } from "motion/react"
 import type { Transition } from "motion/react"
+import { useContext } from "react"
 import type { ComponentProps } from "react"
+import { useReducedMotion } from "@/hooks/use-reduced-motion"
 import { cn } from "cn"
 
 // Traced from a scan of the signature, one path per pen stroke, in the order
@@ -48,7 +50,12 @@ export function Signature({
   className,
   ...props
 }: SignatureProps) {
-  const reduce = useReducedMotionConfig()
+  // A MotionConfig around it decides, as in the stories; otherwise the
+  // site's setting, which follows the OS unless changed in the theme menu
+  const { reducedMotion } = useContext(MotionConfigContext)
+  const siteReduces = useReducedMotion()
+  const reduce =
+    reducedMotion === "always" || (reducedMotion !== "never" && siteReduces)
   const timings = STROKES.map(({ length }, index) => ({
     delay:
       delay +

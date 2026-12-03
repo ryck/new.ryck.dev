@@ -7,6 +7,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react"
+import { reducedMotionQuery } from "@/lib/motion"
 
 const canvasDimensionLimits = new WeakMap<
   WebGLRenderingContext | WebGL2RenderingContext,
@@ -734,7 +735,8 @@ export function createBlaze(
   let running = false
   let visible = true
 
-  const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
+  // The site's setting, which follows the OS unless changed in the theme menu
+  const motionQuery = reducedMotionQuery()
   let reducedMotion = motionQuery.matches
 
   function frame(now: number) {

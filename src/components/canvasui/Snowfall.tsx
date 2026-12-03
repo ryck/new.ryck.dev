@@ -7,6 +7,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react"
+import { reducedMotionQuery } from "@/lib/motion"
 
 type HtmlInCanvasContext = CanvasRenderingContext2D & {
   drawElementImage: (element: Element, x: number, y: number) => DOMMatrix | void
@@ -520,7 +521,8 @@ export function createSnowfall(
   let running = false
   let visible = true
 
-  const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
+  // The site's setting, which follows the OS unless changed in the theme menu
+  const motionQuery = reducedMotionQuery()
   let reducedMotion = motionQuery.matches
 
   function frame(now: number) {

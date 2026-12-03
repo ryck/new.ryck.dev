@@ -1,4 +1,4 @@
-import { useReducedMotion } from "motion/react"
+import { useReducedMotion } from "@/hooks/use-reduced-motion"
 import { useEffect, useMemo, useRef, useState } from "react"
 import type { ReactNode } from "react"
 import {

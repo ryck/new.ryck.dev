@@ -7,17 +7,10 @@ import {
   useSyncExternalStore,
 } from "react"
 import { useInView } from "@/hooks/use-in-view"
+import { getReducedMotion, subscribeToMotion } from "@/lib/motion"
 
 // Loaded with the first number to scroll into view, not with the page
 const NumberFlow = lazy(() => import("@number-flow/react"))
-
-const reducedMotion = "(prefers-reduced-motion: reduce)"
-
-function subscribeToMotion(onChange: () => void) {
-  const query = window.matchMedia(reducedMotion)
-  query.addEventListener("change", onChange)
-  return () => query.removeEventListener("change", onChange)
-}
 
 // Quicker than NumberFlow's defaults (900ms roll, 450ms fade), easing out hard
 const roll = { duration: 500, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
@@ -48,7 +41,7 @@ export function AnimatedNumber({
   const [ref, inView] = useInView<HTMLSpanElement>()
   const still = useSyncExternalStore(
     subscribeToMotion,
-    () => window.matchMedia(reducedMotion).matches,
+    getReducedMotion,
     // Also while hydrating, so the browser's first render matches the server's
     () => true
   )

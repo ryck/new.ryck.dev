@@ -14,7 +14,7 @@ lang: en
 series: Building a website in 2026
 ---
 
-The [Stats](/stats) page now has a Flights section: how many flights I've taken, how far, how long in the air, the airports, airlines and countries, and my most flown routes. The numbers come from [Flighty](https://www.flightyapp.com/), the app I use to track every flight.
+The [Stats](/stats) page now has a Flights section: how many flights I've taken, how far, how long in the air, the airports, airlines and countries, my most flown routes, and a map of every route. The numbers come from [Flighty](https://www.flightyapp.com/), the app I use to track every flight.
 
 It works a lot like the [Apple Health numbers](/blog/apple-health-on-my-website): a token-protected POST, one private file in [Vercel Blob](https://vercel.com/docs/vercel-blob), and a cache tag to clear. The difference is where the data comes from. Flighty has no API and no export, so this time I had to go and get it myself.
 
@@ -145,26 +145,47 @@ Airports and countries need both ends of every flight, so there's a second build
 ```ts
 const ENDS = `
   SELECT dep.iata AS iata, dep.city AS city, dep.country AS country,
-    dep.countryCode AS code, 0 AS arrival ${FLOWN}
+    dep.countryCode AS code, dep.longitude AS longitude,
+    dep.latitude AS latitude, 0 AS arrival ${FLOWN}
   UNION ALL
-  SELECT arr.iata, arr.city, arr.country, arr.countryCode, 1 ${FLOWN}`
+  SELECT arr.iata, arr.city, arr.country, arr.countryCode, arr.longitude,
+    arr.latitude, 1 ${FLOWN}`
 ```
 
 ### Routes, both ways
 
-London to Santiago and Santiago to London are the same route to me, so a route is grouped by its two airports in alphabetical order. SQLite's `MIN` and `MAX` take more than one argument, which makes that a one-liner:
+London to Santiago and Santiago to London are the same route to me, so a route is grouped by its two airports in alphabetical order. SQLite's `MIN` and `MAX` take more than one argument, which makes that a one-liner.
+
+The map needs every route, not just the top five, so the query gets them all and the list takes the first five. Each route also gets a type, for its colour on the map. The rules are the same as for flights, [further down](#domestic-international-and-long-haul):
 
 ```ts
-const topRoutes = db
+const routes = db
   .prepare(
     `SELECT MIN(dep.iata, arr.iata) AS a, MAX(dep.iata, arr.iata) AS b,
-       COUNT(*) AS count
+       COUNT(*) AS count,
+       CASE
+         WHEN MAX(f.distance) >= ${LONG_HAUL_KM} THEN 'longHaul'
+         WHEN UPPER(dep.countryCode) = UPPER(arr.countryCode) THEN 'domestic'
+         ELSE 'international'
+       END AS type
      ${FLOWN}
-     GROUP BY a, b ORDER BY count DESC, a, b LIMIT 5`
+     GROUP BY a, b ORDER BY count DESC, a, b`
   )
   .all(params)
+const topRoutes = routes.slice(0, 5)
+```
 
-topRoutes.map(({ a, b, count }) => ({ route: `${a} ⇄ ${b}`, count }))
+The map also needs to know where each airport is. Flighty has every airport's latitude and longitude, and two decimal places, about a kilometre, is plenty for a dot:
+
+```ts
+const airportLocations = db
+  .prepare(
+    `SELECT iata, city, UPPER(code) AS code, ROUND(longitude, 2) AS longitude,
+       ROUND(latitude, 2) AS latitude
+     FROM (${ENDS})
+     GROUP BY iata ORDER BY iata`
+  )
+  .all(params)
 ```
 
 ### Countries, by visits
@@ -209,7 +230,7 @@ I checked the cut-off against Flighty's count. My five longest flights are all o
 
 ## Only totals leave the Mac
 
-The script sends a small JSON object and nothing else. No dates, no flight numbers, no seats, no booking references, and nothing that hasn't happened yet:
+The script sends a small JSON object and nothing else: totals, and the routes and airports for the map. No dates, no flight numbers, no seats, no booking references, and nothing that hasn't happened yet:
 
 ```json
 {
@@ -226,11 +247,17 @@ The script sends a small JSON object and nothing else. No dates, no flight numbe
   "topRoutes": [{ "route": "LGW ⇄ SCQ", "count": 46 }],
   "topAirlines": [{ "name": "Vueling", "count": 57 }],
   "topAirports": [{ "iata": "LGW", "city": "London", "count": 69 }],
-  "countryVisits": [{ "code": "ES", "name": "Spain", "count": 42 }]
+  "countryVisits": [{ "code": "ES", "name": "Spain", "count": 42 }],
+  "routes": [{ "from": "LGW", "to": "SCQ", "count": 46, "type": "international" }],
+  "airportLocations": [
+    { "iata": "LGW", "city": "London", "code": "GB", "longitude": -0.19, "latitude": 51.15 }
+  ]
 }
 ```
 
-The lists are trimmed here; the real ones have five rows, and every country.
+The lists are trimmed here; the real ones have five rows, and every country, route and airport. All of it is about 3 KB.
+
+Every route is more than the top five I started with. It's still no more than the map shows, and a route with a count says where I've been, not when.
 
 Sending it is a `fetch` with the token:
 
@@ -400,7 +427,7 @@ Both bugs are in flighty-mcp too, so I [opened an issue](https://github.com/Luka
 
 ## On the page
 
-The section is six stat cards and three top-five lists. Most of it reuses the components the rest of [Stats](/stats) already had. Four bits are new.
+The section is six stat cards, a map and three top-five lists. Most of it reuses the components the rest of [Stats](/stats) already had. Five bits are new.
 
 ### Flight types on hover
 
@@ -435,6 +462,99 @@ Hovering over the number of flights opens a card with the three types, each with
 The trigger is a real `<button>`, not a `<span>` with a `tabIndex`, so the card opens when it's reached with the keyboard as well as the mouse; the linter wouldn't let me do it the other way anyway. A hover card is invisible to anyone who can't hover, so screen readers get the same numbers as text: "90: 8 domestic, 82 international, 5 long haul".
 
 "Long haul" has a tooltip of its own, saying where the line is: 4,000 km or more.
+
+### A map of every route
+
+Below the cards there's a map with a line for every route I've flown, thicker the more I've flown it. It's [mapcn](https://www.mapcn.dev/), a shadcn registry of map components on [MapLibre](https://maplibre.org/), installed the same way as the flags:
+
+```bash
+pnpm dlx shadcn@latest add @mapcn/map
+```
+
+That adds one file, `components/ui/map.tsx`, and the `maplibre-gl` package. The map only loads MapLibre once it's on screen, so the rest of the page doesn't wait for it.
+
+Each route becomes an arc, mapcn's `MapArc`, which wants an id and a `[longitude, latitude]` for each end. The route has airport codes, so they're looked up in the airport list:
+
+```tsx
+const byCode = new globalThis.Map(
+  airports.map((airport) => [airport.iata, airport])
+)
+const arcs = routes.flatMap(({ from, to, count, type }) => {
+  const a = byCode.get(from)
+  const b = byCode.get(to)
+  return a && b
+    ? [
+        {
+          id: `${from}-${to}`,
+          ends: [a, b],
+          count,
+          type,
+          from: [a.longitude, a.latitude],
+          to: [b.longitude, b.latitude],
+        },
+      ]
+    : []
+})
+```
+
+`globalThis.Map` is JavaScript's `Map`, as the component of the same name is imported in that file.
+
+The lines are coloured by type: green for domestic, indigo for international and sky blue for long haul, with a small legend in the corner. They aren't the site's amber, which was too close to everything else on the page. MapLibre draws on a canvas, so it can't read CSS variables. Instead, the colours are picked per theme, and MapLibre expressions work out each line's colour from its type and its width from its count:
+
+```tsx
+const COLORS = {
+  domestic: { light: "#059669", dark: "#34d399" },
+  international: { light: "#4f46e5", dark: "#818cf8" },
+  longHaul: { light: "#0284c7", dark: "#38bdf8" },
+}
+
+const { resolvedTheme } = useMap()
+
+<MapArc
+  data={arcs}
+  paint={{
+    "line-color": [
+      "match",
+      ["get", "type"],
+      "domestic",
+      COLORS.domestic[resolvedTheme],
+      "longHaul",
+      COLORS.longHaul[resolvedTheme],
+      COLORS.international[resolvedTheme],
+    ],
+    // 1.5px for a route flown once, up to 5px for the most flown
+    "line-width": ["interpolate", ["linear"], ["get", "count"], 1, 1.5, max, 5],
+  }}
+  hoverPaint={{ "line-opacity": 1 }}
+  onHover={(event) =>
+    setHovered(
+      event
+        ? { route: event.arc, longitude: event.longitude, latitude: event.latitude }
+        : null
+    )
+  }
+/>
+```
+
+The map follows the site's light and dark theme by itself, and `useMap()` says which one it's showing, so the lines change with it.
+
+Hovering over a route shows both ends with their flags, the same flagcn component as the Countries card, and how many times I've flown it: "🇺🇸 LAX ⇄ LHR 🇬🇧 · 2 flights".
+
+And the map itself takes a few options:
+
+```tsx
+<Map
+  // Fit every airport in, whatever they are
+  bounds={bounds}
+  fitBoundsOptions={{ padding: { top: 40, bottom: 40, left: 40, right: 72 } }}
+  // Scrolling the page shouldn't zoom the map
+  cooperativeGestures
+  // Credited below instead, smaller than MapLibre's box
+  attributionControl={false}
+>
+```
+
+The tiles come from [CARTO](https://carto.com/), with [OpenStreetMap](https://www.openstreetmap.org/) data, and both want credit. I couldn't take it out, but MapLibre's credit is a big white box, so the map has a small grey line of its own in the corner instead, with the same two links.
 
 ### Time like Flighty shows it
 
@@ -583,5 +703,5 @@ It isn't automatic like the health numbers, and I'm fine with that. My flights c
 
 - **Check your numbers against a number you trust.** Everything looked right until I compared it with the app.
 - **Don't guess who the user is** when the data can tell you.
-- **Only send what you'll show.** The site never sees a flight, just the totals.
+- **Only send what you'll show.** The site never sees a flight, just the totals and the routes on the map.
 - **Your own Mac is a fine server** for data that changes a few times a year.

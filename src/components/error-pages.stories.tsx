@@ -1,4 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react-vite"
+import type { Meta, StoryObj } from "@storybook/tanstack-react"
+import { atPath } from "../../.storybook/router"
 import { NotFound } from "@/components/404"
 import { ServerError } from "@/components/500"
 import { ErrorHeading } from "@/components/error-heading"
@@ -25,7 +26,7 @@ export const Heading: Story = {
 
 /** A mistyped post link, so the page suggests posts that match it. */
 export const NotFoundWithSuggestions: Story = {
-  parameters: { path: "/blog/unifi-sky-usg-setup" },
+  parameters: atPath("/blog/unifi-sky-usg-setup"),
   render: () => <NotFound />,
 }
 
@@ -34,14 +35,14 @@ export const NotFoundWithSuggestions: Story = {
  * a post, as many as fit on a phone; the rest are still searched for.
  */
 export const NotFoundWithLongPath: Story = {
-  parameters: {
-    path: "/2008/04/wordpress-plugin-twitter-lastfm-delicious-iphone-review",
-  },
+  parameters: atPath(
+    "/2008/04/wordpress-plugin-twitter-lastfm-delicious-iphone-review"
+  ),
   render: () => <NotFound />,
 }
 
 export const NotFoundWithoutSuggestions: Story = {
-  parameters: { path: "/xyz" },
+  parameters: atPath("/xyz"),
   render: () => <NotFound />,
 }
 

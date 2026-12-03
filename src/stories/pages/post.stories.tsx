@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite"
+import type { Meta, StoryObj } from "@storybook/tanstack-react"
 import {
   blueskyHandlers,
   blueskyPostUrl,
@@ -6,37 +6,42 @@ import {
   emptyThread,
   sampleThread,
 } from "../../../.storybook/bluesky"
-import { pageStory } from "../../../.storybook/router"
+import { page } from "../../../.storybook/router"
 import { light, mobile } from "../../../.storybook/scenarios"
-import { getAdjacentPosts, getPost, getPosts } from "@/lib/posts"
+import { getPosts } from "@/lib/posts"
 import { Route } from "@/routes/blog/$slug"
 
 // A blog post page in each of the shapes posts come in, using real posts
 
 const meta = {
   title: "Pages/Post",
-  parameters: { page: true, layout: "fullscreen" },
+  parameters: { layout: "fullscreen" },
 } satisfies Meta
 
 export default meta
 type Story = StoryObj<typeof meta>
 
 const post = (slug: string): Story => ({
-  render: pageStory(Route, { path: "/blog/$slug", url: `/blog/${slug}` }),
+  parameters: page(Route, { params: { slug } }),
 })
+
+// The page's own loader, which only reads the slug
+const loadPost = Route.options.loader as (context: {
+  params: { slug: string }
+}) => Promise<ReturnType<typeof Route.useLoaderData>>
 
 /**
  * A post linked to a Bluesky thread (no post has one yet), whose replies show
  * as comments. The thread comes from the story's MSW handler.
  */
 const postWithComments = (slug: string): Story => ({
-  render: pageStory(Route, {
-    path: "/blog/$slug",
-    url: `/blog/${slug}`,
-    loader: () => ({
-      post: { ...getPost(slug)!, bluesky: blueskyPostUrl },
-      ...getAdjacentPosts(slug),
-    }),
+  parameters: page(Route, {
+    params: { slug },
+    // The real post, as the page loads it, linked to the thread
+    loader: async () => {
+      const data = await loadPost({ params: { slug } })
+      return { ...data, post: { ...data.post, bluesky: blueskyPostUrl } }
+    },
   }),
 })
 

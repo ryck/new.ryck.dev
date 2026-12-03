@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite"
+import type { Meta, StoryObj } from "@storybook/tanstack-react"
 import type { MDXContent } from "mdx/types"
 import { mdxComponents } from "@/components/mdx/mdx-components"
 import { PostVideo } from "@/components/mdx/post-video"

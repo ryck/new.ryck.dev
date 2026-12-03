@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react-vite"
-import { pageStory } from "../../../.storybook/router"
+import type { Meta, StoryObj } from "@storybook/tanstack-react"
+import { page } from "../../../.storybook/router"
 import { Route as NotFoundRoute } from "@/routes/404"
 import { Route as ServerErrorRoute } from "@/routes/500"
 
@@ -7,17 +7,17 @@ import { Route as ServerErrorRoute } from "@/routes/500"
 
 const meta = {
   title: "Pages/Errors",
-  parameters: { page: true, layout: "fullscreen" },
+  parameters: { layout: "fullscreen" },
 } satisfies Meta
 
 export default meta
 type Story = StoryObj<typeof meta>
 
 export const NotFound: Story = {
-  render: pageStory(NotFoundRoute, { path: "/404" }),
+  parameters: page(NotFoundRoute),
 }
 
 /** Shows the error, to copy into a bug report. */
 export const ServerError: Story = {
-  render: pageStory(ServerErrorRoute, { path: "/500" }),
+  parameters: page(ServerErrorRoute),
 }

@@ -1,4 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react-vite"
+import type { Meta, StoryObj } from "@storybook/tanstack-react"
+import { atPath } from "../../.storybook/router"
 import { LocalTime } from "@/components/local-time"
 import { Logo } from "@/components/logo"
 import { SiteFooter } from "@/components/site-footer"
@@ -16,7 +17,7 @@ type Story = StoryObj<typeof meta>
 
 /** The current page is underlined; this one is on the blog. */
 export const Header: Story = {
-  parameters: { layout: "fullscreen", path: "/blog" },
+  parameters: { layout: "fullscreen", ...atPath("/blog") },
   render: () => <SiteHeader />,
 }
 

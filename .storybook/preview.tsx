@@ -1,8 +1,21 @@
-import type { Decorator, Preview } from "@storybook/react-vite"
+import type { Decorator, Preview } from "@storybook/tanstack-react"
 import { mswLoader } from "msw-storybook-addon/csf3"
-import { withRouter } from "./router"
+import { mocked } from "storybook/test"
+import {
+  flightStats,
+  gitHubStats,
+  healthToday,
+  nowPlaying,
+  npmStats,
+  spotifyStats,
+} from "./fixtures"
+import { storyRouter } from "./router"
 // oxlint-disable-next-line import/no-unassigned-import -- the site's styles
 import "../src/styles.css"
+import { getFlightStats } from "../src/lib/flights"
+import { getHealthStats } from "../src/lib/health"
+import { getNowPlaying, getSpotifyStats } from "../src/lib/spotify"
+import { getGitHubStats, getNpmStats } from "../src/lib/stats"
 
 /**
  * Applies the toolbar's theme the way the site's theme script does (see
@@ -25,8 +38,18 @@ const withTheme: Decorator = (Story, { globals }) => {
 const preview: Preview = {
   // Starts MSW, which stories use to mock the requests the browser makes
   loaders: [mswLoader()],
-  // Later decorators wrap earlier ones
-  decorators: [withRouter, withTheme],
+  // Storybook's framework turns every server function into a mock that
+  // returns nothing. These are the answers every story starts with; a story
+  // changes one with mocked(), as NowPlaying's stories do
+  beforeEach() {
+    mocked(getGitHubStats).mockResolvedValue(gitHubStats)
+    mocked(getNpmStats).mockResolvedValue(npmStats)
+    mocked(getNowPlaying).mockResolvedValue(nowPlaying)
+    mocked(getSpotifyStats).mockResolvedValue(spotifyStats)
+    mocked(getHealthStats).mockResolvedValue(healthToday)
+    mocked(getFlightStats).mockResolvedValue(flightStats)
+  },
+  decorators: [withTheme],
   globalTypes: {
     theme: {
       description: "Site theme",
@@ -43,6 +66,7 @@ const preview: Preview = {
   },
   initialGlobals: { theme: "dark" },
   parameters: {
+    ...storyRouter,
     layout: "centered",
     controls: {
       matchers: { color: /(background|color)$/i, date: /Date$/i },

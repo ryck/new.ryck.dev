@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite"
+import type { Meta, StoryObj } from "@storybook/tanstack-react"
 import {
   flightStats,
   gitHubStats,
@@ -6,7 +6,7 @@ import {
   npmStats,
   spotifyStats,
 } from "../../../.storybook/fixtures"
-import { pageStory } from "../../../.storybook/router"
+import { page } from "../../../.storybook/router"
 import { mobile } from "../../../.storybook/scenarios"
 import { lifeStats } from "@/lib/life"
 import type { HealthToday } from "@/lib/health"
@@ -14,18 +14,18 @@ import { getBlogStats } from "@/lib/posts"
 import { Route } from "@/routes/stats"
 
 // The stats page. GitHub, Spotify, npm, health and flights come from server functions, which
-// Storybook swaps for the mocks in .storybook/mocks
+// Storybook mocks with the fixtures in .storybook/preview.tsx
 
 const meta = {
   title: "Pages/Stats",
-  parameters: { page: true, layout: "fullscreen" },
+  parameters: { layout: "fullscreen", ...page(Route) },
 } satisfies Meta
 
 export default meta
 type Story = StoryObj<typeof meta>
 
 const stats = (loader?: () => unknown): Story => ({
-  render: pageStory(Route, { path: "/stats", loader }),
+  parameters: page(Route, { loader }),
 })
 
 export const AllSources = stats()

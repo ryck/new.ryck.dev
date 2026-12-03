@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react-vite"
-import { pageStory } from "../../../.storybook/router"
+import type { Meta, StoryObj } from "@storybook/tanstack-react"
+import { page } from "../../../.storybook/router"
 import { mobile } from "../../../.storybook/scenarios"
 import { Route } from "@/routes/blog/index"
 
@@ -8,29 +8,29 @@ import { Route } from "@/routes/blog/index"
 
 const meta = {
   title: "Pages/Blog",
-  parameters: { page: true, layout: "fullscreen" },
+  parameters: { layout: "fullscreen", ...page(Route) },
 } satisfies Meta
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-const blog = (url = "/blog/"): Story => ({
-  render: pageStory(Route, { path: "/blog/", url }),
+const blog = (query?: Record<string, string | number>): Story => ({
+  parameters: page(Route, { query }),
 })
 
 /** Recent years listed; older ones collapse into the archive. */
 export const Index = blog()
 
-export const InEnglish = blog("/blog/?lang=en")
+export const InEnglish = blog({ lang: "en" })
 
-export const Category = blog("/blog/?category=Apple")
+export const Category = blog({ category: "Apple" })
 
 /** Picking an archived year lists its posts. */
-export const Year = blog("/blog/?year=2008")
+export const Year = blog({ year: 2008 })
 
-export const Search = blog("/blog/?q=iphone")
+export const Search = blog({ q: "iphone" })
 
-export const NoResults = blog("/blog/?q=zzzz")
+export const NoResults = blog({ q: "zzzz" })
 
 /** Filters wrap under the search box on a phone. */
 export const Mobile: Story = { ...blog(), ...mobile }

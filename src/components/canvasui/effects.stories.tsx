@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite"
+import type { Meta, StoryObj } from "@storybook/tanstack-react"
 import { Blaze } from "@/components/canvasui/Blaze"
 import { Glitch } from "@/components/canvasui/Glitch"
 import { Snowfall } from "@/components/canvasui/Snowfall"

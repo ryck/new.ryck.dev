@@ -1,8 +1,5 @@
 import { fileURLToPath } from "node:url"
-import type { StorybookConfig } from "@storybook/react-vite"
-
-const mock = (name: string) =>
-  fileURLToPath(new URL(`./mocks/${name}.ts`, import.meta.url))
+import type { StorybookConfig } from "@storybook/tanstack-react"
 
 const config: StorybookConfig = {
   stories: ["../src/**/*.stories.@(ts|tsx)"],
@@ -14,7 +11,7 @@ const config: StorybookConfig = {
     "msw-storybook-addon",
   ],
   framework: {
-    name: "@storybook/react-vite",
+    name: "@storybook/tanstack-react",
     // Stories get the parts of the site's Vite setup they need, rather than
     // the app's whole config (see vite.config.ts here)
     options: {
@@ -27,24 +24,6 @@ const config: StorybookConfig = {
   },
   // The site's public files, plus MSW's service worker, kept out of the site
   staticDirs: ["../public", "./public"],
-  viteFinal: (viteConfig) => ({
-    ...viteConfig,
-    resolve: {
-      ...viteConfig.resolve,
-      // Server functions can't run in Storybook, so their modules are
-      // swapped for mocks that stories can set (see .storybook/mocks).
-      // Requests the browser makes itself are mocked with MSW instead
-      alias: [
-        { find: /^@\/lib\/stats$/, replacement: mock("stats") },
-        { find: /^@\/lib\/spotify$/, replacement: mock("spotify") },
-        { find: /^@\/lib\/health$/, replacement: mock("health") },
-        { find: /^@\/lib\/flights$/, replacement: mock("flights") },
-        ...(Array.isArray(viteConfig.resolve?.alias)
-          ? viteConfig.resolve.alias
-          : []),
-      ],
-    },
-  }),
 }
 
 export default config

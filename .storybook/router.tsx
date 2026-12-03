@@ -1,22 +1,20 @@
-import { createContext, use, useState } from "react"
-import type { ComponentType, ReactNode } from "react"
+import { useState } from "react"
+import type { ReactNode } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import {
-  Outlet,
-  RouterProvider,
-  createMemoryHistory,
-  createRootRoute,
-  createRoute,
-  createRouter,
-} from "@tanstack/react-router"
+import { Outlet } from "@tanstack/react-router"
 import type { AnyRoute } from "@tanstack/react-router"
-import type { Decorator } from "@storybook/react-vite"
+import type { TanStackParameters } from "@storybook/tanstack-react"
 import { NotFound } from "../src/components/404"
 import { ServerError } from "../src/components/500"
 import { KeyboardShortcutsProvider } from "../src/components/keyboard-shortcuts"
 import { SiteFooter } from "../src/components/site-footer"
 import { SiteHeader } from "../src/components/site-header"
 import { TooltipProvider } from "../src/components/ui/tooltip"
+
+// Storybook's TanStack framework renders every story inside a router. Its
+// decorators wrap the router from outside, so anything that needs the router
+// (shortcuts navigate, the header has links) goes in its root route instead,
+// through `routeOverrides.__root__`
 
 /** The providers the app wraps every page in (see src/routes/__root.tsx and src/router.tsx). */
 export function AppProviders({ children }: { children: ReactNode }) {
@@ -28,6 +26,15 @@ export function AppProviders({ children }: { children: ReactNode }) {
         <TooltipProvider>{children}</TooltipProvider>
       </KeyboardShortcutsProvider>
     </QueryClientProvider>
+  )
+}
+
+/** The root route for a component story: just the app's providers. */
+function StoryRoot() {
+  return (
+    <AppProviders>
+      <Outlet />
+    </AppProviders>
   )
 }
 
@@ -46,78 +53,54 @@ function SiteLayout() {
   )
 }
 
-// The story being shown, passed to the router's root route through context
-// so changing its args re-renders it
-const StoryContext = createContext<ComponentType | null>(null)
+// The overrides are keyed by route ID, and the root's ID isn't one of the
+// site's file routes, so the types don't know it
+const rootOverride = (root: Record<string, unknown>) =>
+  ({ __root__: root }) as Record<string, unknown>
 
-function StoryRoot() {
-  const Story = use(StoryContext)
-  return (
-    <AppProviders>
-      {/* oxlint-disable-next-line react/static-components -- Storybook's own story component, stable across renders */}
-      {Story && <Story />}
-    </AppProviders>
-  )
-}
+/** Every story's router: the app's providers around the story (see preview.tsx). */
+export const storyRouter = {
+  tanstack: {
+    router: { routeOverrides: rootOverride({ component: StoryRoot }) },
+  },
+} as TanStackParameters
 
-/**
- * Renders a component story inside a router at `parameters.path` (default
- * "/"), with the app's providers, so links, router hooks and root loader data
- * work. Page stories set up their own router, with the whole site layout,
- * through `pageStory`.
- */
-export const withRouter: Decorator = function WithRouter(
-  Story,
-  { parameters }
-) {
-  const [router] = useState(() =>
-    createRouter({
-      routeTree: createRootRoute({ component: StoryRoot }),
-      history: createMemoryHistory({
-        initialEntries: [(parameters.path as string | undefined) ?? "/"],
-      }),
-    })
-  )
-  if (parameters.page) return <Story />
-  return (
-    <StoryContext value={Story}>
-      <RouterProvider router={router} />
-    </StoryContext>
-  )
-}
+/** A component story rendered at `path`, for components that read the URL. */
+export const atPath = (path: `/${string}`) =>
+  ({ tanstack: { router: { route: { path } } } }) as TanStackParameters
 
 /**
- * Renders one of the site's routes as a full page, in the site layout. The
- * story gets a copy of the route at the same path, so the page's own hooks
- * (Route.useLoaderData, Route.useSearch) find it, with `loader` in place of
- * the real one where that calls the server.
+ * Parameters that render one of the site's routes as a full page, in the
+ * site layout, with its own loader, search and params. `loader` replaces the
+ * route's loader where that would call the server.
  */
-export function pageStory(
+export function page(
   route: AnyRoute,
   {
-    path,
-    url = path,
     loader,
-  }: { path: string; url?: string; loader?: () => unknown }
+    ...router
+  }: {
+    params?: Record<string, string>
+    query?: Record<string, unknown>
+    loader?: () => unknown
+  } = {}
 ) {
-  return function PageStory() {
-    const [router] = useState(() => {
-      const root = createRootRoute({
-        component: SiteLayout,
-        notFoundComponent: NotFound,
-        errorComponent: ServerError,
-      })
-      const page = createRoute({
-        ...route.options,
-        getParentRoute: () => root,
-        path,
-        loader: loader ?? route.options.loader,
-      } as Parameters<typeof createRoute>[0])
-      return createRouter({
-        routeTree: root.addChildren([page]),
-        history: createMemoryHistory({ initialEntries: [url] }),
-      })
-    })
-    return <RouterProvider router={router} />
-  }
+  return {
+    tanstack: {
+      router: {
+        route,
+        ...router,
+        routeOverrides: {
+          ...rootOverride({
+            component: SiteLayout,
+            notFoundComponent: NotFound,
+            errorComponent: ServerError,
+          }),
+          // Keyed by the file route's ID, as `route.id` is only set once a
+          // router has the route
+          ...(loader && { [(route.options as { id: string }).id]: { loader } }),
+        },
+      },
+    },
+  } as TanStackParameters
 }

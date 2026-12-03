@@ -1,19 +1,17 @@
-import type { Meta, StoryObj } from "@storybook/react-vite"
-import { pageStory } from "../../../.storybook/router"
+import type { Meta, StoryObj } from "@storybook/tanstack-react"
+import { page } from "../../../.storybook/router"
 import { light, mobile } from "../../../.storybook/scenarios"
 import { Route } from "@/routes/uses"
 
 const meta = {
   title: "Pages/Uses",
-  parameters: { page: true, layout: "fullscreen" },
+  parameters: { layout: "fullscreen", ...page(Route) },
 } satisfies Meta
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Default: Story = {
-  render: pageStory(Route, { path: "/uses" }),
-}
+export const Default: Story = {}
 
 export const Mobile: Story = { ...Default, ...mobile }
 

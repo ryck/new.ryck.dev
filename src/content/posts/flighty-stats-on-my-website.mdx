@@ -400,7 +400,7 @@ Both bugs are in flighty-mcp too, so I [opened an issue](https://github.com/Luka
 
 ## On the page
 
-The section is six stat cards and three top-five lists. Most of it reuses the components the rest of [Stats](/stats) already had. Three bits are new.
+The section is six stat cards and three top-five lists. Most of it reuses the components the rest of [Stats](/stats) already had. Four bits are new.
 
 ### Flight types on hover
 
@@ -506,6 +506,24 @@ A few details make it nicer to use:
 - **The speed depends on the length.** Each country adds two seconds, so a long list doesn't race past.
 - **The edges fade out**, with Tailwind's `mask-x-from-90%`, so flags slide in and out instead of being cut off.
 - **The flags load straight away.** Images lazy-load when they're about to scroll into view, but these are clipped sideways inside the card, so the browser would think they're never going to be seen.
+
+### When it was last updated
+
+The numbers only change when I push them, so the section says when that was, with the same badge as [Health](/stats#health). The endpoint already stamps every push with `updatedAt`, so the payload didn't need anything new:
+
+```tsx
+<TerminalSection
+  label="Flights"
+  command="flighty stats"
+  action={
+    <Badge render={<time dateTime={stats.updatedAt} />}>
+      Updated {fullDate.format(new Date(stats.updatedAt))}
+    </Badge>
+  }
+>
+```
+
+Health shows only the time, as its numbers are always today's. Flights shows the date, like "Updated 2 Dec 2026", because a push can be weeks old, and a time on its own would make it look fresh.
 
 ## After a trip
 

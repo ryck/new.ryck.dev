@@ -348,7 +348,11 @@ function Streaks({ contributions }: { contributions: ContributionsData }) {
           value={busiestDay.count}
           unit="contributions"
           action={
-            <Badge render={<time dateTime={busiestDay.date} />}>
+            // Only when the card has room beside the number
+            <Badge
+              render={<time dateTime={busiestDay.date} />}
+              className="@max-[11rem]/card-header:hidden"
+            >
               {fullDate.format(new Date(busiestDay.date))}
             </Badge>
           }
@@ -1195,7 +1199,11 @@ function Stats() {
               label="Top category"
               icon={TagIcon}
               value={<span className="truncate">{blog.topCategory.name}</span>}
-              action={<Badge>{blog.topCategory.count} posts</Badge>}
+              action={
+                <Badge className="@max-[11rem]/card-header:hidden">
+                  {blog.topCategory.count} posts
+                </Badge>
+              }
             />
           )}
         </div>

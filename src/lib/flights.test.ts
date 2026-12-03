@@ -17,6 +17,23 @@ const body = {
   topAirlines: [{ name: "Iberia", count: 7 }],
   topAirports: [{ iata: "LHR", city: "London", count: 8 }],
   countryVisits: [{ code: "ES", name: "Spain", count: 6 }],
+  routes: [{ from: "LHR", to: "MAD", count: 5, type: "international" }],
+  airportLocations: [
+    {
+      iata: "LHR",
+      city: "London",
+      code: "GB",
+      longitude: -0.45,
+      latitude: 51.47,
+    },
+    {
+      iata: "MAD",
+      city: "Madrid",
+      code: "ES",
+      longitude: -3.57,
+      latitude: 40.47,
+    },
+  ],
 }
 
 describe("parseFlights", () => {
@@ -45,6 +62,29 @@ describe("parseFlights", () => {
     ["a list that isn't one", { ...body, topAirlines: {} }],
     ["a row without a count", { ...body, topRoutes: [{ route: "LHR ⇄ MAD" }] }],
     ["no countries", { ...body, countryVisits: undefined }],
+    ["no routes", { ...body, routes: undefined }],
+    [
+      "a route of no known type",
+      {
+        ...body,
+        routes: [{ from: "LHR", to: "MAD", count: 5, type: "space" }],
+      },
+    ],
+    [
+      "an airport off the map",
+      {
+        ...body,
+        airportLocations: [
+          {
+            iata: "LHR",
+            city: "London",
+            code: "GB",
+            longitude: -0.45,
+            latitude: 151,
+          },
+        ],
+      },
+    ],
   ])("rejects %s", (_, value) => {
     expect(parseFlights(value)).toBeNull()
   })

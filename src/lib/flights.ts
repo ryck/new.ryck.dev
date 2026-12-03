@@ -1,6 +1,10 @@
 import { createServerFn } from "@tanstack/react-start"
 import { setResponseHeader } from "@tanstack/react-start/server"
 
+/** Long haul is 4,000 km or more, whichever the countries */
+export const ROUTE_TYPES = ["domestic", "international", "longHaul"] as const
+export type RouteType = (typeof ROUTE_TYPES)[number]
+
 /** Totals of past flights, sent by `pnpm flights:push` from Flighty. */
 export type Flights = {
   flights: number
@@ -21,6 +25,17 @@ export type Flights = {
   topAirports: Array<{ iata: string; city: string; count: number }>
   /** Every country flown to or from, by landings there (ISO alpha-2 codes) */
   countryVisits: Array<{ code: string; name: string; count: number }>
+  /** Every route flown, either way, by IATA code */
+  routes: Array<{ from: string; to: string; count: number; type: RouteType }>
+  /** Every airport in `routes`, for the map */
+  airportLocations: Array<{
+    iata: string
+    city: string
+    /** ISO alpha-2 country code */
+    code: string
+    longitude: number
+    latitude: number
+  }>
 }
 
 export type FlightStats = Flights & { updatedAt: string }
@@ -57,6 +72,31 @@ function rows<T extends { count: number }>(value: unknown, keys: string[]) {
     : null
 }
 
+/** Each airport has a code, a city and a place on the map. */
+function locations(value: unknown): Flights["airportLocations"] | null {
+  if (!Array.isArray(value)) return null
+  const valid = value.every(
+    (row) =>
+      row &&
+      typeof row.iata === "string" &&
+      typeof row.city === "string" &&
+      typeof row.code === "string" &&
+      typeof row.longitude === "number" &&
+      Math.abs(row.longitude) <= 180 &&
+      typeof row.latitude === "number" &&
+      Math.abs(row.latitude) <= 90
+  )
+  return valid
+    ? value.map(({ iata, city, code, longitude, latitude }) => ({
+        iata,
+        city,
+        code,
+        longitude,
+        latitude,
+      }))
+    : null
+}
+
 /** The totals in a POSTed body, or null if it isn't shaped like them. */
 export function parseFlights(body: unknown): Flights | null {
   const data = body as Record<string, unknown> | null
@@ -78,7 +118,25 @@ export function parseFlights(body: unknown): Flights | null {
     data.countryVisits,
     ["code", "name"]
   )
-  if (!topRoutes || !topAirlines || !topAirports || !countryVisits) return null
+  const routeRows = rows<Flights["routes"][number]>(data.routes, [
+    "from",
+    "to",
+    "type",
+  ])
+  const routes = routeRows?.every(({ type }) => ROUTE_TYPES.includes(type))
+    ? routeRows
+    : null
+  const airportLocations = locations(data.airportLocations)
+  if (
+    !topRoutes ||
+    !topAirlines ||
+    !topAirports ||
+    !countryVisits ||
+    !routes ||
+    !airportLocations
+  ) {
+    return null
+  }
 
   return {
     flights: data.flights as number,
@@ -95,6 +153,8 @@ export function parseFlights(body: unknown): Flights | null {
     topAirlines,
     topAirports,
     countryVisits,
+    routes,
+    airportLocations,
   }
 }
 

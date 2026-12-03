@@ -4,7 +4,10 @@ import { readFlights } from "@/lib/flights-db"
 
 // The parts of Flighty's schema the queries read, with made-up flights
 const SCHEMA = `
-  CREATE TABLE Airport (id TEXT, iata TEXT, city TEXT, country TEXT, countryCode TEXT);
+  CREATE TABLE Airport (
+    id TEXT, iata TEXT, city TEXT, country TEXT, countryCode TEXT,
+    latitude REAL, longitude REAL
+  );
   CREATE TABLE Airline (id TEXT, name TEXT);
   CREATE TABLE Flight (
     id TEXT, departureAirportId TEXT, scheduledArrivalAirportId TEXT,
@@ -111,9 +114,9 @@ beforeEach(() => {
   db.exec(SCHEMA)
   db.exec(`
     INSERT INTO Airport VALUES
-      ('lhr', 'LHR', 'London', 'United Kingdom', 'GB'),
-      ('mad', 'MAD', 'Madrid', 'Spain', 'ES'),
-      ('jfk', 'JFK', 'New York', 'United States', 'US');
+      ('lhr', 'LHR', 'London', 'United Kingdom', 'GB', 51.4700223, -0.4542955),
+      ('mad', 'MAD', 'Madrid', 'Spain', 'ES', 40.4719, -3.5626),
+      ('jfk', 'JFK', 'New York', 'United States', 'US', 40.6413, -73.7781);
     INSERT INTO Airline VALUES ('al-1', 'Iberia'), ('al-2', 'British Airways');
   `)
 
@@ -161,6 +164,37 @@ describe("readFlights", () => {
     expect(flights.topRoutes).toEqual([
       { route: "JFK ⇄ LHR", count: 1 },
       { route: "LHR ⇄ MAD", count: 1 },
+    ])
+  })
+
+  it("lists every route and where its airports are, for the map", () => {
+    const flights = readFlights(db, ME)
+    expect(flights.routes).toEqual([
+      { from: "JFK", to: "LHR", count: 1, type: "longHaul" },
+      { from: "LHR", to: "MAD", count: 1, type: "international" },
+    ])
+    expect(flights.airportLocations).toEqual([
+      {
+        iata: "JFK",
+        city: "New York",
+        code: "US",
+        longitude: -73.78,
+        latitude: 40.64,
+      },
+      {
+        iata: "LHR",
+        city: "London",
+        code: "GB",
+        longitude: -0.45,
+        latitude: 51.47,
+      },
+      {
+        iata: "MAD",
+        city: "Madrid",
+        code: "ES",
+        longitude: -3.56,
+        latitude: 40.47,
+      },
     ])
   })
 

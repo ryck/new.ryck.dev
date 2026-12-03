@@ -6,3 +6,6 @@ import { flightStats } from "../fixtures"
 export const getFlightStats = fn(async () => flightStats).mockName(
   "getFlightStats"
 )
+
+// Plain data, the same as in src/lib/flights.ts
+export const ROUTE_TYPES = ["domestic", "international", "longHaul"] as const

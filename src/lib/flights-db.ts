@@ -48,9 +48,11 @@ const FLOWN = `
 // Both ends of every flight, for airport and country counts
 const ENDS = `
   SELECT dep.iata AS iata, dep.city AS city, dep.country AS country,
-    dep.countryCode AS code, 0 AS arrival ${FLOWN}
+    dep.countryCode AS code, dep.longitude AS longitude,
+    dep.latitude AS latitude, 0 AS arrival ${FLOWN}
   UNION ALL
-  SELECT arr.iata, arr.city, arr.country, arr.countryCode, 1 ${FLOWN}`
+  SELECT arr.iata, arr.city, arr.country, arr.countryCode, arr.longitude,
+    arr.latitude, 1 ${FLOWN}`
 
 /** The owner's totals: aggregates only, no dates, flight numbers or seats. */
 export function readFlights(db: DatabaseSync, owner: string): Flights {
@@ -104,15 +106,36 @@ export function readFlights(db: DatabaseSync, owner: string): Flights {
     )
     .all(params) as Flights["topAirlines"]
 
-  // Either direction counts as the same route
-  const topRoutes = db
+  // Either direction counts as the same route. All of them, for the map
+  const routes = db
     .prepare(
       `SELECT MIN(dep.iata, arr.iata) AS a, MAX(dep.iata, arr.iata) AS b,
-         COUNT(*) AS count
+         COUNT(*) AS count,
+         CASE
+           WHEN MAX(f.distance) >= ${LONG_HAUL_KM} THEN 'longHaul'
+           WHEN UPPER(dep.countryCode) = UPPER(arr.countryCode) THEN 'domestic'
+           ELSE 'international'
+         END AS type
        ${FLOWN}
-       GROUP BY a, b ORDER BY count DESC, a, b LIMIT ${TOP}`
+       GROUP BY a, b ORDER BY count DESC, a, b`
     )
-    .all(params) as Array<{ a: string; b: string; count: number }>
+    .all(params) as Array<{
+    a: string
+    b: string
+    count: number
+    type: Flights["routes"][number]["type"]
+  }>
+  const topRoutes = routes.slice(0, TOP)
+
+  // Where each airport is, for the map, to about a kilometre
+  const airportLocations = db
+    .prepare(
+      `SELECT iata, city, UPPER(code) AS code, ROUND(longitude, 2) AS longitude,
+         ROUND(latitude, 2) AS latitude
+       FROM (${ENDS})
+       GROUP BY iata ORDER BY iata`
+    )
+    .all(params) as Flights["airportLocations"]
 
   // Visits: every take-off and landing
   const topAirports = db
@@ -151,5 +174,12 @@ export function readFlights(db: DatabaseSync, owner: string): Flights {
     topAirlines: topAirlines.map((row) => ({ ...row })),
     topAirports: topAirports.map((row) => ({ ...row })),
     countryVisits: countryVisits.map((row) => ({ ...row })),
+    routes: routes.map(({ a, b, count, type }) => ({
+      from: a,
+      to: b,
+      count,
+      type,
+    })),
+    airportLocations: airportLocations.map((row) => ({ ...row })),
   }
 }

@@ -538,7 +538,7 @@ const { resolvedTheme } = useMap()
 
 The map follows the site's light and dark theme by itself, and `useMap()` says which one it's showing, so the lines change with it.
 
-Hovering over a route shows both ends with their flags, the same flagcn component as the Countries card, and how many times I've flown it: "🇺🇸 LAX ⇄ LHR 🇬🇧 · 2 flights".
+Hovering over a route shows both ends with their flags, the same flagcn component as the countries below the map, and how many times I've flown it: "🇺🇸 LAX ⇄ LHR 🇬🇧 · 2 flights".
 
 And the map itself takes a few options:
 
@@ -581,51 +581,60 @@ The tiles come from [CARTO](https://carto.com/), with [OpenStreetMap](https://ww
 />
 ```
 
-### A flag for every country
+### Every country, below the map
 
-The Countries card has the flags of every country I've been to, scrolling past next to the number, most visited first. They come from [flagcn](https://flagcn.dev/), a [shadcn](https://ui.shadcn.com/) registry of flags, so the component is copied into the project rather than installed:
+Along the bottom of the map, every country I've been to drifts past, most visited first: its flag, its name and a badge with how many visits. It's the same idea as the ticker on [Yago's stats](https://yago.dev/stats#travel).
+
+The flags come from [flagcn](https://flagcn.dev/), a [shadcn](https://ui.shadcn.com/) registry of flags, so the component is copied into the project rather than installed:
 
 ```bash
 pnpm dlx shadcn@latest add @flagcn/flag
 ```
 
 ```tsx
-import { Flag } from "@/components/flags/flag"
-
-<Flag code="es" width={32} alt="Spain: 42 visits" />
+<li className="flex items-center gap-2 whitespace-nowrap">
+  <Flag code={code} width={16} decorative loading="eager" />
+  {name}
+  <Badge variant="secondary" className="tabular-nums">
+    {count}
+    <span className="sr-only"> {visits(count)}</span>
+  </Badge>
+</li>
 ```
 
-The scrolling is plain CSS. The list is there twice, side by side, and the pair slides left by half its width, which is exactly one list. When it gets to the end, the second copy is where the first one started, so the loop has no gap:
+My first version was a CSS animation sliding the list along. It looked right, but you couldn't scroll it: an animation owns the position, so a trackpad did nothing, and with animations turned off it couldn't move at all.
 
-```css
-/* One copy's width; the second copy then sits where the first began */
-@keyframes marquee {
-  to {
-    translate: -50%;
+So the strip is a real scroller, and JavaScript nudges it along a little every frame. Anything else that scrolls it, a trackpad, a finger or the keyboard, just works, and the drift carries on from wherever it was left:
+
+```ts
+const tick = (now: number) => {
+  // Carries on from wherever a hand or a wrap moved it
+  const moved = Math.abs(scroller.scrollLeft - position) > 2
+  if (hovered || last === undefined || moved) position = scroller.scrollLeft
+  else {
+    position += (now - last) * TICKER_SPEED
+    if (position >= copyWidth() + 1) position -= copyWidth()
+    scroller.scrollLeft = position
   }
+  last = now
+  frame = requestAnimationFrame(tick)
 }
 ```
 
+The list is there twice, side by side. Once it has scrolled one list's width, jumping back by that width looks exactly the same, so the loop has no gap, in either direction. Each copy is a little wider than the strip, using a container query unit, so there's always room to jump:
+
 ```tsx
-<div className="overflow-hidden mask-x-from-90% motion-reduce:overflow-x-auto">
-  <div
-    className="flex w-max animate-[marquee_var(--duration)_linear_infinite] hover:[animation-play-state:paused] motion-reduce:animate-none"
-    style={{ "--duration": `${countries.length * 2}s` } as CSSProperties}
-  >
-    {list(false)}
-    {list(true)}
-  </div>
-</div>
+<ul className="flex shrink-0 justify-between gap-6 px-3 motion-safe:min-w-[calc(100cqw+2rem)]">
 ```
 
 A few details make it nicer to use:
 
-- **It pauses on hover**, so you can read a flag's tooltip: the country and how many times I've been.
-- **It stands still for people who turn off animation.** The copy is hidden, and the row scrolls by hand instead.
-- **Screen readers hear each country once.** The copy is `aria-hidden`, and its flags have empty alt text.
-- **The speed depends on the length.** Each country adds two seconds, so a long list doesn't race past.
-- **The edges fade out**, with Tailwind's `mask-x-from-90%`, so flags slide in and out instead of being cut off.
-- **The flags load straight away.** Images lazy-load when they're about to scroll into view, but these are clipped sideways inside the card, so the browser would think they're never going to be seen.
+- **It pauses while the pointer's over it**, so you can read it.
+- **It stands still for reduced motion**, from your system or [the site's own setting](/blog/light-dark-and-less-motion). The copy is hidden, and you scroll it yourself.
+- **The edges fade only when there's more that way.** The scroller marks itself with `data-more-start` and `data-more-end` as it scrolls, and those set the width of each side of a CSS mask.
+- **Screen readers hear each country once.** The copy is `aria-hidden`, and the count says "visits".
+- **The keyboard can reach it.** It has `tabIndex={0}`, as Safari doesn't focus a scroller by itself.
+- **The flags load straight away.** Images lazy-load when they're about to scroll into view, but these are clipped sideways, so the browser would think they're never going to be seen.
 
 ### When it was last updated
 

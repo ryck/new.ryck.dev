@@ -10,6 +10,8 @@ import {
   BedIcon,
   BookMarkedIcon,
   BrainIcon,
+  BriefcaseIcon,
+  BuildingIcon,
   CakeIcon,
   CalendarDaysIcon,
   CalendarIcon,
@@ -35,6 +37,7 @@ import {
   HeartIcon,
   HeartPulseIcon,
   HistoryIcon,
+  HourglassIcon,
   HouseIcon,
   LetterTextIcon,
   ListMusicIcon,
@@ -110,7 +113,9 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card"
+import { experience } from "@/content/resume"
 import { site } from "@/content/site"
+import { careerStats } from "@/lib/experience"
 import { getFlightStats } from "@/lib/flights"
 import type { FlightStats } from "@/lib/flights"
 import { getHealthStats } from "@/lib/health"
@@ -127,7 +132,7 @@ import { SPOTIFY_RANGES, getSpotifyStats } from "@/lib/spotify"
 import type { SpotifyRange, SpotifyStats } from "@/lib/spotify"
 
 const description =
-  "A few numbers about me: age, health, blog, GitHub, npm, Spotify, flights and my trip through space."
+  "A few numbers about me: age, career, health, blog, GitHub, npm, Spotify, flights and my trip through space."
 
 export const Route = createFileRoute("/stats")({
   // Computed in the loader so server and client show the same numbers
@@ -142,6 +147,7 @@ export const Route = createFileRoute("/stats")({
     const now = new Date()
     return {
       life: lifeStats(now),
+      career: careerStats(experience, now),
       blog: getBlogStats(),
       github,
       spotify,
@@ -1235,7 +1241,7 @@ function TopList({
 }
 
 function Stats() {
-  const { life, blog, github, spotify, npm, health, flights } =
+  const { life, career, blog, github, spotify, npm, health, flights } =
     Route.useLoaderData()
 
   return (
@@ -1267,6 +1273,47 @@ function Stats() {
             label="Days"
             icon={CalendarDaysIcon}
             value={life.days}
+          />
+        </div>
+      </TerminalSection>
+
+      <TerminalSection label="Career" command="cat ~/resume" className="pt-12">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <Stat
+            index={0}
+            label="Years"
+            icon={BriefcaseIcon}
+            value={career.years}
+            action={<Badge>Since {career.since}</Badge>}
+          />
+          <Stat
+            index={1}
+            label="Companies"
+            icon={BuildingIcon}
+            value={career.companies}
+          />
+          <Stat
+            index={2}
+            label="Current role"
+            icon={TimerIcon}
+            value={career.current.length}
+            action={
+              <Badge className="@max-[11rem]/card-header:hidden">
+                {career.current.company}
+              </Badge>
+            }
+          />
+          <Stat
+            index={3}
+            label="Longest stay"
+            icon={HourglassIcon}
+            value={career.longest.years}
+            unit="y"
+            action={
+              <Badge className="@max-[11rem]/card-header:hidden">
+                {career.longest.company}
+              </Badge>
+            }
           />
         </div>
       </TerminalSection>

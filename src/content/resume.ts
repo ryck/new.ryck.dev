@@ -21,7 +21,7 @@ export type Role = {
   logo?: string
   /** What the company is called today, if it has changed since */
   now?: string
-  /** "YYYY-MM" */
+  /** "YYYY-MM", or "YYYY-MM-DD" where the day matters (the current role) */
   start: string
   /** "YYYY-MM", or undefined for the current role */
   end?: string
@@ -36,7 +36,7 @@ export const experience: Array<Role> = [
     company: "Engine by Starling",
     logo: "/images/companies/engine-by-starling.svg",
     url: "https://enginebystarling.com",
-    start: "2025-12",
+    start: "2025-12-08",
     highlights: [
       "Led/contributed to a ground-up rewrite of a core internal web platform, replacing a legacy React 18 application with a modern React 19 stack (TanStack Router/Form/Table, Tailwind CSS v4, Base UI/shadcn), improving performance, accessibility, and developer velocity.",
       'Drove an incremental, page-by-page migration strategy to move an entire production application to the new stack while maintaining full feature parity, minimizing risk and avoiding a disruptive "big bang" cutover.',

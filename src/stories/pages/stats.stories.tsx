@@ -8,6 +8,8 @@ import {
 } from "../../../.storybook/fixtures"
 import { page } from "../../../.storybook/router"
 import { mobile } from "../../../.storybook/scenarios"
+import { experience } from "@/content/resume"
+import { careerStats } from "@/lib/experience"
 import { lifeStats } from "@/lib/life"
 import type { HealthToday } from "@/lib/health"
 import { getBlogStats } from "@/lib/posts"
@@ -33,6 +35,7 @@ export const AllSources = stats()
 /** Each source can fail on its own; the rest of the page still shows. */
 export const SourcesDown = stats(() => ({
   life: lifeStats(new Date()),
+  career: careerStats(experience, new Date()),
   blog: getBlogStats(),
   github: null,
   spotify: null,
@@ -44,6 +47,7 @@ export const SourcesDown = stats(() => ({
 /** No GitHub token for streaks, and no Spotify listening history. */
 export const WithoutExtras = stats(() => ({
   life: lifeStats(new Date()),
+  career: careerStats(experience, new Date()),
   blog: getBlogStats(),
   github: { ...gitHubStats, contributions: null },
   spotify: { ...spotifyStats, recent: null },
@@ -56,6 +60,7 @@ export const WithoutExtras = stats(() => ({
 const withHealth = (health: HealthToday | null) =>
   stats(() => ({
     life: lifeStats(new Date()),
+    career: careerStats(experience, new Date()),
     blog: getBlogStats(),
     github: gitHubStats,
     spotify: spotifyStats,

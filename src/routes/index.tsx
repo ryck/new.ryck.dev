@@ -120,7 +120,7 @@ function Home() {
   return (
     <main className="mx-auto flex max-w-page flex-col px-6 pb-20">
       <section
-        className="flex flex-col items-start gap-5 pt-16 pb-16"
+        className="flex flex-col items-start gap-5 pt-16 pb-10"
         onPointerEnter={() => setPaused(true)}
         onPointerLeave={() => setPaused(false)}
       >

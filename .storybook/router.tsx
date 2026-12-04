@@ -1,8 +1,8 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import type { ReactNode } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { Outlet } from "@tanstack/react-router"
-import type { AnyRoute } from "@tanstack/react-router"
+import type { AnyRoute, ErrorComponentProps } from "@tanstack/react-router"
 import type { TanStackParameters } from "@storybook/tanstack-react"
 import { NotFound } from "../src/components/404"
 import { ServerError } from "../src/components/500"
@@ -53,6 +53,20 @@ function SiteLayout() {
   )
 }
 
+/**
+ * The error behind the last 500 page a page story showed. A page that fails
+ * still renders, so preview.tsx checks this to fail the story's test instead.
+ */
+export const pageError: { current?: unknown } = {}
+
+/** The site's 500 page, noting the error it shows (see pageError). */
+function RecordedServerError(props: ErrorComponentProps) {
+  useEffect(() => {
+    pageError.current = props.error
+  }, [props.error])
+  return <ServerError {...props} />
+}
+
 // The overrides are keyed by route ID, and the root's ID isn't one of the
 // site's file routes, so the types don't know it
 const rootOverride = (root: Record<string, unknown>) =>
@@ -94,7 +108,7 @@ export function page(
           ...rootOverride({
             component: SiteLayout,
             notFoundComponent: NotFound,
-            errorComponent: ServerError,
+            errorComponent: RecordedServerError,
           }),
           // Keyed by the file route's ID, as `route.id` is only set once a
           // router has the route

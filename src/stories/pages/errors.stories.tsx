@@ -19,5 +19,5 @@ export const NotFound: Story = {
 
 /** Shows the error, to copy into a bug report. */
 export const ServerError: Story = {
-  parameters: page(ServerErrorRoute),
+  parameters: { ...page(ServerErrorRoute), expectServerError: true },
 }

@@ -9,7 +9,7 @@ import {
   npmStats,
   spotifyStats,
 } from "./fixtures"
-import { storyRouter } from "./router"
+import { pageError, storyRouter } from "./router"
 // oxlint-disable-next-line import/no-unassigned-import -- the site's styles
 import "../src/styles.css"
 import { getFlightStats } from "../src/lib/flights"
@@ -48,6 +48,15 @@ const preview: Preview = {
     mocked(getSpotifyStats).mockResolvedValue(spotifyStats)
     mocked(getHealthStats).mockResolvedValue(healthToday)
     mocked(getFlightStats).mockResolvedValue(flightStats)
+    pageError.current = undefined
+  },
+  // A page story that ends on the 500 page fails, with the error behind it,
+  // unless showing that page is the point (`expectServerError`)
+  afterEach({ parameters }) {
+    if (pageError.current === undefined || parameters.expectServerError) return
+    throw new Error("The page failed and showed the 500 page", {
+      cause: pageError.current,
+    })
   },
   decorators: [withTheme],
   globalTypes: {

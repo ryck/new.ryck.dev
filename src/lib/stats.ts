@@ -9,6 +9,8 @@ export type GitHubStats = {
   /** Main language of each of his own repos, most used first. */
   languages: Array<{ name: string; repos: number }>
   topRepos: Array<{ name: string; stars: number; url: string }>
+  /** This site's own repo; null if GitHub didn't say. */
+  site: { commits: number; createdAt: string } | null
   /** This year's contribution streaks; null without a GITHUB_TOKEN. */
   contributions: Contributions | null
 }
@@ -63,13 +65,17 @@ function countLanguages(repos: Array<{ language: string | null }>) {
   return [...top, { name: "Other", repos: other }]
 }
 
-async function github<T>(path: string): Promise<T> {
+function githubHeaders() {
   const token = process.env.GITHUB_TOKEN
+  return {
+    Accept: "application/vnd.github+json",
+    ...(token && { Authorization: `Bearer ${token}` }),
+  }
+}
+
+async function github<T>(path: string): Promise<T> {
   const response = await fetch(`https://api.github.com${path}`, {
-    headers: {
-      Accept: "application/vnd.github+json",
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
+    headers: githubHeaders(),
   })
   if (!response.ok) throw new Error(`GitHub ${path}: ${response.status}`)
   return response.json() as Promise<T>
@@ -140,11 +146,29 @@ async function getContributions(now: Date): Promise<Contributions | null> {
   }
 }
 
+const SITE_REPO = "ryck/ryck.dev"
+
+/**
+ * When this site's repo was made, and its commits: one commit a page, so the
+ * last page's number in the Link header is the count.
+ */
+async function getSiteRepo() {
+  const [repo, commits] = await Promise.all([
+    github<{ created_at: string }>(`/repos/${SITE_REPO}`),
+    fetch(`https://api.github.com/repos/${SITE_REPO}/commits?per_page=1`, {
+      headers: githubHeaders(),
+    }),
+  ])
+  const last = commits.headers.get("link")?.match(/[?&]page=(\d+)>; rel="last"/)
+  if (!commits.ok || !last) throw new Error("GitHub commits: no count")
+  return { commits: Number(last[1]), createdAt: repo.created_at }
+}
+
 /** Public GitHub numbers for @ryck, or null if GitHub can't be reached. */
 export const getGitHubStats = createServerFn({ method: "GET" }).handler(
   async (): Promise<GitHubStats | null> => {
     try {
-      const [user, repos, commits, contributions] = await Promise.all([
+      const [user, repos, commits, contributions, site] = await Promise.all([
         github<{ public_repos: number; followers: number }>("/users/ryck"),
         github<
           Array<{
@@ -161,6 +185,7 @@ export const getGitHubStats = createServerFn({ method: "GET" }).handler(
           "/search/commits?q=author:ryck&per_page=1"
         ).catch(() => null),
         getContributions(new Date()).catch(() => null),
+        getSiteRepo().catch(() => null),
       ])
 
       return {
@@ -180,6 +205,7 @@ export const getGitHubStats = createServerFn({ method: "GET" }).handler(
             url: repo.html_url,
           })),
         contributions,
+        site,
       }
     } catch {
       return null

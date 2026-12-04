@@ -19,6 +19,7 @@ import {
   CloudMoonIcon,
   CloudSunIcon,
   CodeIcon,
+  ComponentIcon,
   DownloadIcon,
   DropletIcon,
   DumbbellIcon,
@@ -29,6 +30,7 @@ import {
   FlagIcon,
   FlameIcon,
   FlameKindlingIcon,
+  FlaskConicalIcon,
   FootprintsIcon,
   GaugeIcon,
   GlobeIcon,
@@ -121,6 +123,7 @@ import type { FlightStats } from "@/lib/flights"
 import { getHealthStats } from "@/lib/health"
 import type { HealthToday } from "@/lib/health"
 import { lifeStats } from "@/lib/life"
+import siteStats from "virtual:site-stats"
 import { NPM_PACKAGES, getGitHubStats, getNpmStats } from "@/lib/stats"
 import type {
   Contributions as ContributionsData,
@@ -175,6 +178,11 @@ export const Route = createFileRoute("/stats")({
 })
 
 const compact: Format = { notation: "compact", maximumFractionDigits: 1 }
+const monthYear = new Intl.DateTimeFormat("en-GB", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+})
 const fullDate = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "short",
@@ -1360,6 +1368,52 @@ function Stats() {
               }
             />
           )}
+        </div>
+      </TerminalSection>
+
+      <TerminalSection
+        label="This site"
+        command="git log --oneline | wc -l"
+        className="pt-12"
+      >
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {github?.site && (
+            <Stat
+              index={0}
+              label="Commits"
+              icon={GitCommitHorizontalIcon}
+              value={github.site.commits}
+              action={
+                <Badge>
+                  Since {monthYear.format(new Date(github.site.createdAt))}
+                </Badge>
+              }
+            />
+          )}
+          <Stat
+            index={1}
+            label="Tests"
+            icon={FlaskConicalIcon}
+            value={siteStats.tests}
+            action={
+              <Badge className="@max-[11rem]/card-header:hidden">
+                {siteStats.stories} stories
+              </Badge>
+            }
+          />
+          <Stat
+            index={2}
+            label="Components"
+            icon={ComponentIcon}
+            value={siteStats.components}
+          />
+          <Stat
+            index={3}
+            label="Lines of code"
+            icon={CodeIcon}
+            value={siteStats.lines}
+            format={compact}
+          />
         </div>
       </TerminalSection>
 

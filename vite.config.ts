@@ -8,6 +8,7 @@ import { site } from "./src/content/site.ts"
 import { mdxPlugin } from "./src/lib/mdx/vite-plugin.ts"
 import { readPublishedPosts } from "./src/lib/mdx/post-files.ts"
 import { pages } from "./src/lib/pages.ts"
+import { siteStatsPlugin } from "./src/lib/site-stats.ts"
 
 // Rendered on each request (and cached), not at build time: /stats shows live
 // numbers, and /blog filters by its query string, which a static file ignores
@@ -49,6 +50,8 @@ const config = defineConfig({
       }),
     },
     devtools(),
+    // The site's own numbers for the Stats page, counted from its files
+    siteStatsPlugin(),
     tailwindcss(),
     // Blog posts compile to modules at build time; must run before React's plugin
     mdxPlugin(),

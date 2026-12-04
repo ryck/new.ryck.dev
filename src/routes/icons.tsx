@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { cn } from "cn"
-import { CheckIcon, CopyIcon } from "lucide-react"
 import { useEffect, useState } from "react"
 import { TerminalSection, revealStyle } from "@/components/terminal"
 import { Button } from "@/components/ui/button"
+import { CopyStateIcon } from "@/components/copy-button"
 import {
   Card,
   CardAction,
@@ -159,6 +159,9 @@ function CopyButton({
         variant="outline"
         size="sm"
         aria-label={`Copy ${name} as ${label}`}
+        data-copied={copied || undefined}
+        // The same tick as the site's other copy buttons, bigger and green
+        className="group/copy"
         onClick={() => {
           navigator.clipboard
             .writeText(value)
@@ -166,11 +169,12 @@ function CopyButton({
             .catch(() => {})
         }}
       >
-        {copied ? (
-          <CheckIcon data-icon="inline-start" />
-        ) : (
-          <CopyIcon data-icon="inline-start" />
-        )}
+        <span
+          data-icon="inline-start"
+          className="grid size-3 place-items-center *:col-start-1 *:row-start-1 group-data-copied/copy:scale-125 *:last:text-green-600 motion-safe:transition-[scale] motion-safe:duration-200 dark:*:last:text-green-500"
+        >
+          <CopyStateIcon />
+        </span>
         {label}
       </Button>
       <span aria-live="polite" className="sr-only">

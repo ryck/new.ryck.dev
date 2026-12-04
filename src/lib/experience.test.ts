@@ -97,9 +97,10 @@ describe("careerStats", () => {
     expect(careerStats(roles, today)).toMatchObject({ companies: 3 })
   })
 
+  const current = (start: string) =>
+    careerStats([role({ start }), ...roles.slice(1)], today).current.length
+
   it("counts the current role in complete months, to the day", () => {
-    const current = (start: string) =>
-      careerStats([role({ start }), ...roles.slice(1)], today).current.length
     expect(current("2025-12-08")).toBe("11m")
     expect(current("2025-12-04")).toBe("1y")
     // Without a day, from the 1st

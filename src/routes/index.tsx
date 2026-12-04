@@ -3,6 +3,8 @@ import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react"
 import { cn } from "cn"
 import { useState } from "react"
 import type { ReactNode } from "react"
+import { motion } from "motion/react"
+import { TextSwap } from "@/components/text-swap"
 import { Flag } from "@/components/flags/flag"
 import { NowPlaying } from "@/components/now-playing"
 import { PostList } from "@/components/post-list"
@@ -67,9 +69,53 @@ const greetings = (
   ),
 }))
 
+// The titles that swap in turn under the greeting. The first two always lead,
+// and the rest are shuffled on each visit (see useTitles)
+const titles = [
+  "Senior Frontend Engineer",
+  "Senior Software Manager",
+  "Team Lead",
+  "Accessibility Consultant",
+  "Design Systems Builder",
+  "Icon Designer",
+  "Lucide Contributor",
+  "Open Source Maintainer",
+  "Drupal Developer",
+  "PHP Developer",
+  "WordPress Plugin Author",
+  "Firefox Extension Developer",
+  "Blogger since 2004",
+  "Apple Fan",
+  "Londoner since 2010",
+  "Father of two",
+]
+
+/** Fisher–Yates: a shuffled copy, each order equally likely. */
+function shuffle<T>(items: ReadonlyArray<T>) {
+  const copy = [...items]
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[copy[i], copy[j]] = [copy[j], copy[i]]
+  }
+  return copy
+}
+
+/**
+ * The titles in this visit's order, shuffled once. Only the first is rendered
+ * on the server, and it never moves, so the server and browser still match.
+ */
+function useTitles() {
+  const [order] = useState(() => [
+    ...titles.slice(0, 2),
+    ...shuffle(titles.slice(2)),
+  ])
+  return order
+}
+
 function Home() {
   // Hovering the hero stops the typing, so the word can be read and hovered
   const [paused, setPaused] = useState(false)
+  const shuffledTitles = useTitles()
 
   return (
     <main className="mx-auto flex max-w-page flex-col px-6 pb-20">
@@ -94,11 +140,25 @@ function Home() {
         <p
           className={cn(
             enter,
+            "-mt-3 text-xl font-medium tracking-tight [animation-delay:20ms]"
+          )}
+        >
+          {/* Read once, as a list, instead of a word that keeps changing */}
+          <span className="sr-only">{titles.join(", ")}</span>
+          <span aria-hidden="true">
+            <TextSwap as={motion.span} interval={2.5} play={!paused}>
+              {shuffledTitles}
+            </TextSwap>
+          </span>
+        </p>
+        <p
+          className={cn(
+            enter,
             "max-w-xl text-lg text-muted-foreground [animation-delay:40ms]"
           )}
         >
-          Senior Software Engineer / Manager. I have a passion for building
-          high-quality web applications and exploring new technologies.
+          I care about the code I write, and I want to be proud of it: fast,
+          accessible, and right in the small details.
         </p>
       </section>
 

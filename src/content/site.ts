@@ -4,7 +4,7 @@ export const site = {
   /** Site name in share previews */
   brand: "ryck.dev",
   description:
-    "Senior Software Engineer / Manager living in London, UK. I have a passion for building high-quality web applications and exploring new technologies.",
+    "Senior Frontend Engineer and Software Manager in London, UK. I care about the code I write, and I want to be proud of it: fast, accessible, and right in the small details.",
   locale: "en_GB",
   /** Where Rick lives, for his local time */
   timeZone: "Europe/London",

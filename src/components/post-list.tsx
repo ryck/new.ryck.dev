@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router"
+import { Flag } from "@/components/flags/flag"
 import { revealStyle } from "@/components/terminal"
 import {
   Item,
@@ -39,9 +40,14 @@ export function PostList({ posts }: { posts: Array<PostMeta> }) {
                   {post.title}
                   {post.lang === "es" && (
                     <>
-                      <span aria-hidden="true" className="ms-1">
-                        🇪🇸
-                      </span>
+                      <Flag
+                        code="es"
+                        width={16}
+                        decorative
+                        // Inline, so it follows the title's last word
+                        style={{ display: "inline-block" }}
+                        className="ms-1.5 rounded-xs align-[-0.1em]"
+                      />
                       <span lang="en" className="sr-only">
                         (in Spanish)
                       </span>

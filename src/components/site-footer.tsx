@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react"
+import { Flag } from "@/components/flags/flag"
 import { socialColors, socialIcons } from "@/components/social-icons"
 import { Button } from "@/components/ui/button"
 import {
@@ -15,7 +16,18 @@ export function SiteFooter() {
   return (
     <footer className="border-t print:hidden">
       <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-3 px-6 py-6 text-xs text-muted-foreground">
-        <p>© {year} · Made with 💛 in London 🇬🇧</p>
+        <p>
+          © {year} · Made with 💛 in{" "}
+          <Flag
+            code="gb"
+            width={16}
+            decorative
+            // Inline, before "London"
+            style={{ display: "inline-block" }}
+            className="me-1 rounded-xs align-[-0.15em]"
+          />
+          London
+        </p>
         <div className="flex flex-wrap items-center gap-1 max-md:hidden">
           {socialLinks.map((link) => {
             const { label } = link

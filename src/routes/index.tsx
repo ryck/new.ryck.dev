@@ -3,6 +3,7 @@ import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react"
 import { cn } from "cn"
 import { useState } from "react"
 import type { ReactNode } from "react"
+import { Flag } from "@/components/flags/flag"
 import { NowPlaying } from "@/components/now-playing"
 import { PostList } from "@/components/post-list"
 import { TerminalSection, revealStyle } from "@/components/terminal"
@@ -32,19 +33,20 @@ const enter =
   "motion-safe:animate-in motion-safe:fade-in-50 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-out motion-safe:fill-mode-both"
 
 // "Hello" in a few languages, typed in turn in the hero, once round and back
-// to Hola. Hola is also the only one shown when motion is reduced
+// to Hola. Hola is also the only one shown when motion is reduced. Each has a
+// country's flag, by its code, or an emoji where there's no country
 const greetings = (
   [
-    ["Hola", "es", "🇪🇸", "Spanish"],
-    ["Hello", "en-GB", "🇬🇧", "English"],
-    ["Bonjour", "fr", "🇫🇷", "French"],
-    ["Ciao", "it", "🇮🇹", "Italian"],
-    ["Olá", "pt", "🇵🇹", "Portuguese"],
-    ["Hallo", "de", "🇩🇪", "German"],
-    ["Hej", "sv", "🇸🇪", "Swedish"],
-    ["Γεια σου", "el", "🇬🇷", "Greek"],
-    ["Merhaba", "tr", "🇹🇷", "Turkish"],
-    ["こんにちは", "ja", "🇯🇵", "Japanese"],
+    ["Hola", "es", "es", "Spanish"],
+    ["Hello", "en-GB", "gb", "English"],
+    ["Bonjour", "fr", "fr", "French"],
+    ["Ciao", "it", "it", "Italian"],
+    ["Olá", "pt", "pt", "Portuguese"],
+    ["Hallo", "de", "de", "German"],
+    ["Hej", "sv", "se", "Swedish"],
+    ["Γεια σου", "el", "gr", "Greek"],
+    ["Merhaba", "tr", "tr", "Turkish"],
+    ["こんにちは", "ja", "jp", "Japanese"],
     // And a few from fiction, with an emoji where there's no flag
     ["nuqneH", "tlh", "🖖", "Klingon"],
     ["Mae govannen", "sjn", "🧝", "Sindarin"],
@@ -55,7 +57,11 @@ const greetings = (
   lang,
   hint: (
     <>
-      <span aria-hidden="true">{flag}</span>
+      {/^[a-z]{2}$/.test(flag) ? (
+        <Flag code={flag} width={16} decorative className="rounded-xs" />
+      ) : (
+        <span aria-hidden="true">{flag}</span>
+      )}
       {language}
     </>
   ),

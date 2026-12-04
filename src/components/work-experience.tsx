@@ -10,6 +10,10 @@ import {
 import { Separator } from "@/components/ui/separator"
 import type { Role } from "@/content/resume"
 import { groupByCompany, period } from "@/lib/experience"
+import { Flag } from "@/components/flags/flag"
+
+// Country names for the flags' alt text, like "Spain"
+const regions = new Intl.DisplayNames("en", { type: "region" })
 
 // Adapted from chanhdai.com's Work Experience component
 // (https://chanhdai.com/components/work-experience-component), on the site's
@@ -76,7 +80,21 @@ export function WorkExperience({
                   now {company.now}
                 </span>
               )}
+              {company.closed && (
+                <span className="ms-1.5 text-sm font-normal text-muted-foreground">
+                  {" "}
+                  closed
+                </span>
+              )}
             </h3>
+            {company.country && (
+              <Flag
+                code={company.country}
+                width={16}
+                alt={`In ${regions.of(company.country.toUpperCase())}`}
+                className="rounded-xs"
+              />
+            )}
             {!company.roles[0].end && (
               <span className="relative flex items-center justify-center">
                 <span className="absolute inline-flex size-3 rounded-full bg-primary opacity-50 motion-safe:animate-ping print:hidden" />

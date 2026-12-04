@@ -7,7 +7,9 @@ export type Company = {
   name: string
   url?: string
   logo?: string
+  country?: string
   now?: string
+  closed?: boolean
   roles: Array<Role>
 }
 
@@ -22,7 +24,9 @@ export function groupByCompany(roles: Array<Role>) {
         name: role.company,
         url: role.url,
         logo: role.logo,
+        country: role.country,
         now: role.now,
+        closed: role.closed,
         roles: [role],
       })
   }

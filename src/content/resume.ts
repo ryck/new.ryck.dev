@@ -19,8 +19,12 @@ export type Role = {
   url?: string
   /** Company logo in /images/companies, shown beside its name */
   logo?: string
+  /** Where the job was, as a country code like "es", if not the UK */
+  country?: string
   /** What the company is called today, if it has changed since */
   now?: string
+  /** The company has since closed down */
+  closed?: boolean
   /** "YYYY-MM", or "YYYY-MM-DD" where the day matters (the current role) */
   start: string
   /** "YYYY-MM", or undefined for the current role */
@@ -169,6 +173,36 @@ export const experience: Array<Role> = [
       "Designed and prototyped new layouts and UI components, collaborating with stakeholders to align with brand and user experience goals.",
       "Supported the entire deployment lifecycle, including development, testing, and production rollout.",
     ],
+  },
+  // In Vigo, Spain, from the 2010 résumé and portfolio on ryck.me
+  {
+    title: "Web Developer",
+    company: "ASIRED",
+    // Its site has been a suspended hosting page for years
+    closed: true,
+    country: "es",
+    logo: "/images/companies/asired.png",
+    start: "2008-10",
+    end: "2010-08",
+    highlights: [
+      "Designed and built websites for clients, mostly in Drupal: custom themes, custom modules and multilingual sites.",
+      "Also built sites in WordPress and CodeIgniter, sometimes from the logo up.",
+      "Ran the company's servers as its System Administrator.",
+    ],
+    tags: ["Drupal", "PHP", "WordPress", "SEO", "jQuery"],
+  },
+  {
+    title: "Web Developer",
+    company: "EDISA",
+    country: "es",
+    logo: "/images/companies/edisa.png",
+    url: "https://www.edisa.com/",
+    start: "2007-02",
+    end: "2008-10",
+    highlights: [
+      "Designed and built websites for clients, mostly in Drupal, from the design to the theme and custom modules.",
+    ],
+    tags: ["Drupal", "PHP"],
   },
 ]
 
